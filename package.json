@@ -1,0 +1,28 @@
+{
+  "name": "life-os",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Sistema personal y personalizable para organizar todas las áreas de tu vida (PWA)",
+  "scripts": {
+    "dev": "vite --port=3020 --host=0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port=3021 --host=0.0.0.0",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.14",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.4",
+    "tailwindcss": "^4.1.14",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0",
+    "vite-plugin-pwa": "^1.0.0"
+  }
+}

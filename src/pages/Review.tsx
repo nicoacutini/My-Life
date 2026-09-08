@@ -1,0 +1,136 @@
+import { useState } from 'react';
+import { Empty, ProgressBar, SectionTitle } from '../components/ui';
+import { addDays, formatShort, todayISO, weekDates } from '../lib/dates';
+import { weekProgress } from '../lib/habits';
+import { uid } from '../lib/id';
+import { useStore } from '../store';
+
+const PROMPTS = [
+  { key: 'wins', label: '¿Qué salió bien esta semana?', placeholder: 'Logros, momentos, cosas que valen la pena reconocer.' },
+  { key: 'lessons', label: '¿Qué no funcionó y qué aprendiste?', placeholder: 'Sin culpa. Solo datos para ajustar.' },
+  { key: 'focus', label: '¿Cuál es tu foco para la próxima semana?', placeholder: 'Una o dos cosas. Menos es más.' },
+];
+
+export function Review() {
+  const { state, dispatch, areas } = useStore();
+  const today = todayISO();
+  const [offset, setOffset] = useState(0);
+  const anchor = addDays(today, offset * 7);
+  const week = weekDates(anchor, state.settings.weekStartsOn);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+
+  const enabledIds = new Set(areas.map((a) => a.id));
+  const habits = state.habits.filter((h) => !h.archived && enabledIds.has(h.areaId));
+  const totals = habits.reduce((acc, h) => { const p = weekProgress(h, week); return { done: acc.done + p.done, target: acc.target + p.target }; }, { done: 0, target: 0 });
+  const tasksDone = state.tasks.filter((t) => t.done && t.dueDate && week.includes(t.dueDate)).length;
+  const tasksOverdue = state.tasks.filter((t) => !t.done && t.dueDate && t.dueDate < today).length;
+  const moods = state.journal.filter((j) => j.mood && week.includes(j.date)).map((j) => j.mood!);
+  const avgMood = moods.length ? moods.reduce((a, b) => a + b, 0) / moods.length : undefined;
+  const reviews = state.journal.filter((j) => j.kind === 'review').sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const alreadyReviewed = reviews.some((r) => week.includes(r.date));
+
+  const save = () => {
+    const text = PROMPTS.map((p) => `**${p.label}**\n${answers[p.key]?.trim() || '—'}`).join('\n\n');
+    dispatch({ type: 'JOURNAL_ADD', entry: { id: uid(), date: today, kind: 'review', text, createdAt: new Date().toISOString() } });
+    setAnswers({});
+  };
+
+  return (
+    <div>
+      <h1 className="text-2xl font-black">Revisión semanal</h1>
+      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Diez minutos por semana para mirar el mapa completo y ajustar el rumbo.</p>
+
+      <div className="mt-4 flex items-center justify-between">
+        <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setOffset(offset - 1)}>← Anterior</button>
+        <span className="text-sm font-semibold">{formatShort(week[0])} – {formatShort(week[6])}</span>
+        <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setOffset(offset + 1)} disabled={offset >= 0}>Siguiente →</button>
+      </div>
+
+      <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+        <Stat value={totals.target ? `${Math.round((totals.done / totals.target) * 100)}%` : '–'} label="Hábitos" />
+        <Stat value={String(tasksDone)} label="Tareas hechas" />
+        <Stat value={avgMood ? ['😞', '😕', '😐', '🙂', '😄'][Math.round(avgMood) - 1] : '–'} label="Ánimo" />
+      </div>
+      {tasksOverdue > 0 && offset === 0 && (
+        <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+          Tenés {tasksOverdue} tarea{tasksOverdue > 1 && 's'} vencida{tasksOverdue > 1 && 's'}. Reprogramala{tasksOverdue > 1 && 's'} o eliminala{tasksOverdue > 1 && 's'} para arrancar limpio.
+        </p>
+      )}
+
+      <SectionTitle>Por área</SectionTitle>
+      {areas.length === 0 ? <Empty icon="🧩" title="Sin áreas" /> : (
+        <ul className="card divide-y divide-slate-100 dark:divide-slate-800">
+          {areas.map((a) => {
+            const hs = habits.filter((h) => h.areaId === a.id);
+            const p = hs.reduce((acc, h) => { const w = weekProgress(h, week); return { done: acc.done + w.done, target: acc.target + w.target }; }, { done: 0, target: 0 });
+            const pct = p.target ? (p.done / p.target) * 100 : 0;
+            return (
+              <li key={a.id} className="flex items-center gap-3 px-4 py-3">
+                <span className="text-xl">{a.icon}</span>
+                <div className="flex-1">
+                  <div className="flex justify-between text-sm">
+                    <span className="font-semibold">{a.name}</span>
+                    <span className="text-slate-500">{hs.length ? `${p.done}/${p.target}` : 'sin hábitos'}</span>
+                  </div>
+                  {hs.length > 0 && <div className="mt-1"><ProgressBar value={pct} color={a.color} /></div>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {offset === 0 && (
+        <>
+          <SectionTitle>Reflexión</SectionTitle>
+          {alreadyReviewed ? (
+            <div className="card p-4 text-sm text-slate-600 dark:text-slate-300">✅ Ya hiciste la revisión de esta semana. Podés verla abajo.</div>
+          ) : (
+            <div className="card space-y-4 p-4">
+              {PROMPTS.map((p) => (
+                <div key={p.key}>
+                  <label className="mb-1 block text-sm font-semibold">{p.label}</label>
+                  <textarea className="input" rows={3} placeholder={p.placeholder} value={answers[p.key] ?? ''} onChange={(e) => setAnswers({ ...answers, [p.key]: e.target.value })} />
+                </div>
+              ))}
+              <button className="btn-primary w-full" onClick={save} disabled={!PROMPTS.some((p) => answers[p.key]?.trim())}>
+                Guardar revisión
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {reviews.length > 0 && (
+        <>
+          <SectionTitle>Revisiones anteriores</SectionTitle>
+          <ul className="space-y-2">
+            {reviews.map((r) => (
+              <li key={r.id} className="card p-4">
+                <p className="mb-2 text-xs font-semibold text-slate-500">{formatShort(r.date)}</p>
+                {r.text.split('\n\n').map((block, i) => {
+                  const [q, ...rest] = block.split('\n');
+                  return (
+                    <div key={i} className="mb-2">
+                      <p className="text-xs font-bold text-slate-500">{q.replace(/\*\*/g, '')}</p>
+                      <p className="whitespace-pre-wrap text-sm">{rest.join('\n')}</p>
+                    </div>
+                  );
+                })}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="card p-3">
+      <div className="text-xl font-black">{value}</div>
+      <div className="text-[10px] uppercase text-slate-500">{label}</div>
+    </div>
+  );
+}
