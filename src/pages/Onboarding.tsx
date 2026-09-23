@@ -1,15 +1,16 @@
+import { CalendarDays, Compass, Leaf, MessageSquareQuote, Timer, Wallet, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { TEMPLATES } from '../data/templates';
 import { DEFAULT_MODULES } from '../lib/storage';
 import { useStore } from '../store';
 import type { ModuleFlags } from '../types';
 
-const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: string; title: string; desc: string }> = [
-  { key: 'calendar', icon: '🗓️', title: 'Agenda', desc: 'Reuniones, turnos y recordatorios con hora.' },
-  { key: 'focus', icon: '🎯', title: 'Modo enfoque', desc: 'Bloques de trabajo sin distracciones (Pomodoro).' },
-  { key: 'quotes', icon: '💬', title: 'Frase del día', desc: 'Una frase corta, elegida según lo que estés trabajando.' },
-  { key: 'wellbeing', icon: '🌿', title: 'Bienestar', desc: 'Agua, sueño y energía en una fila, sin vueltas.' },
-  { key: 'finance', icon: '💸', title: 'Finanzas', desc: 'Gastos, ingresos y presupuesto del mes.' },
+const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string; desc: string }> = [
+  { key: 'calendar', icon: CalendarDays, title: 'Agenda', desc: 'Reuniones, turnos y recordatorios con hora.' },
+  { key: 'focus', icon: Timer, title: 'Modo enfoque', desc: 'Bloques de trabajo sin distracciones (Pomodoro).' },
+  { key: 'quotes', icon: MessageSquareQuote, title: 'Frase del día', desc: 'Una frase corta, elegida según lo que estés trabajando.' },
+  { key: 'wellbeing', icon: Leaf, title: 'Bienestar', desc: 'Agua, sueño y energía en una fila, sin vueltas.' },
+  { key: 'finance', icon: Wallet, title: 'Finanzas', desc: 'Gastos, ingresos y presupuesto del mes.' },
 ];
 
 export function Onboarding() {
@@ -35,15 +36,15 @@ export function Onboarding() {
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-8 pt-[calc(2rem+var(--safe-top))]">
       <div className="mb-6 flex gap-1">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-slate-800'}`} />
+          <div key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-accent' : 'bg-line'}`} />
         ))}
       </div>
 
       {step === 0 && (
         <div className="flex flex-1 flex-col">
-          <div className="mb-6 text-5xl">🧭</div>
-          <h1 className="text-3xl font-black leading-tight">Tu vida, en un solo lugar.</h1>
-          <p className="mt-3 text-slate-600 dark:text-slate-300">
+          <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Compass size={26} strokeWidth={1.6} /></div>
+          <h1 className="text-4xl leading-tight">Tu vida, en un solo lugar.</h1>
+          <p className="mt-3 text-ink/80">
             Life OS te ayuda a ver todas las áreas fundamentales de tu vida, ponerles metas, sostener hábitos y revisar cómo vas.
             Todo se adapta a vos: las áreas, los hábitos y el ritmo los definís vos.
           </p>
@@ -60,17 +61,17 @@ export function Onboarding() {
 
       {step === 1 && (
         <div className="flex flex-1 flex-col">
-          <h1 className="text-2xl font-black">Elegí un punto de partida</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Después podés cambiar todo desde Ajustes.</p>
+          <h1 className="text-3xl">Elegí un punto de partida</h1>
+          <p className="mt-1 text-sm text-muted">Después podés cambiar todo desde Ajustes.</p>
           <div className="mt-5 space-y-2">
             {TEMPLATES.map((t) => (
               <button
                 key={t.id}
                 onClick={() => { setTemplateId(t.id); setEnabled(null); }}
-                className={`card w-full p-4 text-left ${templateId === t.id ? 'ring-2 ring-indigo-500' : ''}`}
+                className={`card w-full p-4 text-left transition-colors ${templateId === t.id ? 'border-accent bg-accent-soft/40' : ''}`}
               >
-                <div className="font-bold">{t.name}</div>
-                <div className="text-sm text-slate-500 dark:text-slate-400">{t.tagline}</div>
+                <div className="font-semibold">{t.name}</div>
+                <div className="text-sm text-muted">{t.tagline}</div>
                 <div className="mt-2 text-lg tracking-wider">{t.areas.map((a) => a.icon).join(' ')}</div>
               </button>
             ))}
@@ -84,8 +85,8 @@ export function Onboarding() {
 
       {step === 2 && (
         <div className="flex flex-1 flex-col">
-          <h1 className="text-2xl font-black">Ajustá tus áreas</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Desactivá las que no apliquen. Podés agregar más después.</p>
+          <h1 className="text-3xl">Ajustá tus áreas</h1>
+          <p className="mt-1 text-sm text-muted">Desactivá las que no apliquen. Podés agregar más después.</p>
           <div className="mt-5 space-y-2">
             {tpl.areas.map((a) => {
               const on = keys.includes(a.key);
@@ -98,15 +99,13 @@ export function Onboarding() {
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl text-xl" style={{ backgroundColor: `${a.color}22` }}>{a.icon}</span>
                   <span className="flex-1">
                     <span className="block font-semibold">{a.name}</span>
-                    <span className="block text-xs text-slate-500 dark:text-slate-400">{a.description}</span>
+                    <span className="block text-xs text-muted">{a.description}</span>
                   </span>
-                  <span className={`h-5 w-9 rounded-full p-0.5 transition ${on ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'}`}>
-                    <span className={`block h-4 w-4 rounded-full bg-white transition ${on ? 'translate-x-4' : ''}`} />
-                  </span>
+                  <span className={`toggle ${on ? 'toggle-on' : ''}`}><span className={`toggle-knob ${on ? 'translate-x-4' : ''}`} /></span>
                 </button>
               );
             })}
-            {tpl.areas.length === 0 && <p className="card p-4 text-sm text-slate-500">Vas a crear tus áreas desde Ajustes.</p>}
+            {tpl.areas.length === 0 && <p className="card p-4 text-sm text-muted">Vas a crear tus áreas desde Ajustes.</p>}
           </div>
           {tpl.areas.length > 0 && (
             <label className="mt-4 flex items-center gap-3 text-sm">
@@ -123,21 +122,19 @@ export function Onboarding() {
 
       {step === 3 && (
         <div className="flex flex-1 flex-col">
-          <h1 className="text-2xl font-black">¿Qué más querés tener a mano?</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Nada es obligatorio. Todo se puede prender o apagar después.</p>
+          <h1 className="text-3xl">¿Qué más querés tener a mano?</h1>
+          <p className="mt-1 text-sm text-muted">Nada es obligatorio. Todo se puede prender o apagar después.</p>
           <div className="mt-5 space-y-2">
             {MODULE_INFO.map((m) => {
               const on = modules[m.key];
               return (
                 <button key={m.key} onClick={() => setMods({ ...modules, [m.key]: !on })} className={`card flex w-full items-center gap-3 p-3 text-left transition ${on ? '' : 'opacity-50'}`}>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-xl dark:bg-slate-800">{m.icon}</span>
+                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${on ? 'bg-accent-soft text-accent' : 'bg-surface-2 text-muted'}`}><m.icon size={18} strokeWidth={1.8} /></span>
                   <span className="flex-1">
                     <span className="block font-semibold">{m.title}</span>
-                    <span className="block text-xs text-slate-500 dark:text-slate-400">{m.desc}</span>
+                    <span className="block text-xs text-muted">{m.desc}</span>
                   </span>
-                  <span className={`h-5 w-9 rounded-full p-0.5 transition ${on ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'}`}>
-                    <span className={`block h-4 w-4 rounded-full bg-white transition ${on ? 'translate-x-4' : ''}`} />
-                  </span>
+                  <span className={`toggle ${on ? 'toggle-on' : ''}`}><span className={`toggle-knob ${on ? 'translate-x-4' : ''}`} /></span>
                 </button>
               );
             })}

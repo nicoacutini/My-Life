@@ -1,5 +1,5 @@
-import { X } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { X, type LucideIcon } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   useEffect(() => {
@@ -15,11 +15,11 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+var(--safe-bottom))] shadow-2xl sm:rounded-3xl dark:bg-slate-900">
+      <div className="fade-in absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
+      <div className="sheet-in relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-line bg-surface p-5 pb-[calc(1.25rem+var(--safe-bottom))] shadow-2xl sm:rounded-3xl sm:border">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold">{title}</h2>
-          <button onClick={onClose} className="rounded-full p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar">
+          <h2 className="display text-xl">{title}</h2>
+          <button onClick={onClose} className="rounded-full p-2 text-muted hover:bg-surface-2" aria-label="Cerrar">
             <X size={20} />
           </button>
         </div>
@@ -29,57 +29,73 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   );
 }
 
-export function Empty({ icon, title, hint }: { icon: ReactNode; title: string; hint?: string }) {
+export function Empty({ icon: Icon, title, hint }: { icon: LucideIcon; title: string; hint?: string }) {
   return (
-    <div className="card flex flex-col items-center gap-2 px-6 py-10 text-center">
-      <div className="text-3xl">{icon}</div>
-      <p className="font-semibold">{title}</p>
-      {hint && <p className="text-sm text-slate-500 dark:text-slate-400">{hint}</p>}
+    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-line px-6 py-8 text-center">
+      <Icon size={22} strokeWidth={1.5} className="text-faint" />
+      <p className="text-sm font-semibold">{title}</p>
+      {hint && <p className="text-sm text-muted">{hint}</p>}
     </div>
   );
 }
 
-export function ProgressBar({ value, color = '#6366f1' }: { value: number; color?: string }) {
+export function ProgressBar({ value, color = 'var(--c-accent)' }: { value: number; color?: string }) {
   const pct = Math.max(0, Math.min(100, Math.round(value)));
   return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-      <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, backgroundColor: color }} />
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
+      <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${pct}%`, backgroundColor: color }} />
     </div>
-  );
-}
-
-export function AreaChip({ icon, name, color }: { icon: string; name: string; color: string }) {
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium" style={{ backgroundColor: `${color}22`, color }}>
-      <span>{icon}</span>
-      {name}
-    </span>
   );
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-2 mt-6 flex items-center justify-between">
-      <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{children}</h2>
+    <div className="mb-2 mt-7 flex items-center justify-between">
+      <h2 className="eyebrow">{children}</h2>
       {action}
     </div>
   );
 }
 
-export function Checkbox({ checked, onChange, color = '#6366f1', label }: { checked: boolean; onChange: () => void; color?: string; label: string }) {
+export function Checkbox({ checked, onChange, color = 'var(--c-accent)', label }: { checked: boolean; onChange: () => void; color?: string; label: string }) {
+  const [pop, setPop] = useState(false);
   return (
     <button
-      onClick={onChange}
+      onClick={() => {
+        if (!checked) {
+          setPop(true);
+          setTimeout(() => setPop(false), 300);
+        }
+        onChange();
+      }}
       aria-pressed={checked}
       aria-label={label}
-      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition"
-      style={{ borderColor: color, backgroundColor: checked ? color : 'transparent' }}
+      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors ${pop ? 'pop' : ''}`}
+      style={{ borderColor: checked ? color : 'var(--c-faint)', backgroundColor: checked ? color : 'transparent' }}
     >
       {checked && (
-        <svg viewBox="0 0 20 20" className="h-4 w-4 text-white" fill="none" stroke="currentColor" strokeWidth={3}>
+        <svg viewBox="0 0 20 20" className="h-4 w-4 text-white" fill="none" stroke="currentColor" strokeWidth={2.5}>
           <path d="M5 10l4 4 6-8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )}
     </button>
+  );
+}
+
+export function Toggle({ on, onChange, label }: { on: boolean; onChange: () => void; label: string }) {
+  return (
+    <button onClick={onChange} className={`toggle ${on ? 'toggle-on' : ''}`} aria-label={label} aria-pressed={on}>
+      <span className={`toggle-knob ${on ? 'translate-x-4' : ''}`} />
+    </button>
+  );
+}
+
+/** Ícono de área: el emoji elegido por la persona sobre un fondo con su color. */
+export function AreaIcon({ icon, color, size = 'md' }: { icon: string; color: string; size?: 'sm' | 'md' | 'lg' }) {
+  const cls = { sm: 'h-8 w-8 text-base rounded-lg', md: 'h-10 w-10 text-xl rounded-xl', lg: 'h-12 w-12 text-2xl rounded-2xl' }[size];
+  return (
+    <span className={`flex shrink-0 items-center justify-center ${cls}`} style={{ backgroundColor: `${color}1f` }}>
+      {icon}
+    </span>
   );
 }

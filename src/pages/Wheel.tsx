@@ -1,3 +1,4 @@
+import { LineChart } from 'lucide-react';
 import { useState } from 'react';
 import { WheelChart } from '../components/WheelChart';
 import { Empty, SectionTitle } from '../components/ui';
@@ -28,26 +29,26 @@ export function Wheel() {
 
   return (
     <div>
-      <h1 className="text-2xl font-black">Rueda de la vida</h1>
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Puntuá cada área del 1 al 10 según cómo te sentís hoy. Hacelo cada 2-4 semanas para ver tu evolución.</p>
+      <h1 className="text-2xl">Rueda de la vida</h1>
+      <p className="mt-1 text-sm text-muted">Puntuá cada área del 1 al 10 según cómo te sentís hoy. Hacelo cada 2-4 semanas para ver tu evolución.</p>
 
       <div className="card mt-4 p-4">
         <WheelChart areas={areas} scores={scores} previous={!editing && previous ? previous.scores : undefined} />
         {latestCheckIn && !editing && (
-          <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+          <div className="mt-2 flex items-center justify-between text-xs text-muted">
             <span>Último check-in: {formatShort(latestCheckIn.date)}</span>
-            {previous && <span className="flex items-center gap-1"><span className="inline-block h-2 w-4 border-t-2 border-dashed border-slate-400" /> anterior ({formatShort(previous.date)})</span>}
+            {previous && <span className="flex items-center gap-1"><span className="inline-block h-2 w-4 border-t-2 border-dashed border-faint" /> anterior ({formatShort(previous.date)})</span>}
           </div>
         )}
         {values.length > 0 && (
           <div className="mt-3 grid grid-cols-2 gap-2 text-center">
-            <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
-              <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400">{avg.toFixed(1)}</div>
-              <div className="text-[10px] uppercase text-slate-500">Promedio</div>
+            <div className="rounded-xl bg-surface-2/60 p-3">
+              <div className="display text-3xl text-accent">{avg.toFixed(1)}</div>
+              <div className="eyebrow">Promedio</div>
             </div>
-            <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
+            <div className="rounded-xl bg-surface-2/60 p-3">
               <div className="text-2xl">{weakest?.icon}</div>
-              <div className="text-[10px] uppercase text-slate-500">Para atender: {weakest?.name}</div>
+              <div className="eyebrow">Para atender: {weakest?.name}</div>
             </div>
           </div>
         )}
@@ -85,7 +86,7 @@ export function Wheel() {
       )}
 
       <SectionTitle>Historial</SectionTitle>
-      {history.length === 0 ? <Empty icon="📈" title="Sin check-ins" hint="Tu primer check-in es la línea de base." /> : (
+      {history.length === 0 ? <Empty icon={LineChart} title="Sin check-ins" hint="Tu primer check-in es la línea de base." /> : (
         <ul className="space-y-2">
           {history.map((c, i) => {
             const vals = Object.values(c.scores);
@@ -98,11 +99,11 @@ export function Wheel() {
               <li key={c.id} className="card flex items-center gap-3 p-3">
                 <div className="flex-1">
                   <p className="font-semibold">{formatShort(c.date)}</p>
-                  {c.note && <p className="text-xs text-slate-500 dark:text-slate-400">{c.note}</p>}
+                  {c.note && <p className="text-xs text-muted">{c.note}</p>}
                 </div>
                 <div className="text-right">
-                  <div className="font-black">{a.toFixed(1)}</div>
-                  {delta !== undefined && <div className={`text-xs font-semibold ${delta >= 0 ? 'text-emerald-500' : 'text-rose-500'}`}>{delta >= 0 ? '+' : ''}{delta.toFixed(1)}</div>}
+                  <div className="display text-xl">{a.toFixed(1)}</div>
+                  {delta !== undefined && <div className={`text-xs font-semibold ${delta >= 0 ? 'text-good' : 'text-danger'}`}>{delta >= 0 ? '+' : ''}{delta.toFixed(1)}</div>}
                 </div>
               </li>
             );

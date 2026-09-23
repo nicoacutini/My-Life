@@ -29,7 +29,7 @@ export function AreaForm({ initial, nextOrder, onSave, onDelete }: { initial?: A
         <label className="label">Ícono</label>
         <div className="flex flex-wrap gap-2">
           {AREA_ICONS.map((i) => (
-            <button type="button" key={i} onClick={() => setIcon(i)} className={`h-10 w-10 rounded-xl text-xl ${icon === i ? 'bg-indigo-100 ring-2 ring-indigo-500 dark:bg-indigo-950' : 'bg-slate-100 dark:bg-slate-800'}`}>
+            <button type="button" key={i} onClick={() => setIcon(i)} className={`h-10 w-10 rounded-xl text-xl ${icon === i ? 'bg-accent-soft ring-2 ring-accent' : 'bg-surface-2'}`}>
               {i}
             </button>
           ))}
@@ -40,7 +40,7 @@ export function AreaForm({ initial, nextOrder, onSave, onDelete }: { initial?: A
         <label className="label">Color</label>
         <div className="flex flex-wrap gap-2">
           {AREA_COLORS.map((c) => (
-            <button type="button" key={c} onClick={() => setColor(c)} className={`h-9 w-9 rounded-full ${color === c ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-slate-900' : ''}`} style={{ backgroundColor: c }} aria-label={c} />
+            <button type="button" key={c} onClick={() => setColor(c)} className={`h-9 w-9 rounded-full ${color === c ? 'ring-2 ring-offset-2 ring-ink' : ''}`} style={{ backgroundColor: c }} aria-label={c} />
           ))}
         </div>
       </div>
@@ -117,7 +117,7 @@ export function HabitForm({ initial, areaId, areas, onSave, onDelete }: { initia
                 type="button"
                 key={d}
                 onClick={() => setDays((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]))}
-                className={`h-10 w-10 rounded-full text-sm font-bold ${days.includes(d) ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}
+                className={`h-10 w-10 rounded-full text-sm font-semibold transition-colors ${days.includes(d) ? 'bg-accent text-accent-ink' : 'bg-surface-2'}`}
               >
                 {WEEKDAY_SHORT[d]}
               </button>
@@ -194,7 +194,7 @@ export function GoalForm({ initial, areaId, areas, onSave, onDelete }: { initial
             <li key={m.id} className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={m.done} onChange={() => setMilestones((ms) => ms.map((x) => (x.id === m.id ? { ...x, done: !x.done } : x)))} />
               <span className={`flex-1 ${m.done ? 'line-through opacity-60' : ''}`}>{m.title}</span>
-              <button type="button" className="text-xs text-rose-500" onClick={() => setMilestones((ms) => ms.filter((x) => x.id !== m.id))}>
+              <button type="button" className="text-xs text-danger" onClick={() => setMilestones((ms) => ms.filter((x) => x.id !== m.id))}>
                 quitar
               </button>
             </li>
@@ -463,13 +463,13 @@ export function TransactionForm({ initial, categories, currency, onSave, onDelet
       }}
     >
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => setType('expense')} className={type === 'expense' ? 'btn bg-rose-600 text-white' : 'btn-ghost'}>Gasto</button>
-        <button type="button" onClick={() => setType('income')} className={type === 'income' ? 'btn bg-emerald-600 text-white' : 'btn-ghost'}>Ingreso</button>
+        <button type="button" onClick={() => setType('expense')} className={type === 'expense' ? 'btn bg-danger text-white' : 'btn-ghost'}>Gasto</button>
+        <button type="button" onClick={() => setType('income')} className={type === 'income' ? 'btn bg-good text-accent-ink' : 'btn-ghost'}>Ingreso</button>
       </div>
       <div>
         <label className="label">Monto</label>
         <div className="flex items-center gap-2">
-          <span className="text-2xl font-black text-slate-400">{currency}</span>
+          <span className="display text-2xl text-muted">{currency}</span>
           <input className="input text-2xl font-bold" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" autoFocus />
         </div>
       </div>
@@ -477,7 +477,7 @@ export function TransactionForm({ initial, categories, currency, onSave, onDelet
         <label className="label">Categoría</label>
         <div className="flex flex-wrap gap-2">
           {cats.map((c) => (
-            <button type="button" key={c.id} onClick={() => setCategoryId(c.id)} className={`rounded-full px-3 py-1.5 text-sm ${chosen === c.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>
+            <button type="button" key={c.id} onClick={() => setCategoryId(c.id)} className={`rounded-full px-3 py-1.5 text-sm ${chosen === c.id ? 'bg-accent text-accent-ink' : 'bg-surface-2'}`}>
               {c.icon} {c.name}
             </button>
           ))}
@@ -529,7 +529,7 @@ export function CategoryForm({ initial, type, onSave, onDelete }: { initial?: Fi
         <label className="label">Ícono</label>
         <div className="flex flex-wrap gap-2">
           {CATEGORY_ICONS.map((i) => (
-            <button type="button" key={i} onClick={() => setIcon(i)} className={`h-10 w-10 rounded-xl text-xl ${icon === i ? 'bg-indigo-100 ring-2 ring-indigo-500 dark:bg-indigo-950' : 'bg-slate-100 dark:bg-slate-800'}`}>
+            <button type="button" key={i} onClick={() => setIcon(i)} className={`h-10 w-10 rounded-xl text-xl ${icon === i ? 'bg-accent-soft ring-2 ring-accent' : 'bg-surface-2'}`}>
               {i}
             </button>
           ))}

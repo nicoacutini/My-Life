@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Plus, Settings2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Receipt, Settings2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CategoryForm, TransactionForm } from '../components/forms';
 import { Empty, ProgressBar, SectionTitle, Sheet } from '../components/ui';
@@ -34,7 +34,7 @@ export function Finance() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-black">Finanzas</h1>
+        <h1 className="text-2xl">Finanzas</h1>
         <div className="flex gap-2">
           <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setSheet({ kind: 'cats' })} aria-label="Categorías"><Settings2 size={14} /></button>
           <button className="btn-primary px-3 py-1.5 text-xs" onClick={() => setSheet({ kind: 'tx' })}><Plus size={14} /> Movimiento</button>
@@ -42,33 +42,33 @@ export function Finance() {
       </div>
 
       <div className="mt-3 flex items-center justify-between">
-        <button className="rounded-full p-2 hover:bg-slate-100 dark:hover:bg-slate-800" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Mes anterior"><ChevronLeft size={18} /></button>
+        <button className="rounded-full p-2 hover:bg-surface-2" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Mes anterior"><ChevronLeft size={18} /></button>
         <span className="text-sm font-semibold capitalize">{formatMonth(month)}</span>
-        <button className="rounded-full p-2 hover:bg-slate-100 dark:hover:bg-slate-800" onClick={() => setMonth(shiftMonth(month, 1))} aria-label="Mes siguiente"><ChevronRight size={18} /></button>
+        <button className="rounded-full p-2 hover:bg-surface-2" onClick={() => setMonth(shiftMonth(month, 1))} aria-label="Mes siguiente"><ChevronRight size={18} /></button>
       </div>
 
       <div className="card mt-3 p-4">
         <div className="text-center">
-          <div className="text-[10px] font-semibold uppercase text-slate-500">Balance del mes</div>
-          <div className={`text-3xl font-black tabular-nums ${income - expense >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>{formatMoney(income - expense, currency)}</div>
+          <div className="eyebrow">Balance del mes</div>
+          <div className={`display mt-1 text-4xl tabular-nums ${income - expense >= 0 ? 'text-good' : 'text-danger'}`}>{formatMoney(income - expense, currency)}</div>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 text-center">
-          <div className="rounded-xl bg-emerald-50 p-2 dark:bg-emerald-950/30">
-            <div className="text-[10px] uppercase text-emerald-700 dark:text-emerald-300">Ingresos</div>
-            <div className="font-bold tabular-nums text-emerald-700 dark:text-emerald-300">{formatMoney(income, currency)}</div>
+          <div className="rounded-xl bg-good-soft p-2">
+            <div className="eyebrow text-good">Ingresos</div>
+            <div className="font-semibold tabular-nums text-good">{formatMoney(income, currency)}</div>
           </div>
-          <div className="rounded-xl bg-rose-50 p-2 dark:bg-rose-950/30">
-            <div className="text-[10px] uppercase text-rose-700 dark:text-rose-300">Gastos</div>
-            <div className="font-bold tabular-nums text-rose-700 dark:text-rose-300">{formatMoney(expense, currency)}</div>
+          <div className="rounded-xl bg-danger-soft p-2">
+            <div className="eyebrow text-danger">Gastos</div>
+            <div className="font-semibold tabular-nums text-danger">{formatMoney(expense, currency)}</div>
           </div>
         </div>
         {totalBudget > 0 && (
           <div className="mt-3">
-            <div className="flex justify-between text-xs text-slate-500">
+            <div className="flex justify-between text-xs text-muted">
               <span>Presupuesto total</span>
               <span className="tabular-nums">{formatMoney(expense, currency)} / {formatMoney(totalBudget, currency)}</span>
             </div>
-            <div className="mt-1"><ProgressBar value={(expense / totalBudget) * 100} color={expense > totalBudget ? '#f43f5e' : '#6366f1'} /></div>
+            <div className="mt-1"><ProgressBar value={(expense / totalBudget) * 100} color={expense > totalBudget ? 'var(--c-danger)' : 'var(--c-accent)'} /></div>
           </div>
         )}
       </div>
@@ -76,7 +76,7 @@ export function Finance() {
       {expenseCats.length > 0 && (
         <>
           <SectionTitle>Gastos por categoría</SectionTitle>
-          <ul className="card divide-y divide-slate-100 dark:divide-slate-800">
+          <ul className="card divide-y divide-line">
             {expenseCats.map((c) => {
               const spent = byCat.get(c.id) ?? 0;
               const pct = c.budget ? (spent / c.budget) * 100 : 0;
@@ -84,11 +84,11 @@ export function Finance() {
                 <li key={c.id} className="px-4 py-3">
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-semibold">{c.icon} {c.name}</span>
-                    <span className="tabular-nums text-slate-500">
+                    <span className="tabular-nums text-muted">
                       {formatMoney(spent, currency)}{c.budget ? ` / ${formatMoney(c.budget, currency)}` : ''}
                     </span>
                   </div>
-                  {c.budget && <div className="mt-1.5"><ProgressBar value={pct} color={pct > 100 ? '#f43f5e' : pct > 80 ? '#f59e0b' : '#10b981'} /></div>}
+                  {c.budget && <div className="mt-1.5"><ProgressBar value={pct} color={pct > 100 ? 'var(--c-danger)' : pct > 80 ? 'var(--c-warn)' : 'var(--c-good)'} /></div>}
                 </li>
               );
             })}
@@ -97,23 +97,23 @@ export function Finance() {
       )}
 
       <SectionTitle>Movimientos</SectionTitle>
-      {txs.length === 0 ? <Empty icon="🧾" title="Sin movimientos este mes" hint="Cargá un gasto o un ingreso con el botón de arriba." /> : (
+      {txs.length === 0 ? <Empty icon={Receipt} title="Sin movimientos este mes" hint="Cargá un gasto o un ingreso con el botón de arriba." /> : (
         <div className="space-y-3">
           {groups.map(([date, items]) => (
             <div key={date}>
-              <p className="mb-1 text-xs font-semibold text-slate-500">{formatShort(date)}</p>
-              <ul className="card divide-y divide-slate-100 dark:divide-slate-800">
+              <p className="mb-1 text-xs font-semibold text-muted">{formatShort(date)}</p>
+              <ul className="card divide-y divide-line">
                 {items.map((t) => {
                   const c = catById(t.categoryId);
                   return (
                     <li key={t.id}>
                       <button className="flex w-full items-center gap-3 px-4 py-2.5 text-left" onClick={() => setSheet({ kind: 'tx', item: t })}>
-                        <span className="text-xl">{c?.icon ?? '💸'}</span>
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-2 text-lg">{c?.icon ?? '·'}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium">{t.note || c?.name || 'Movimiento'}</span>
-                          {t.note && <span className="block text-xs text-slate-500">{c?.name}</span>}
+                          {t.note && <span className="block text-xs text-muted">{c?.name}</span>}
                         </span>
-                        <span className={`tabular-nums font-bold ${t.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : ''}`}>
+                        <span className={`tabular-nums font-semibold ${t.type === 'income' ? 'text-good' : ''}`}>
                           {t.type === 'income' ? '+' : '−'}{formatMoney(t.amount, currency)}
                         </span>
                       </button>
@@ -143,15 +143,15 @@ export function Finance() {
           <div key={type} className="mb-4">
             <div className="mb-1 flex items-center justify-between">
               <span className="label mb-0">{type === 'expense' ? 'Gastos' : 'Ingresos'}</span>
-              <button className="text-xs font-semibold text-indigo-600" onClick={() => setSheet({ kind: 'cat', type })}>+ Agregar</button>
+              <button className="text-xs font-semibold text-accent" onClick={() => setSheet({ kind: 'cat', type })}>+ Agregar</button>
             </div>
-            <ul className="divide-y divide-slate-100 rounded-xl bg-slate-50 dark:divide-slate-800 dark:bg-slate-800/50">
+            <ul className="divide-y divide-line rounded-xl bg-bg">
               {cats.filter((c) => c.type === type).map((c) => (
                 <li key={c.id}>
                   <button className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm" onClick={() => setSheet({ kind: 'cat', type, item: c })}>
                     <span>{c.icon}</span>
                     <span className="flex-1">{c.name}</span>
-                    {c.budget && <span className="tabular-nums text-xs text-slate-500">{formatMoney(c.budget, currency)}/mes</span>}
+                    {c.budget && <span className="tabular-nums text-xs text-muted">{formatMoney(c.budget, currency)}/mes</span>}
                   </button>
                 </li>
               ))}

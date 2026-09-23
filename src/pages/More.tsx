@@ -1,15 +1,15 @@
-import { ChevronRight, Download, Settings as SettingsIcon } from 'lucide-react';
+import { CalendarDays, ChevronRight, Download, Leaf, MessageSquareQuote, Settings as SettingsIcon, Timer, Wallet, type LucideIcon } from 'lucide-react';
 import { navigate, type Route } from '../lib/router';
 import { exportJSON } from '../lib/storage';
 import { useStore } from '../store';
 import type { ModuleFlags } from '../types';
 
-const MODULES: Array<{ key: keyof ModuleFlags; icon: string; title: string; desc: string; to?: Route }> = [
-  { key: 'finance', icon: '💸', title: 'Finanzas', desc: 'Gastos, ingresos y presupuesto del mes.', to: { page: 'finance' } },
-  { key: 'focus', icon: '🎯', title: 'Modo enfoque', desc: 'Temporizador Pomodoro ligado a tus tareas.', to: { page: 'focus' } },
-  { key: 'calendar', icon: '🗓️', title: 'Agenda', desc: 'Reuniones, turnos y recordatorios.', to: { page: 'agenda' } },
-  { key: 'wellbeing', icon: '🌿', title: 'Bienestar', desc: 'Agua, sueño y energía, registrados desde Hoy.', to: { page: 'today' } },
-  { key: 'quotes', icon: '💬', title: 'Frase del día', desc: 'Una frase elegida según tus áreas y metas.', to: { page: 'today' } },
+const MODULES: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string; desc: string; to?: Route }> = [
+  { key: 'finance', icon: Wallet, title: 'Finanzas', desc: 'Gastos, ingresos y presupuesto del mes.', to: { page: 'finance' } },
+  { key: 'focus', icon: Timer, title: 'Modo enfoque', desc: 'Temporizador Pomodoro ligado a tus tareas.', to: { page: 'focus' } },
+  { key: 'calendar', icon: CalendarDays, title: 'Agenda', desc: 'Reuniones, turnos y recordatorios.', to: { page: 'agenda' } },
+  { key: 'wellbeing', icon: Leaf, title: 'Bienestar', desc: 'Agua, sueño y energía, registrados desde Hoy.', to: { page: 'today' } },
+  { key: 'quotes', icon: MessageSquareQuote, title: 'Frase del día', desc: 'Una frase elegida según tus áreas y metas.', to: { page: 'today' } },
 ];
 
 export function More() {
@@ -29,36 +29,36 @@ export function More() {
 
   return (
     <div>
-      <h1 className="text-2xl font-black">Más</h1>
+      <h1 className="text-2xl">Más</h1>
       <ul className="mt-4 space-y-2">
         {on.map((m) => (
           <li key={m.key}>
             <button className="card flex w-full items-center gap-3 p-4 text-left" onClick={() => m.to && navigate(m.to)}>
-              <span className="text-2xl">{m.icon}</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent"><m.icon size={18} strokeWidth={1.8} /></span>
               <span className="flex-1">
-                <span className="block font-bold">{m.title}</span>
-                <span className="block text-xs text-slate-500 dark:text-slate-400">{m.desc}</span>
+                <span className="block font-semibold">{m.title}</span>
+                <span className="block text-xs text-muted">{m.desc}</span>
               </span>
-              <ChevronRight size={18} className="text-slate-400" />
+              <ChevronRight size={18} className="text-faint" />
             </button>
           </li>
         ))}
         <li>
           <button className="card flex w-full items-center gap-3 p-4 text-left" onClick={() => navigate({ page: 'settings' })}>
-            <span className="flex h-8 w-8 items-center justify-center text-slate-500"><SettingsIcon size={22} /></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-2 text-muted"><SettingsIcon size={18} strokeWidth={1.8} /></span>
             <span className="flex-1">
-              <span className="block font-bold">Ajustes</span>
-              <span className="block text-xs text-slate-500 dark:text-slate-400">Perfil, áreas, plantillas, tema y datos.</span>
+              <span className="block font-semibold">Ajustes</span>
+              <span className="block text-xs text-muted">Perfil, áreas, plantillas, tema y datos.</span>
             </span>
-            <ChevronRight size={18} className="text-slate-400" />
+            <ChevronRight size={18} className="text-faint" />
           </button>
         </li>
         <li>
           <button className="card flex w-full items-center gap-3 p-4 text-left" onClick={doExport}>
-            <span className="flex h-8 w-8 items-center justify-center text-slate-500"><Download size={22} /></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-2 text-muted"><Download size={18} strokeWidth={1.8} /></span>
             <span className="flex-1">
-              <span className="block font-bold">Exportar respaldo</span>
-              <span className="block text-xs text-slate-500 dark:text-slate-400">Descarga un archivo con todos tus datos.</span>
+              <span className="block font-semibold">Exportar respaldo</span>
+              <span className="block text-xs text-muted">Descarga un archivo con todos tus datos.</span>
             </span>
           </button>
         </li>
@@ -66,14 +66,14 @@ export function More() {
 
       {off.length > 0 && (
         <>
-          <p className="mb-2 mt-6 text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Podés sumar</p>
+          <p className="eyebrow mb-2 mt-7">Podés sumar</p>
           <ul className="space-y-2">
             {off.map((m) => (
               <li key={m.key} className="card flex items-center gap-3 p-4 opacity-80">
-                <span className="text-2xl grayscale">{m.icon}</span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-2 text-muted"><m.icon size={18} strokeWidth={1.8} /></span>
                 <span className="flex-1">
-                  <span className="block font-bold">{m.title}</span>
-                  <span className="block text-xs text-slate-500 dark:text-slate-400">{m.desc}</span>
+                  <span className="block font-semibold">{m.title}</span>
+                  <span className="block text-xs text-muted">{m.desc}</span>
                 </span>
                 <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => dispatch({ type: 'MODULES', patch: { [m.key]: true } })}>
                   Activar
@@ -81,7 +81,7 @@ export function More() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-slate-400">Nada es obligatorio. Activá solo lo que te sirva; se puede apagar desde Ajustes.</p>
+          <p className="mt-3 text-xs text-muted">Nada es obligatorio. Activá solo lo que te sirva; se puede apagar desde Ajustes.</p>
         </>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { LayoutGrid } from 'lucide-react';
 import { useState } from 'react';
 import { Empty, ProgressBar, SectionTitle } from '../components/ui';
 import { addDays, formatShort, todayISO, weekDates } from '../lib/dates';
@@ -51,8 +52,8 @@ export function Review() {
 
   return (
     <div>
-      <h1 className="text-2xl font-black">Revisión semanal</h1>
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Diez minutos por semana para mirar el mapa completo y ajustar el rumbo.</p>
+      <h1 className="text-2xl">Revisión semanal</h1>
+      <p className="mt-1 text-sm text-muted">Diez minutos por semana para mirar el mapa completo y ajustar el rumbo.</p>
 
       <div className="mt-4 flex items-center justify-between">
         <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setOffset(offset - 1)}>← Anterior</button>
@@ -71,14 +72,14 @@ export function Review() {
         </div>
       )}
       {tasksOverdue > 0 && offset === 0 && (
-        <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+        <p className="mt-2 rounded-xl bg-warn-soft px-3 py-2 text-xs font-medium text-warn">
           Tenés {tasksOverdue} tarea{tasksOverdue > 1 && 's'} vencida{tasksOverdue > 1 && 's'}. Reprogramala{tasksOverdue > 1 && 's'} o eliminala{tasksOverdue > 1 && 's'} para arrancar limpio.
         </p>
       )}
 
       <SectionTitle>Por área</SectionTitle>
-      {areas.length === 0 ? <Empty icon="🧩" title="Sin áreas" /> : (
-        <ul className="card divide-y divide-slate-100 dark:divide-slate-800">
+      {areas.length === 0 ? <Empty icon={LayoutGrid} title="Sin áreas" /> : (
+        <ul className="card divide-y divide-line">
           {areas.map((a) => {
             const hs = habits.filter((h) => h.areaId === a.id);
             const p = hs.reduce((acc, h) => { const w = weekProgress(h, week); return { done: acc.done + w.done, target: acc.target + w.target }; }, { done: 0, target: 0 });
@@ -89,7 +90,7 @@ export function Review() {
                 <div className="flex-1">
                   <div className="flex justify-between text-sm">
                     <span className="font-semibold">{a.name}</span>
-                    <span className="text-slate-500">{hs.length ? `${p.done}/${p.target}` : 'sin hábitos'}</span>
+                    <span className="text-muted">{hs.length ? `${p.done}/${p.target}` : 'sin hábitos'}</span>
                   </div>
                   {hs.length > 0 && <div className="mt-1"><ProgressBar value={pct} color={a.color} /></div>}
                 </div>
@@ -103,7 +104,7 @@ export function Review() {
         <>
           <SectionTitle>Reflexión</SectionTitle>
           {alreadyReviewed ? (
-            <div className="card p-4 text-sm text-slate-600 dark:text-slate-300">✅ Ya hiciste la revisión de esta semana. Podés verla abajo.</div>
+            <div className="card p-4 text-sm text-ink/80">Ya hiciste la revisión de esta semana. Podés verla abajo.</div>
           ) : (
             <div className="card space-y-4 p-4">
               {PROMPTS.map((p) => (
@@ -126,12 +127,12 @@ export function Review() {
           <ul className="space-y-2">
             {reviews.map((r) => (
               <li key={r.id} className="card p-4">
-                <p className="mb-2 text-xs font-semibold text-slate-500">{formatShort(r.date)}</p>
+                <p className="mb-2 text-xs font-semibold text-muted">{formatShort(r.date)}</p>
                 {r.text.split('\n\n').map((block, i) => {
                   const [q, ...rest] = block.split('\n');
                   return (
                     <div key={i} className="mb-2">
-                      <p className="text-xs font-bold text-slate-500">{q.replace(/\*\*/g, '')}</p>
+                      <p className="text-xs font-bold text-muted">{q.replace(/\*\*/g, '')}</p>
                       <p className="whitespace-pre-wrap text-sm">{rest.join('\n')}</p>
                     </div>
                   );
@@ -148,8 +149,8 @@ export function Review() {
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div className="card p-3">
-      <div className="truncate text-xl font-black tabular-nums">{value}</div>
-      <div className="text-[10px] uppercase text-slate-500">{label}</div>
+      <div className="display truncate text-2xl tabular-nums">{value}</div>
+      <div className="eyebrow mt-0.5">{label}</div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
+import { Pause, Play, RotateCcw, SkipForward, Timer } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Empty, SectionTitle } from '../components/ui';
 import { formatShort, lastNDays, todayISO } from '../lib/dates';
@@ -73,8 +73,8 @@ export function Focus({ taskId }: { taskId?: string }) {
 
   return (
     <div>
-      <h1 className="text-2xl font-black">Modo enfoque</h1>
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Un bloque de {workMin} min sin distracciones, {breakMin} de pausa. Cambiá las duraciones en Ajustes.</p>
+      <h1 className="text-2xl">Modo enfoque</h1>
+      <p className="mt-1 text-sm text-muted">Un bloque de {workMin} min sin distracciones, {breakMin} de pausa. Cambiá las duraciones en Ajustes.</p>
 
       {!timer ? (
         <div className="card mt-4 space-y-3 p-4">
@@ -94,16 +94,16 @@ export function Focus({ taskId }: { taskId?: string }) {
         </div>
       ) : (
         <div className="card mt-4 flex flex-col items-center p-6">
-          <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${timer.mode === 'work' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'}`}>
+          <span className={`chip px-3 py-1 uppercase tracking-[0.1em] ${timer.mode === 'work' ? 'bg-accent-soft text-accent' : 'bg-warn-soft text-warn'}`}>
             {timer.mode === 'work' ? 'Enfoque' : 'Descanso'}{timer.cycles > 0 && ` · ciclo ${timer.cycles + 1}`}
           </span>
-          {timer.label && <p className="mt-2 max-w-full truncate text-center text-sm font-medium text-slate-600 dark:text-slate-300">{timer.label}</p>}
+          {timer.label && <p className="mt-2 max-w-full truncate text-center text-sm font-medium text-ink/80">{timer.label}</p>}
           <div className="relative mt-4 h-56 w-56">
             <svg viewBox="0 0 100 100" className="h-56 w-56 -rotate-90">
-              <circle cx="50" cy="50" r="45" className="fill-none stroke-slate-200 dark:stroke-slate-800" strokeWidth="6" />
-              <circle cx="50" cy="50" r="45" className={`fill-none ${timer.mode === 'work' ? 'stroke-indigo-500' : 'stroke-emerald-500'}`} strokeWidth="6" strokeLinecap="round" strokeDasharray={`${pct * 282.7} 282.7`} />
+              <circle cx="50" cy="50" r="45" className="fill-none stroke-line" strokeWidth="4" />
+              <circle cx="50" cy="50" r="45" className={`fill-none ${timer.mode === 'work' ? 'stroke-accent' : 'stroke-warn'}`} strokeWidth="4" strokeLinecap="round" strokeDasharray={`${pct * 282.7} 282.7`} />
             </svg>
-            <div className="absolute inset-0 flex items-center justify-center text-5xl font-black tabular-nums">{fmt(rem)}</div>
+            <div className="display absolute inset-0 flex items-center justify-center text-6xl tabular-nums">{fmt(rem)}</div>
           </div>
           <div className="mt-5 flex items-center gap-3">
             <button className="btn-ghost h-12 w-12 rounded-full p-0" onClick={stop} aria-label="Terminar"><RotateCcw size={20} /></button>
@@ -126,8 +126,8 @@ export function Focus({ taskId }: { taskId?: string }) {
             const m = state.focusSessions.filter((s) => s.date === d).reduce((a, s) => a + s.minutes, 0);
             return (
               <div key={d} className="flex flex-1 flex-col items-center gap-1">
-                <div className="w-full rounded-t bg-indigo-500/80" style={{ height: `${Math.max(2, (m / maxDay) * 48)}px` }} title={`${m} min`} />
-                <span className="text-[9px] text-slate-400">{formatShort(d).split(' ')[0]}</span>
+                <div className="w-full rounded-t bg-accent/70" style={{ height: `${Math.max(2, (m / maxDay) * 48)}px` }} title={`${m} min`} />
+                <span className="text-[9px] text-faint">{formatShort(d).split(' ')[0]}</span>
               </div>
             );
           })}
@@ -135,15 +135,15 @@ export function Focus({ taskId }: { taskId?: string }) {
       </div>
 
       <SectionTitle>Últimos bloques</SectionTitle>
-      {recent.length === 0 ? <Empty icon="🎯" title="Todavía no hay bloques" hint="Cada bloque terminado se registra acá." /> : (
-        <ul className="card divide-y divide-slate-100 dark:divide-slate-800">
+      {recent.length === 0 ? <Empty icon={Timer} title="Todavía no hay bloques" hint="Cada bloque terminado se registra acá." /> : (
+        <ul className="card divide-y divide-line">
           {recent.map((s) => {
             const area = areaById(s.areaId);
             return (
               <li key={s.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                <span className="w-14 shrink-0 text-xs text-slate-500">{formatShort(s.date)}</span>
-                <span className="min-w-0 flex-1 truncate">{s.label ?? 'Bloque de enfoque'}{area && <span className="text-slate-400"> · {area.icon}</span>}</span>
-                <span className="font-bold tabular-nums">{s.minutes} min</span>
+                <span className="w-14 shrink-0 text-xs text-muted">{formatShort(s.date)}</span>
+                <span className="min-w-0 flex-1 truncate">{s.label ?? 'Bloque de enfoque'}{area && <span className="text-muted"> · {area.icon}</span>}</span>
+                <span className="font-semibold tabular-nums">{s.minutes} min</span>
               </li>
             );
           })}

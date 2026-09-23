@@ -1,28 +1,20 @@
-import { ChevronDown, ChevronUp, Download, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronUp, Download, Leaf, MessageSquareQuote, Pencil, Plus, Timer, Trash2, Upload, Wallet, type LucideIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { AreaForm } from '../components/forms';
-import { SectionTitle, Sheet } from '../components/ui';
+import { SectionTitle, Sheet, Toggle } from '../components/ui';
 import { TEMPLATES } from '../data/templates';
 import { uid } from '../lib/id';
 import { clearState, exportJSON, parseImport } from '../lib/storage';
 import { makeInitialState, useStore } from '../store';
 import type { Area, ModuleFlags, Theme } from '../types';
 
-const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: string; title: string }> = [
-  { key: 'calendar', icon: '🗓️', title: 'Agenda' },
-  { key: 'focus', icon: '🎯', title: 'Modo enfoque' },
-  { key: 'quotes', icon: '💬', title: 'Frase del día' },
-  { key: 'wellbeing', icon: '🌿', title: 'Bienestar (agua, sueño, energía)' },
-  { key: 'finance', icon: '💸', title: 'Finanzas' },
+const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string }> = [
+  { key: 'calendar', icon: CalendarDays, title: 'Agenda' },
+  { key: 'focus', icon: Timer, title: 'Modo enfoque' },
+  { key: 'quotes', icon: MessageSquareQuote, title: 'Frase del día' },
+  { key: 'wellbeing', icon: Leaf, title: 'Bienestar (agua, sueño, energía)' },
+  { key: 'finance', icon: Wallet, title: 'Finanzas' },
 ];
-
-function Toggle({ on, onChange, label }: { on: boolean; onChange: () => void; label: string }) {
-  return (
-    <button onClick={onChange} className={`h-5 w-9 shrink-0 rounded-full p-0.5 transition ${on ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'}`} aria-label={label} aria-pressed={on}>
-      <span className={`block h-4 w-4 rounded-full bg-white transition ${on ? 'translate-x-4' : ''}`} />
-    </button>
-  );
-}
 
 function NumberField({ label, value, min, max, step = 1, onChange, suffix }: { label: string; value: number; min: number; max: number; step?: number; onChange: (n: number) => void; suffix: string }) {
   return (
@@ -30,7 +22,7 @@ function NumberField({ label, value, min, max, step = 1, onChange, suffix }: { l
       <span>{label}</span>
       <div className="flex items-center gap-2">
         <button className="btn-ghost h-8 w-8 p-0" onClick={() => onChange(Math.max(min, value - step))} aria-label={`Menos ${label}`}>−</button>
-        <span className="w-14 text-center font-bold tabular-nums">{value} {suffix}</span>
+        <span className="w-14 text-center font-semibold tabular-nums">{value} {suffix}</span>
         <button className="btn-ghost h-8 w-8 p-0" onClick={() => onChange(Math.min(max, value + step))} aria-label={`Más ${label}`}>+</button>
       </div>
     </div>
@@ -69,7 +61,7 @@ export function Settings() {
 
   return (
     <div>
-      <h1 className="text-2xl font-black">Ajustes</h1>
+      <h1 className="text-2xl">Ajustes</h1>
 
       <SectionTitle>Perfil</SectionTitle>
       <div className="card space-y-3 p-4">
@@ -103,10 +95,10 @@ export function Settings() {
       </div>
 
       <SectionTitle>Módulos</SectionTitle>
-      <ul className="card divide-y divide-slate-100 dark:divide-slate-800">
+      <ul className="card divide-y divide-line">
         {MODULE_INFO.map((m) => (
           <li key={m.key} className="flex items-center gap-3 px-4 py-3">
-            <span className="text-xl">{m.icon}</span>
+            <span className="text-muted"><m.icon size={18} strokeWidth={1.8} /></span>
             <span className="flex-1 text-sm font-semibold">{m.title}</span>
             <Toggle on={modules[m.key]} onChange={() => dispatch({ type: 'MODULES', patch: { [m.key]: !modules[m.key] } })} label={m.title} />
           </li>
@@ -137,13 +129,13 @@ export function Settings() {
         <>
           <SectionTitle>Frases propias</SectionTitle>
           <div className="card space-y-3 p-4">
-            <p className="text-xs text-slate-500 dark:text-slate-400">Se mezclan con las frases del día. Ideal para tus mantras, versos o recordatorios.</p>
+            <p className="text-xs text-muted">Se mezclan con las frases del día. Ideal para tus mantras, versos o recordatorios.</p>
             {s.customQuotes.length > 0 && (
               <ul className="space-y-1">
                 {s.customQuotes.map((q) => (
                   <li key={q.id} className="flex items-start gap-2 text-sm">
-                    <span className="flex-1 italic">“{q.text}”{q.author && <span className="not-italic text-slate-400"> — {q.author}</span>}</span>
-                    <button className="p-1 text-rose-500" onClick={() => dispatch({ type: 'QUOTE_DELETE', id: q.id })} aria-label="Borrar frase"><Trash2 size={14} /></button>
+                    <span className="flex-1 italic">“{q.text}”{q.author && <span className="not-italic text-muted"> — {q.author}</span>}</span>
+                    <button className="p-1 text-danger" onClick={() => dispatch({ type: 'QUOTE_DELETE', id: q.id })} aria-label="Borrar frase"><Trash2 size={14} /></button>
                   </li>
                 ))}
               </ul>
@@ -176,28 +168,28 @@ export function Settings() {
       >
         Mis áreas
       </SectionTitle>
-      <ul className="card divide-y divide-slate-100 dark:divide-slate-800">
+      <ul className="card divide-y divide-line">
         {sorted.map((a, i) => (
           <li key={a.id} className={`flex items-center gap-2 px-3 py-2 ${a.enabled ? '' : 'opacity-50'}`}>
             <span className="text-xl">{a.icon}</span>
             <span className="flex-1 truncate text-sm font-semibold">{a.name}</span>
-            <button className="p-1 text-slate-400 disabled:opacity-30" disabled={i === 0} onClick={() => dispatch({ type: 'AREA_MOVE', id: a.id, dir: -1 })} aria-label="Subir"><ChevronUp size={18} /></button>
-            <button className="p-1 text-slate-400 disabled:opacity-30" disabled={i === sorted.length - 1} onClick={() => dispatch({ type: 'AREA_MOVE', id: a.id, dir: 1 })} aria-label="Bajar"><ChevronDown size={18} /></button>
-            <button className="p-1 text-slate-400" onClick={() => setAreaSheet(a)} aria-label="Editar"><Pencil size={16} /></button>
+            <button className="p-1 text-muted disabled:opacity-30" disabled={i === 0} onClick={() => dispatch({ type: 'AREA_MOVE', id: a.id, dir: -1 })} aria-label="Subir"><ChevronUp size={18} /></button>
+            <button className="p-1 text-muted disabled:opacity-30" disabled={i === sorted.length - 1} onClick={() => dispatch({ type: 'AREA_MOVE', id: a.id, dir: 1 })} aria-label="Bajar"><ChevronDown size={18} /></button>
+            <button className="p-1 text-muted" onClick={() => setAreaSheet(a)} aria-label="Editar"><Pencil size={16} /></button>
             <Toggle on={a.enabled} onChange={() => dispatch({ type: 'AREA_UPSERT', area: { ...a, enabled: !a.enabled } })} label={a.enabled ? 'Desactivar' : 'Activar'} />
           </li>
         ))}
-        {sorted.length === 0 && <li className="px-4 py-6 text-center text-sm text-slate-500">Sin áreas. Agregá una o aplicá una plantilla.</li>}
+        {sorted.length === 0 && <li className="px-4 py-6 text-center text-sm text-muted">Sin áreas. Agregá una o aplicá una plantilla.</li>}
       </ul>
 
       <SectionTitle>Plantillas</SectionTitle>
       <div className="card p-4">
-        <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">Aplicar una plantilla reemplaza tus áreas, hábitos y metas actuales. Exportá antes si querés conservar algo.</p>
+        <p className="mb-3 text-xs text-muted">Aplicar una plantilla reemplaza tus áreas, hábitos y metas actuales. Exportá antes si querés conservar algo.</p>
         <div className="grid grid-cols-2 gap-2">
           {TEMPLATES.map((t) => (
             <button
               key={t.id}
-              className={`rounded-xl border p-3 text-left text-sm ${s.templateId === t.id ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40' : 'border-slate-200 dark:border-slate-800'}`}
+              className={`rounded-xl border p-3 text-left text-sm ${s.templateId === t.id ? 'border-accent bg-accent-soft' : 'border-line'}`}
               onClick={() => {
                 if (confirm(`¿Aplicar la plantilla "${t.name}"? Se reemplazan áreas, hábitos, metas, tareas y check-ins.`)) {
                   dispatch({ type: 'APPLY_TEMPLATE', templateId: t.id, withSuggestions: true });
@@ -213,7 +205,7 @@ export function Settings() {
 
       <SectionTitle>Datos</SectionTitle>
       <div className="card space-y-2 p-4">
-        <p className="text-xs text-slate-500 dark:text-slate-400">Tus datos viven solo en este dispositivo. Exportá un respaldo para moverlos o guardarlos.</p>
+        <p className="text-xs text-muted">Tus datos viven solo en este dispositivo. Exportá un respaldo para moverlos o guardarlos.</p>
         <div className="grid grid-cols-2 gap-2">
           <button className="btn-ghost" onClick={doExport}><Download size={16} /> Exportar</button>
           <button className="btn-ghost" onClick={() => fileRef.current?.click()}><Upload size={16} /> Importar</button>
@@ -234,13 +226,13 @@ export function Settings() {
       </div>
 
       <SectionTitle>Instalar en el celular</SectionTitle>
-      <div className="card p-4 text-sm text-slate-600 dark:text-slate-300">
+      <div className="card p-4 text-sm text-ink/80">
         <p><strong>Android (Chrome):</strong> menú ⋮ → "Agregar a pantalla de inicio" / "Instalar app".</p>
         <p className="mt-2"><strong>iPhone (Safari):</strong> botón Compartir → "Agregar a inicio".</p>
-        <p className="mt-2 text-xs text-slate-500">Funciona sin conexión una vez instalada.</p>
+        <p className="mt-2 text-xs text-muted">Funciona sin conexión una vez instalada.</p>
       </div>
 
-      <p className="mt-8 text-center text-xs text-slate-400">Life OS v0.2 · Hecho para organizar tu vida, a tu manera.</p>
+      <p className="mt-8 text-center text-xs text-faint">Life OS v0.3 · Hecho para organizar tu vida, a tu manera.</p>
 
       <Sheet open={areaSheet !== null} onClose={() => setAreaSheet(null)} title={areaSheet === 'new' ? 'Nueva área' : 'Editar área'}>
         <AreaForm

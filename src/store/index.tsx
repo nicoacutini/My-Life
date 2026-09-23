@@ -204,7 +204,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const t = state.settings.theme;
       const dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       root.classList.toggle('dark', dark);
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0f172a' : '#f8fafc');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#181715' : '#f6f4ef');
     };
     apply();
     const mq = window.matchMedia('(prefers-color-scheme: dark)');

@@ -1,4 +1,4 @@
-import { ArrowLeft, Flame, Pencil, Plus } from 'lucide-react';
+import { ArrowLeft, Flame, NotebookPen, Pencil, Plus, Repeat, SquareCheck, Target } from 'lucide-react';
 import { useState } from 'react';
 import { AreaForm, GoalForm, HabitForm, TaskForm } from '../components/forms';
 import { Checkbox, Empty, ProgressBar, Sheet } from '../components/ui';
@@ -47,23 +47,23 @@ export function AreaDetail({ id }: { id: string }) {
         <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => navigate({ page: 'areas' })}><ArrowLeft size={14} /> Áreas</button>
         <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setSheet({ kind: 'area' })}><Pencil size={14} /> Editar área</button>
       </div>
-      <div className="card mt-3 p-4" style={{ borderTop: `4px solid ${area.color}` }}>
+      <div className="card mt-3 p-4" style={{ borderTop: `3px solid ${area.color}` }}>
         <div className="flex items-center gap-3">
-          <span className="text-4xl">{area.icon}</span>
+          <span className="text-3xl">{area.icon}</span>
           <div className="flex-1">
-            <h1 className="text-2xl font-black">{area.name}</h1>
-            {area.description && <p className="text-sm text-slate-500 dark:text-slate-400">{area.description}</p>}
+            <h1 className="text-2xl">{area.name}</h1>
+            {area.description && <p className="text-sm text-muted">{area.description}</p>}
           </div>
           <div className="text-right">
-            <div className="text-2xl font-black" style={{ color: area.color }}>{score ?? '–'}</div>
-            <div className="text-[10px] uppercase text-slate-400">/ 10</div>
+            <div className="display text-3xl" style={{ color: area.color }}>{score ?? '–'}</div>
+            <div className="eyebrow">/ 10</div>
           </div>
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-900">
+      <div className="seg mt-4 grid-cols-4">
         {TABS.map(([t, l, n]) => (
-          <button key={t} onClick={() => setTab(t)} className={`rounded-lg py-2 text-xs font-semibold ${tab === t ? 'bg-white shadow dark:bg-slate-800' : 'text-slate-500'}`}>
+          <button key={t} onClick={() => setTab(t)} className={`seg-item text-xs ${tab === t ? 'seg-item-active' : ''}`}>
             {l} {n > 0 && <span className="opacity-60">({n})</span>}
           </button>
         ))}
@@ -73,7 +73,7 @@ export function AreaDetail({ id }: { id: string }) {
         {tab === 'goals' && (
           <>
             <AddBtn label="Nueva meta" onClick={() => setSheet({ kind: 'goal' })} />
-            {goals.length === 0 ? <Empty icon="🎯" title="Sin metas todavía" hint="¿Qué querés lograr en esta área?" /> : (
+            {goals.length === 0 ? <Empty icon={Target} title="Sin metas todavía" hint="¿Qué querés lograr en esta área?" /> : (
               <ul className="space-y-2">
                 {goals.map((g) => {
                   const total = g.milestones.length;
@@ -83,14 +83,14 @@ export function AreaDetail({ id }: { id: string }) {
                     <li key={g.id} className={`card p-4 ${g.status !== 'active' ? 'opacity-60' : ''}`}>
                       <button className="w-full text-left" onClick={() => setSheet({ kind: 'goal', item: g })}>
                         <div className="flex items-start justify-between gap-2">
-                          <p className="font-bold">{g.status === 'done' && '✅ '}{g.title}</p>
+                          <p className={`font-semibold ${g.status === 'done' ? 'line-through decoration-faint' : ''}`}>{g.title}</p>
                           {g.targetDate && (
-                            <span className="shrink-0 text-xs text-slate-500">
+                            <span className="shrink-0 text-xs text-muted">
                               {daysUntil(g.targetDate) < 0 ? 'Vencida' : `${daysUntil(g.targetDate)} días`}
                             </span>
                           )}
                         </div>
-                        {g.why && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{g.why}</p>}
+                        {g.why && <p className="mt-1 text-sm text-muted">{g.why}</p>}
                       </button>
                       {total > 0 && (
                         <div className="mt-3 space-y-1.5">
@@ -114,7 +114,7 @@ export function AreaDetail({ id }: { id: string }) {
         {tab === 'habits' && (
           <>
             <AddBtn label="Nuevo hábito" onClick={() => setSheet({ kind: 'habit' })} />
-            {habits.length === 0 ? <Empty icon="🔁" title="Sin hábitos" hint="Los hábitos son las acciones chicas que mueven el área." /> : (
+            {habits.length === 0 ? <Empty icon={Repeat} title="Sin hábitos" hint="Los hábitos son las acciones chicas que mueven el área." /> : (
               <ul className="space-y-2">
                 {habits.map((h) => {
                   const s = streak(h, today);
@@ -124,9 +124,9 @@ export function AreaDetail({ id }: { id: string }) {
                         <Checkbox checked={!!h.log[today]} onChange={() => dispatch({ type: 'HABIT_TOGGLE', id: h.id, date: today })} color={area.color} label={h.title} />
                         <button className="flex-1 text-left" onClick={() => setSheet({ kind: 'habit', item: h })}>
                           <p className="font-medium">{h.title}</p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">{describeFrequency(h.frequency)}</p>
+                          <p className="text-xs text-muted">{describeFrequency(h.frequency)}</p>
                         </button>
-                        {s > 0 && <span className="flex items-center gap-1 text-xs font-bold text-orange-500"><Flame size={14} /> {s}</span>}
+                        {s > 0 && <span className="flex items-center gap-1 text-xs font-bold text-warn"><Flame size={14} /> {s}</span>}
                       </div>
                       <div className="mt-3 flex justify-between">
                         {last7.map((d) => {
@@ -136,7 +136,7 @@ export function AreaDetail({ id }: { id: string }) {
                             <button
                               key={d}
                               onClick={() => dispatch({ type: 'HABIT_TOGGLE', id: h.id, date: d })}
-                              className={`flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold ${done ? 'text-white' : due ? 'bg-slate-100 dark:bg-slate-800' : 'bg-transparent text-slate-300 dark:text-slate-700'}`}
+                              className={`flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold ${done ? 'text-white' : due ? 'bg-surface-2' : 'bg-transparent text-faint'}`}
                               style={done ? { backgroundColor: area.color } : undefined}
                               aria-label={`${h.title} ${d}`}
                             >
@@ -156,16 +156,16 @@ export function AreaDetail({ id }: { id: string }) {
         {tab === 'tasks' && (
           <>
             <AddBtn label="Nueva tarea" onClick={() => setSheet({ kind: 'task' })} />
-            {tasks.length === 0 ? <Empty icon="📝" title="Sin tareas" hint="Cosas concretas con fecha, ligadas a esta área." /> : (
+            {tasks.length === 0 ? <Empty icon={SquareCheck} title="Sin tareas" hint="Cosas concretas con fecha, ligadas a esta área." /> : (
               <ul className="space-y-2">
                 {tasks.map((t) => (
                   <li key={t.id} className={`card flex items-center gap-3 p-3 ${t.done ? 'opacity-50' : ''}`}>
                     <Checkbox checked={t.done} onChange={() => dispatch({ type: 'TASK_TOGGLE', id: t.id })} color={area.color} label={t.title} />
                     <button className="flex-1 text-left" onClick={() => setSheet({ kind: 'task', item: t })}>
                       <p className={`font-medium ${t.done ? 'line-through' : ''}`}>{t.title}</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-muted">
                         {t.dueDate ? formatShort(t.dueDate) : 'Sin fecha'}
-                        {t.goalId && ` · 🎯 ${state.goals.find((g) => g.id === t.goalId)?.title ?? ''}`}
+                        {t.goalId && ` · ${state.goals.find((g) => g.id === t.goalId)?.title ?? ''}`}
                       </p>
                     </button>
                   </li>
@@ -231,7 +231,7 @@ export function AreaDetail({ id }: { id: string }) {
 
 function AddBtn({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button className="btn-ghost mb-3 w-full border border-dashed border-slate-300 bg-transparent dark:border-slate-700" onClick={onClick}>
+    <button className="btn mb-3 w-full border border-dashed border-line text-muted hover:bg-surface-2" onClick={onClick}>
       <Plus size={16} /> {label}
     </button>
   );
@@ -256,13 +256,13 @@ function AreaJournal({ areaId }: { areaId: string }) {
           Guardar nota
         </button>
       </div>
-      {entries.length === 0 ? <Empty icon="📓" title="Sin notas" hint="Reflexiones, aprendizajes, ideas." /> : (
+      {entries.length === 0 ? <Empty icon={NotebookPen} title="Sin notas" hint="Reflexiones, aprendizajes, ideas." /> : (
         <ul className="space-y-2">
           {entries.map((j) => (
             <li key={j.id} className="card p-3">
-              <div className="flex items-center justify-between text-xs text-slate-500">
+              <div className="flex items-center justify-between text-xs text-muted">
                 <span>{formatShort(j.date)}</span>
-                <button className="text-rose-500" onClick={() => dispatch({ type: 'JOURNAL_DELETE', id: j.id })}>borrar</button>
+                <button className="text-danger" onClick={() => dispatch({ type: 'JOURNAL_DELETE', id: j.id })}>borrar</button>
               </div>
               <p className="mt-1 whitespace-pre-wrap text-sm">{j.text}</p>
             </li>

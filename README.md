@@ -46,6 +46,10 @@ Salud física · Mente y emociones · Finanzas · Trabajo y carrera · Relacione
 
 Cada una trae hábitos y metas sugeridas (opcionales) en `src/data/templates.ts`. Agregar un área nueva al catálogo es agregar un objeto ahí.
 
+## Diseño
+
+Dirección "calma editorial": fondo papel cálido, títulos en **Fraunces** (serif) y texto en **Figtree**, un único acento verde salvia y neutros con matiz cálido. Los emojis quedan solo como ícono de cada área (son una elección personal); todo lo demás usa íconos de línea. Modo claro y oscuro definidos por tokens en `src/index.css` (`--c-bg`, `--c-surface`, `--c-ink`, `--c-accent`, etc.): para cambiar la paleta alcanza con editar ese bloque. Las fuentes están autoalojadas en `public/fonts` (licencia OFL), así la app funciona offline y sin depender de Google. Las animaciones respetan `prefers-reduced-motion`.
+
 ## Correr el proyecto
 
 ```bash
