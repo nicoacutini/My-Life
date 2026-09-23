@@ -2,21 +2,34 @@ import { useEffect, useState } from 'react';
 
 export type Route =
   | { page: 'today' }
+  | { page: 'agenda'; date?: string }
   | { page: 'areas' }
   | { page: 'area'; id: string }
-  | { page: 'wheel' }
-  | { page: 'review' }
+  | { page: 'progress'; tab?: 'wheel' | 'review' }
+  | { page: 'more' }
+  | { page: 'finance' }
+  | { page: 'focus'; taskId?: string }
   | { page: 'settings' };
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   switch (parts[0]) {
+    case 'agenda':
+      return { page: 'agenda', date: parts[1] };
     case 'areas':
       return parts[1] ? { page: 'area', id: parts[1] } : { page: 'areas' };
+    case 'progress':
+      return { page: 'progress', tab: parts[1] === 'review' ? 'review' : 'wheel' };
     case 'wheel':
-      return { page: 'wheel' };
+      return { page: 'progress', tab: 'wheel' };
     case 'review':
-      return { page: 'review' };
+      return { page: 'progress', tab: 'review' };
+    case 'more':
+      return { page: 'more' };
+    case 'finance':
+      return { page: 'finance' };
+    case 'focus':
+      return { page: 'focus', taskId: parts[1] };
     case 'settings':
       return { page: 'settings' };
     default:
@@ -25,8 +38,18 @@ export function parseHash(hash: string): Route {
 }
 
 export function toHash(r: Route): string {
-  if (r.page === 'area') return `#/areas/${r.id}`;
-  return `#/${r.page}`;
+  switch (r.page) {
+    case 'area':
+      return `#/areas/${r.id}`;
+    case 'agenda':
+      return r.date ? `#/agenda/${r.date}` : '#/agenda';
+    case 'progress':
+      return `#/progress/${r.tab ?? 'wheel'}`;
+    case 'focus':
+      return r.taskId ? `#/focus/${r.taskId}` : '#/focus';
+    default:
+      return `#/${r.page}`;
+  }
 }
 
 export function navigate(r: Route) {

@@ -14,8 +14,22 @@ Es una PWA (Progressive Web App): se abre desde el navegador, se instala en el c
 | **Áreas** | Tus áreas de vida con puntaje actual, progreso semanal de hábitos y contadores. |
 | **Detalle de área** | Metas (con hitos y fecha), hábitos (con historial de 7 días), tareas y notas de esa área. |
 | **Rueda** | Rueda de la vida: puntuás cada área del 1 al 10, ves la evolución contra el check-in anterior. |
-| **Revisión** | Revisión semanal: % de hábitos, tareas hechas, ánimo promedio, cumplimiento por área y 3 preguntas de reflexión. |
-| **Ajustes** | Perfil, tema, inicio de semana, editor de áreas (crear, renombrar, ícono, color, orden, activar/desactivar), plantillas, exportar/importar JSON. |
+| **Agenda** | Reuniones, turnos y recordatorios con hora, repetición (diaria, lunes a viernes, semanal) y vista semanal. Los eventos del día también aparecen en Hoy. |
+| **Progreso** | Rueda de la vida y revisión semanal (hábitos, tareas, ánimo, y las métricas de los módulos activos). |
+| **Más** | Finanzas, Modo enfoque, módulos que podés sumar y Ajustes. |
+| **Ajustes** | Perfil, tema, módulos, editor de áreas (crear, renombrar, ícono, color, orden, activar/desactivar), plantillas, frases propias, exportar/importar JSON. |
+
+## Módulos opcionales
+
+Se eligen en el onboarding y se prenden o apagan desde Ajustes. Nada es obligatorio.
+
+| Módulo | Qué suma |
+| --- | --- |
+| 🗓️ **Agenda** | Eventos con hora y repetición. Pestaña propia en la navegación y un bloque "Hoy en tu agenda" con aviso de "en X min". |
+| 💬 **Frase del día** | Una línea discreta bajo el saludo. La frase se elige según tus áreas más flojas (último check-in) y tus metas activas. Podés agregar frases propias. |
+| 🌿 **Bienestar** | Una fila en Hoy con agua, sueño y energía. Promedios en la revisión semanal. |
+| 💸 **Finanzas** | Gastos e ingresos, categorías editables con presupuesto mensual, balance del mes. |
+| 🎯 **Modo enfoque** | Pomodoro ligado a una tarea, sobrevive a cambios de pantalla y recargas, registra los bloques terminados. |
 
 ## Personalización (el punto central)
 
@@ -49,23 +63,30 @@ Para instalarla en el celular: desplegar `dist/` en cualquier hosting estático 
 ```
 src/
   types.ts          Modelo de datos (Area, Goal, Habit, Task, CheckIn, JournalEntry, Settings)
-  data/templates.ts Catálogo de áreas y plantillas
+  data/             Catálogo de áreas y plantillas, frases, categorías de finanzas
   store/index.tsx   Estado global (useReducer) + persistencia en localStorage + tema
-  lib/              Fechas, hábitos (racha, progreso semanal), router por hash, storage
-  components/       UI compartida: Sheet (modal), formularios, WheelChart (SVG), Layout con nav inferior
-  pages/            Onboarding, Today, Areas, AreaDetail, Wheel, Review, Settings
+  lib/              Fechas, hábitos, agenda (repeticiones, proveedor externo), frases, dinero, timer de enfoque, router, storage (con migración de versiones)
+  components/       UI compartida: Sheet (modal), formularios, WheelChart (SVG), QuoteCard, WellbeingRow, Layout con nav dinámica
+  pages/            Onboarding, Today, Agenda, Areas, AreaDetail, Progress (Wheel + Review), More, Finance, Focus, Settings
 ```
 
 - **Sin backend**: todo vive en `localStorage` bajo la clave `life-os:v1`. Los reducers son funciones puras, por lo que migrar a una base de datos o a sincronización en la nube es cambiar `lib/storage.ts` y el provider.
 - **Sin dependencias pesadas**: React 19, Tailwind 4, lucide-react y vite-plugin-pwa. Nada más.
 - **Mobile first**: ancho máximo de 448 px, navegación inferior, safe areas de iOS, tema claro/oscuro/sistema.
 
-## Roadmap (ideas para la app definitiva)
+## Conectar Google Calendar (siguiente paso)
 
-1. **Sincronización**: cuenta + Supabase (ya usada en este repo) para tener los datos en varios dispositivos.
-2. **Notificaciones**: recordatorios de hábitos y de la revisión semanal (Web Push o notificaciones nativas).
-3. **App nativa**: envolver con Capacitor para publicar en Play Store / App Store reutilizando este mismo código.
-4. **Campos personalizados por área**: métricas propias (peso, ahorro mensual, horas de estudio) con gráficos.
-5. **Perfiles**: varias personas en el mismo dispositivo, cada una con sus áreas.
+La agenda ya está preparada: cada evento tiene `source` (`local` o `google`) y `externalId`, y en `src/lib/calendar.ts` está la interfaz `CalendarProvider`. Para sumar Google hace falta:
+
+1. Un proyecto en Google Cloud con la API de Calendar y una pantalla de consentimiento OAuth.
+2. Un backend mínimo (por ejemplo una función en Vercel) que haga el intercambio de tokens, porque el secreto de OAuth no puede vivir en el celular.
+3. Un `GoogleCalendarProvider` que implemente `listEvents(from, to)` y devuelva eventos con `source: 'google'`. La app los mezcla con los locales y no permite editarlos desde acá.
+
+## Roadmap
+
+1. **Google Calendar** (ver arriba).
+2. **Sincronización**: cuenta + Supabase para tener los datos en varios dispositivos.
+3. **Recordatorios**: notificaciones de hábitos, eventos y revisión semanal (Web Push o nativas con Capacitor).
+4. **App nativa**: envolver con Capacitor para publicar en Play Store / App Store reutilizando este mismo código.
+5. **Métricas propias por área** (peso, ahorro, horas de estudio) con gráficos.
 6. **Asistente**: sugerir hábitos y metas según la rueda de la vida y las revisiones.
-7. **Widgets** e integración con calendario.

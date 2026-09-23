@@ -1,7 +1,10 @@
-import { Flame, Plus } from 'lucide-react';
+import { CalendarDays, Flame, Plus, Target } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { QuoteCard } from '../components/QuoteCard';
+import { WellbeingRow } from '../components/WellbeingRow';
 import { TaskForm } from '../components/forms';
 import { Checkbox, Empty, SectionTitle, Sheet } from '../components/ui';
+import { eventsOn, minutesUntil } from '../lib/calendar';
 import { daysUntil, formatLong, formatShort, todayISO, weekDates } from '../lib/dates';
 import { isDueOn, streak, weekProgress } from '../lib/habits';
 import { uid } from '../lib/id';
@@ -10,7 +13,7 @@ import { useStore } from '../store';
 import type { Task } from '../types';
 
 export function Today() {
-  const { state, dispatch, areas, areaById } = useStore();
+  const { state, dispatch, areas, areaById, modules } = useStore();
   const today = todayISO();
   const week = weekDates(today, state.settings.weekStartsOn);
   const [taskSheet, setTaskSheet] = useState<Task | 'new' | null>(null);
@@ -39,6 +42,9 @@ export function Today() {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Buen día' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
   const journalToday = state.journal.filter((j) => j.date === today && j.kind === 'note');
+  const todayEvents = modules.calendar ? eventsOn(state.events, today) : [];
+  const now = new Date();
+  const focusMin = state.focusSessions.filter((s) => s.date === today).reduce((a, s) => a + s.minutes, 0);
 
   return (
     <div>
@@ -46,6 +52,7 @@ export function Today() {
       <h1 className="text-2xl font-black">
         {greeting}{state.settings.name ? `, ${state.settings.name}` : ''} 👋
       </h1>
+      {modules.quotes && <QuoteCard date={today} />}
 
       <div className="card mt-4 flex items-center gap-4 p-4">
         <div className="relative h-16 w-16 shrink-0">
@@ -55,13 +62,57 @@ export function Today() {
           </svg>
           <span className="absolute inset-0 flex items-center justify-center text-sm font-bold">{doneToday}/{habitsToday.length}</span>
         </div>
-        <div>
+        <div className="flex-1">
           <p className="font-bold">Hábitos de hoy</p>
           <p className="text-sm text-slate-500 dark:text-slate-400">
             {habitsToday.length === 0 ? 'Nada programado para hoy.' : doneToday === habitsToday.length ? '¡Todo hecho! 🎉' : `Te faltan ${habitsToday.length - doneToday}.`}
           </p>
         </div>
+        {modules.focus && focusMin > 0 && (
+          <div className="text-right">
+            <div className="text-lg font-black text-indigo-600 dark:text-indigo-400">{focusMin}′</div>
+            <div className="text-[10px] uppercase text-slate-400">enfoque</div>
+          </div>
+        )}
       </div>
+
+      {modules.wellbeing && <WellbeingRow date={today} />}
+
+      {modules.calendar && (
+        <>
+          <SectionTitle
+            action={
+              <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => navigate({ page: 'agenda' })}>
+                <CalendarDays size={14} /> Agenda
+              </button>
+            }
+          >
+            Hoy en tu agenda
+          </SectionTitle>
+          {todayEvents.length === 0 ? (
+            <p className="card px-4 py-3 text-sm text-slate-500 dark:text-slate-400">Sin eventos hoy. Un buen día para avanzar en lo tuyo.</p>
+          ) : (
+            <ul className="card divide-y divide-slate-100 dark:divide-slate-800">
+              {todayEvents.map((ev) => {
+                const area = areaById(ev.areaId);
+                const mins = minutesUntil(ev, now);
+                const soon = mins !== null && mins > 0 && mins <= 60;
+                const past = mins !== null && mins < -60;
+                return (
+                  <li key={ev.id}>
+                    <button className={`flex w-full items-center gap-3 px-4 py-2.5 text-left ${past ? 'opacity-50' : ''}`} onClick={() => navigate({ page: 'agenda', date: today })}>
+                      <span className="w-12 shrink-0 text-sm font-bold tabular-nums">{ev.allDay ? 'Día' : ev.start}</span>
+                      <span className="h-6 w-1 shrink-0 rounded-full" style={{ backgroundColor: area?.color ?? '#6366f1' }} />
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{ev.title}</span>
+                      {soon && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-950 dark:text-amber-300">en {mins} min</span>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      )}
 
       <SectionTitle>Hábitos</SectionTitle>
       {habitsToday.length === 0 ? (
@@ -113,14 +164,19 @@ export function Today() {
             return (
               <li key={t.id} className="card flex items-center gap-3 p-3">
                 <Checkbox checked={t.done} onChange={() => dispatch({ type: 'TASK_TOGGLE', id: t.id })} color={area?.color ?? '#64748b'} label={t.title} />
-                <button className="flex-1 text-left" onClick={() => setTaskSheet(t)}>
-                  <p className="font-medium">{t.title}</p>
+                <button className="min-w-0 flex-1 text-left" onClick={() => setTaskSheet(t)}>
+                  <p className="truncate font-medium">{t.title}</p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     {area ? `${area.icon} ${area.name}` : 'Sin área'}
                     {t.dueDate && <span className={overdue ? ' font-semibold text-rose-500' : ''}> · {overdue ? 'Vencida' : t.dueDate === today ? 'Hoy' : formatShort(t.dueDate)}</span>}
                   </p>
                 </button>
                 {t.priority === 'high' && <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-600 dark:bg-rose-950">ALTA</span>}
+                {modules.focus && (
+                  <button className="rounded-full p-1.5 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950" onClick={() => navigate({ page: 'focus', taskId: t.id })} aria-label={`Enfocarme en ${t.title}`}>
+                    <Target size={16} />
+                  </button>
+                )}
               </li>
             );
           })}

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { AREA_COLORS, AREA_ICONS } from '../data/templates';
 import { WEEKDAY_SHORT } from '../lib/dates';
 import { uid } from '../lib/id';
-import type { Area, Goal, Habit, HabitFrequency, Priority, Task } from '../types';
+import type { Area, CalendarEvent, EventRepeat, FinanceCategory, Goal, Habit, HabitFrequency, Priority, Task, Transaction, TransactionType } from '../types';
+import { CATEGORY_ICONS } from '../data/finance';
 
 const now = () => new Date().toISOString();
 
@@ -310,6 +311,236 @@ export function TaskForm({ initial, areaId, goalId, areas, goals, onSave, onDele
           ))}
         </div>
       </div>
+      <div className="flex gap-2">
+        {onDelete && (
+          <button type="button" className="btn-danger" onClick={onDelete}>
+            Eliminar
+          </button>
+        )}
+        <button type="submit" className="btn-primary flex-1">
+          Guardar
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function EventForm({ initial, date, areas, onSave, onDelete }: { initial?: CalendarEvent; date: string; areas: Area[]; onSave: (e: CalendarEvent) => void; onDelete?: () => void }) {
+  const [title, setTitle] = useState(initial?.title ?? '');
+  const [day, setDay] = useState(initial?.date ?? date);
+  const [allDay, setAllDay] = useState(initial?.allDay ?? false);
+  const [start, setStart] = useState(initial?.start ?? '09:00');
+  const [end, setEnd] = useState(initial?.end ?? '10:00');
+  const [area, setArea] = useState(initial?.areaId ?? '');
+  const [location, setLocation] = useState(initial?.location ?? '');
+  const [notes, setNotes] = useState(initial?.notes ?? '');
+  const [repeat, setRepeat] = useState<EventRepeat>(initial?.repeat ?? 'none');
+  const [repeatUntil, setRepeatUntil] = useState(initial?.repeatUntil ?? '');
+
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!title.trim() || !day) return;
+        onSave({
+          id: initial?.id ?? uid(),
+          title: title.trim(),
+          date: day,
+          allDay,
+          start: allDay ? undefined : start,
+          end: allDay ? undefined : end || undefined,
+          areaId: area || undefined,
+          location: location.trim() || undefined,
+          notes: notes.trim() || undefined,
+          repeat,
+          repeatUntil: repeat !== 'none' && repeatUntil ? repeatUntil : undefined,
+          source: initial?.source ?? 'local',
+          externalId: initial?.externalId,
+          createdAt: initial?.createdAt ?? now(),
+        });
+      }}
+    >
+      <div>
+        <label className="label">Título</label>
+        <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ej: Reunión con el equipo" autoFocus />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="label">Fecha</label>
+          <input type="date" className="input" value={day} onChange={(e) => setDay(e.target.value)} />
+        </div>
+        <div>
+          <label className="label">Área</label>
+          <select className="input" value={area} onChange={(e) => setArea(e.target.value)}>
+            <option value="">Sin área</option>
+            {areas.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.icon} {a.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <label className="flex items-center gap-3 text-sm">
+        <input type="checkbox" className="h-5 w-5" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} />
+        Todo el día
+      </label>
+      {!allDay && (
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label">Empieza</label>
+            <input type="time" className="input" value={start} onChange={(e) => setStart(e.target.value)} />
+          </div>
+          <div>
+            <label className="label">Termina</label>
+            <input type="time" className="input" value={end} onChange={(e) => setEnd(e.target.value)} />
+          </div>
+        </div>
+      )}
+      <div>
+        <label className="label">Se repite</label>
+        <div className="grid grid-cols-4 gap-2">
+          {(
+            [
+              ['none', 'No'],
+              ['daily', 'Diario'],
+              ['weekdays', 'Lun-Vie'],
+              ['weekly', 'Semanal'],
+            ] as Array<[EventRepeat, string]>
+          ).map(([r, l]) => (
+            <button type="button" key={r} onClick={() => setRepeat(r)} className={`${repeat === r ? 'btn-primary' : 'btn-ghost'} px-2`}>
+              {l}
+            </button>
+          ))}
+        </div>
+        {repeat !== 'none' && (
+          <div className="mt-2">
+            <label className="label">Hasta (opcional)</label>
+            <input type="date" className="input" value={repeatUntil} onChange={(e) => setRepeatUntil(e.target.value)} />
+          </div>
+        )}
+      </div>
+      <div>
+        <label className="label">Lugar o link</label>
+        <input className="input" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Oficina, Meet, Zoom…" />
+      </div>
+      <div>
+        <label className="label">Notas</label>
+        <textarea className="input" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Temas a tratar, qué llevar…" />
+      </div>
+      <div className="flex gap-2">
+        {onDelete && (
+          <button type="button" className="btn-danger" onClick={onDelete}>
+            Eliminar
+          </button>
+        )}
+        <button type="submit" className="btn-primary flex-1">
+          Guardar
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function TransactionForm({ initial, categories, currency, onSave, onDelete }: { initial?: Transaction; categories: FinanceCategory[]; currency: string; onSave: (t: Transaction) => void; onDelete?: () => void }) {
+  const [type, setType] = useState<TransactionType>(initial?.type ?? 'expense');
+  const [amount, setAmount] = useState(initial ? String(initial.amount) : '');
+  const [categoryId, setCategoryId] = useState(initial?.categoryId ?? '');
+  const [date, setDate] = useState(initial?.date ?? new Date().toISOString().slice(0, 10));
+  const [note, setNote] = useState(initial?.note ?? '');
+  const cats = categories.filter((c) => c.type === type);
+  const chosen = cats.some((c) => c.id === categoryId) ? categoryId : (cats[0]?.id ?? '');
+
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const n = Number(amount.replace(',', '.'));
+        if (!n || n <= 0 || !chosen) return;
+        onSave({ id: initial?.id ?? uid(), type, amount: Math.round(n * 100) / 100, categoryId: chosen, date, note: note.trim() || undefined, createdAt: initial?.createdAt ?? now() });
+      }}
+    >
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => setType('expense')} className={type === 'expense' ? 'btn bg-rose-600 text-white' : 'btn-ghost'}>Gasto</button>
+        <button type="button" onClick={() => setType('income')} className={type === 'income' ? 'btn bg-emerald-600 text-white' : 'btn-ghost'}>Ingreso</button>
+      </div>
+      <div>
+        <label className="label">Monto</label>
+        <div className="flex items-center gap-2">
+          <span className="text-2xl font-black text-slate-400">{currency}</span>
+          <input className="input text-2xl font-bold" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" autoFocus />
+        </div>
+      </div>
+      <div>
+        <label className="label">Categoría</label>
+        <div className="flex flex-wrap gap-2">
+          {cats.map((c) => (
+            <button type="button" key={c.id} onClick={() => setCategoryId(c.id)} className={`rounded-full px-3 py-1.5 text-sm ${chosen === c.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>
+              {c.icon} {c.name}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="label">Fecha</label>
+          <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} />
+        </div>
+        <div>
+          <label className="label">Nota</label>
+          <input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Opcional" />
+        </div>
+      </div>
+      <div className="flex gap-2">
+        {onDelete && (
+          <button type="button" className="btn-danger" onClick={onDelete}>
+            Eliminar
+          </button>
+        )}
+        <button type="submit" className="btn-primary flex-1">
+          Guardar
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function CategoryForm({ initial, type, onSave, onDelete }: { initial?: FinanceCategory; type: TransactionType; onSave: (c: FinanceCategory) => void; onDelete?: () => void }) {
+  const [name, setName] = useState(initial?.name ?? '');
+  const [icon, setIcon] = useState(initial?.icon ?? CATEGORY_ICONS[0]);
+  const [budget, setBudget] = useState(initial?.budget ? String(initial.budget) : '');
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!name.trim()) return;
+        const b = Number(budget.replace(',', '.'));
+        onSave({ id: initial?.id ?? uid(), name: name.trim(), icon, type: initial?.type ?? type, budget: b > 0 ? b : undefined });
+      }}
+    >
+      <div>
+        <label className="label">Nombre</label>
+        <input className="input" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+      </div>
+      <div>
+        <label className="label">Ícono</label>
+        <div className="flex flex-wrap gap-2">
+          {CATEGORY_ICONS.map((i) => (
+            <button type="button" key={i} onClick={() => setIcon(i)} className={`h-10 w-10 rounded-xl text-xl ${icon === i ? 'bg-indigo-100 ring-2 ring-indigo-500 dark:bg-indigo-950' : 'bg-slate-100 dark:bg-slate-800'}`}>
+              {i}
+            </button>
+          ))}
+        </div>
+      </div>
+      {(initial?.type ?? type) === 'expense' && (
+        <div>
+          <label className="label">Presupuesto mensual (opcional)</label>
+          <input className="input" inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="Sin límite" />
+        </div>
+      )}
       <div className="flex gap-2">
         {onDelete && (
           <button type="button" className="btn-danger" onClick={onDelete}>

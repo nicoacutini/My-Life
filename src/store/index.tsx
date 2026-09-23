@@ -1,20 +1,27 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
-import type { Area, AppState, CheckIn, Goal, Habit, JournalEntry, Settings, Task } from '../types';
+import type { Area, AppState, CalendarEvent, CheckIn, FinanceCategory, FocusSession, Goal, Habit, JournalEntry, ModuleFlags, Quote, Settings, Task, Transaction, WellbeingDay } from '../types';
 import { TEMPLATES } from '../data/templates';
 import { uid } from '../lib/id';
 import { todayISO } from '../lib/dates';
-import { loadState, saveState } from '../lib/storage';
+import { defaultCategories, defaultSettings, loadState, saveState } from '../lib/storage';
 
-export const initialState: AppState = {
-  version: 1,
-  settings: { name: '', theme: 'system', weekStartsOn: 1, onboarded: false },
-  areas: [],
-  goals: [],
-  habits: [],
-  tasks: [],
-  checkIns: [],
-  journal: [],
-};
+export function makeInitialState(): AppState {
+  return {
+    version: 2,
+    settings: defaultSettings(),
+    areas: [],
+    goals: [],
+    habits: [],
+    tasks: [],
+    checkIns: [],
+    journal: [],
+    events: [],
+    transactions: [],
+    financeCategories: defaultCategories(),
+    wellbeing: {},
+    focusSessions: [],
+  };
+}
 
 type Action =
   | { type: 'REPLACE'; state: AppState }
@@ -34,7 +41,18 @@ type Action =
   | { type: 'TASK_TOGGLE'; id: string }
   | { type: 'CHECKIN_ADD'; checkIn: CheckIn }
   | { type: 'JOURNAL_ADD'; entry: JournalEntry }
-  | { type: 'JOURNAL_DELETE'; id: string };
+  | { type: 'JOURNAL_DELETE'; id: string }
+  | { type: 'MODULES'; patch: Partial<ModuleFlags> }
+  | { type: 'EVENT_UPSERT'; event: CalendarEvent }
+  | { type: 'EVENT_DELETE'; id: string }
+  | { type: 'TX_UPSERT'; tx: Transaction }
+  | { type: 'TX_DELETE'; id: string }
+  | { type: 'CATEGORY_UPSERT'; category: FinanceCategory }
+  | { type: 'CATEGORY_DELETE'; id: string }
+  | { type: 'WELLBEING_SET'; date: string; patch: Partial<WellbeingDay> }
+  | { type: 'FOCUS_ADD'; session: FocusSession }
+  | { type: 'QUOTE_ADD'; quote: Quote }
+  | { type: 'QUOTE_DELETE'; id: string };
 
 function upsert<T extends { id: string }>(list: T[], item: T): T[] {
   const i = list.findIndex((x) => x.id === item.id);
@@ -59,14 +77,14 @@ function reducer(state: AppState, action: Action): AppState {
       const goals: Goal[] = [];
       tpl.areas.forEach((a, i) => {
         if (action.enabledKeys && !action.enabledKeys.includes(a.key)) return;
-        const area: Area = { id: uid(), name: a.name, icon: a.icon, color: a.color, description: a.description, order: i, enabled: true };
+        const area: Area = { id: uid(), name: a.name, icon: a.icon, color: a.color, description: a.description, order: i, enabled: true, tag: a.key.split('-')[0] };
         areas.push(area);
         if (action.withSuggestions) {
           a.habits?.forEach((h) => habits.push({ id: uid(), areaId: area.id, title: h.title, frequency: h.frequency, log: {}, createdAt: now }));
           a.goals?.forEach((g) => goals.push({ id: uid(), areaId: area.id, title: g, status: 'active', milestones: [], createdAt: now }));
         }
       });
-      return { ...state, settings: { ...state.settings, templateId: tpl.id }, areas, habits, goals, tasks: [], checkIns: [], journal: [] };
+      return { ...state, settings: { ...state.settings, templateId: tpl.id }, areas, habits, goals, tasks: [], checkIns: [], journal: [], events: [], focusSessions: [] };
     }
     case 'AREA_UPSERT':
       return { ...state, areas: upsert(state.areas, action.area) };
@@ -130,6 +148,32 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, journal: [...state.journal, action.entry] };
     case 'JOURNAL_DELETE':
       return { ...state, journal: state.journal.filter((j) => j.id !== action.id) };
+    case 'MODULES':
+      return { ...state, settings: { ...state.settings, modules: { ...state.settings.modules, ...action.patch } } };
+    case 'EVENT_UPSERT':
+      return { ...state, events: upsert(state.events, action.event) };
+    case 'EVENT_DELETE':
+      return { ...state, events: state.events.filter((e) => e.id !== action.id) };
+    case 'TX_UPSERT':
+      return { ...state, transactions: upsert(state.transactions, action.tx) };
+    case 'TX_DELETE':
+      return { ...state, transactions: state.transactions.filter((t) => t.id !== action.id) };
+    case 'CATEGORY_UPSERT':
+      return { ...state, financeCategories: upsert(state.financeCategories, action.category) };
+    case 'CATEGORY_DELETE': {
+      if (state.transactions.some((t) => t.categoryId === action.id)) return state;
+      return { ...state, financeCategories: state.financeCategories.filter((c) => c.id !== action.id) };
+    }
+    case 'WELLBEING_SET': {
+      const day = { ...(state.wellbeing[action.date] ?? {}), ...action.patch };
+      return { ...state, wellbeing: { ...state.wellbeing, [action.date]: day } };
+    }
+    case 'FOCUS_ADD':
+      return { ...state, focusSessions: [...state.focusSessions, action.session] };
+    case 'QUOTE_ADD':
+      return { ...state, settings: { ...state.settings, customQuotes: [...state.settings.customQuotes, action.quote] } };
+    case 'QUOTE_DELETE':
+      return { ...state, settings: { ...state.settings, customQuotes: state.settings.customQuotes.filter((q) => q.id !== action.id) } };
     default:
       return state;
   }
@@ -140,6 +184,7 @@ interface Store {
   dispatch: (a: Action) => void;
   /** Áreas activas ordenadas. */
   areas: Area[];
+  modules: ModuleFlags;
   areaById: (id?: string) => Area | undefined;
   latestCheckIn: CheckIn | undefined;
 }
@@ -147,7 +192,7 @@ interface Store {
 const Ctx = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, () => loadState() ?? initialState);
+  const [state, dispatch] = useReducer(reducer, undefined, () => loadState() ?? makeInitialState());
 
   useEffect(() => {
     saveState(state);
@@ -174,6 +219,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       state,
       dispatch,
       areas,
+      modules: state.settings.modules,
       areaById: (id?: string) => state.areas.find((a) => a.id === id),
       latestCheckIn,
     };

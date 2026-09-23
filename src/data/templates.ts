@@ -6,7 +6,7 @@ type AreaDef = Template['areas'][number];
 
 const A: Record<string, AreaDef> = {
   saludFisica: {
-    key: 'salud-fisica',
+    key: 'salud',
     name: 'Salud física',
     icon: '💪',
     color: '#10b981',
@@ -19,7 +19,7 @@ const A: Record<string, AreaDef> = {
     goals: ['Llegar a mi peso / forma física objetivo'],
   },
   saludMental: {
-    key: 'salud-mental',
+    key: 'mente',
     name: 'Mente y emociones',
     icon: '🧠',
     color: '#8b5cf6',

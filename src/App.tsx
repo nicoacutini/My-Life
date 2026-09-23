@@ -1,12 +1,15 @@
 import { Layout } from './components/Layout';
 import { useRoute } from './lib/router';
+import { Agenda } from './pages/Agenda';
 import { AreaDetail } from './pages/AreaDetail';
 import { Areas } from './pages/Areas';
+import { Finance } from './pages/Finance';
+import { Focus } from './pages/Focus';
+import { More } from './pages/More';
 import { Onboarding } from './pages/Onboarding';
-import { Review } from './pages/Review';
+import { Progress } from './pages/Progress';
 import { Settings } from './pages/Settings';
 import { Today } from './pages/Today';
-import { Wheel } from './pages/Wheel';
 import { useStore } from './store';
 
 export default function App() {
@@ -18,10 +21,13 @@ export default function App() {
   return (
     <Layout route={route}>
       {route.page === 'today' && <Today />}
+      {route.page === 'agenda' && <Agenda initialDate={route.date} />}
       {route.page === 'areas' && <Areas />}
       {route.page === 'area' && <AreaDetail key={route.id} id={route.id} />}
-      {route.page === 'wheel' && <Wheel />}
-      {route.page === 'review' && <Review />}
+      {route.page === 'progress' && <Progress tab={route.tab ?? 'wheel'} />}
+      {route.page === 'more' && <More />}
+      {route.page === 'finance' && <Finance />}
+      {route.page === 'focus' && <Focus taskId={route.taskId} />}
       {route.page === 'settings' && <Settings />}
     </Layout>
   );

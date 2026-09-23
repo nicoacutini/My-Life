@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { TEMPLATES } from '../data/templates';
+import { DEFAULT_MODULES } from '../lib/storage';
 import { useStore } from '../store';
+import type { ModuleFlags } from '../types';
+
+const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: string; title: string; desc: string }> = [
+  { key: 'calendar', icon: '🗓️', title: 'Agenda', desc: 'Reuniones, turnos y recordatorios con hora.' },
+  { key: 'focus', icon: '🎯', title: 'Modo enfoque', desc: 'Bloques de trabajo sin distracciones (Pomodoro).' },
+  { key: 'quotes', icon: '💬', title: 'Frase del día', desc: 'Una frase corta, elegida según lo que estés trabajando.' },
+  { key: 'wellbeing', icon: '🌿', title: 'Bienestar', desc: 'Agua, sueño y energía en una fila, sin vueltas.' },
+  { key: 'finance', icon: '💸', title: 'Finanzas', desc: 'Gastos, ingresos y presupuesto del mes.' },
+];
 
 export function Onboarding() {
   const { dispatch } = useStore();
@@ -9,19 +19,22 @@ export function Onboarding() {
   const [templateId, setTemplateId] = useState('equilibrio');
   const [enabled, setEnabled] = useState<string[] | null>(null);
   const [withSuggestions, setWithSuggestions] = useState(true);
+  const [mods, setMods] = useState<ModuleFlags | null>(null);
   const tpl = TEMPLATES.find((t) => t.id === templateId)!;
   const keys = enabled ?? tpl.areas.map((a) => a.key);
+  // Propuesta según las áreas elegidas: si seguís Finanzas, sugerimos el módulo; si seguís Salud, Bienestar.
+  const modules: ModuleFlags = mods ?? { ...DEFAULT_MODULES, finance: keys.includes('finanzas'), wellbeing: keys.includes('salud') };
 
   const finish = () => {
     dispatch({ type: 'APPLY_TEMPLATE', templateId, enabledKeys: keys, withSuggestions });
-    dispatch({ type: 'SETTINGS', patch: { name: name.trim(), onboarded: true } });
+    dispatch({ type: 'SETTINGS', patch: { name: name.trim(), onboarded: true, modules } });
     window.location.hash = '#/today';
   };
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-8 pt-[calc(2rem+var(--safe-top))]">
       <div className="mb-6 flex gap-1">
-        {[0, 1, 2].map((i) => (
+        {[0, 1, 2, 3].map((i) => (
           <div key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-slate-800'}`} />
         ))}
       </div>
@@ -103,6 +116,34 @@ export function Onboarding() {
           )}
           <div className="mt-6 flex gap-2">
             <button className="btn-ghost" onClick={() => setStep(1)}>Atrás</button>
+            <button className="btn-primary flex-1 py-3" onClick={() => setStep(3)}>Continuar</button>
+          </div>
+        </div>
+      )}
+
+      {step === 3 && (
+        <div className="flex flex-1 flex-col">
+          <h1 className="text-2xl font-black">¿Qué más querés tener a mano?</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Nada es obligatorio. Todo se puede prender o apagar después.</p>
+          <div className="mt-5 space-y-2">
+            {MODULE_INFO.map((m) => {
+              const on = modules[m.key];
+              return (
+                <button key={m.key} onClick={() => setMods({ ...modules, [m.key]: !on })} className={`card flex w-full items-center gap-3 p-3 text-left transition ${on ? '' : 'opacity-50'}`}>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-xl dark:bg-slate-800">{m.icon}</span>
+                  <span className="flex-1">
+                    <span className="block font-semibold">{m.title}</span>
+                    <span className="block text-xs text-slate-500 dark:text-slate-400">{m.desc}</span>
+                  </span>
+                  <span className={`h-5 w-9 rounded-full p-0.5 transition ${on ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'}`}>
+                    <span className={`block h-4 w-4 rounded-full bg-white transition ${on ? 'translate-x-4' : ''}`} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-6 flex gap-2">
+            <button className="btn-ghost" onClick={() => setStep(2)}>Atrás</button>
             <button className="btn-primary flex-1 py-3" onClick={finish}>Listo, vamos</button>
           </div>
         </div>

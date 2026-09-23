@@ -1,14 +1,67 @@
-import type { AppState } from '../types';
+import { DEFAULT_CATEGORIES } from '../data/finance';
+import type { AppState, ModuleFlags, Settings } from '../types';
+import { uid } from './id';
 
 const KEY = 'life-os:v1';
+
+export const DEFAULT_MODULES: ModuleFlags = { calendar: true, quotes: true, wellbeing: false, finance: false, focus: true };
+
+export function defaultSettings(): Settings {
+  return {
+    name: '',
+    theme: 'system',
+    weekStartsOn: 1,
+    onboarded: false,
+    modules: { ...DEFAULT_MODULES },
+    focus: { workMin: 25, breakMin: 5 },
+    wellbeing: { waterGoal: 8, sleepGoal: 8 },
+    finance: { currency: '$' },
+    customQuotes: [],
+  };
+}
+
+export function defaultCategories() {
+  return DEFAULT_CATEGORIES.map((c) => ({ ...c, id: uid() }));
+}
+
+/** Completa campos faltantes de versiones anteriores o de importaciones parciales. */
+export function migrate(raw: unknown): AppState | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const d = raw as Omit<Partial<AppState>, 'version'> & { version?: number };
+  if (d.version !== 1 && d.version !== 2) return null;
+  if (!Array.isArray(d.areas)) return null;
+  const s = (d.settings ?? {}) as Partial<Settings>;
+  const base = defaultSettings();
+  return {
+    version: 2,
+    settings: {
+      ...base,
+      ...s,
+      modules: { ...base.modules, ...(s.modules ?? {}) },
+      focus: { ...base.focus, ...(s.focus ?? {}) },
+      wellbeing: { ...base.wellbeing, ...(s.wellbeing ?? {}) },
+      finance: { ...base.finance, ...(s.finance ?? {}) },
+      customQuotes: s.customQuotes ?? [],
+    },
+    areas: d.areas,
+    goals: d.goals ?? [],
+    habits: d.habits ?? [],
+    tasks: d.tasks ?? [],
+    checkIns: d.checkIns ?? [],
+    journal: d.journal ?? [],
+    events: d.events ?? [],
+    transactions: d.transactions ?? [],
+    financeCategories: d.financeCategories && d.financeCategories.length ? d.financeCategories : defaultCategories(),
+    wellbeing: d.wellbeing ?? {},
+    focusSessions: d.focusSessions ?? [],
+  };
+}
 
 export function loadState(): AppState | null {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as AppState;
-    if (parsed?.version !== 1) return null;
-    return parsed;
+    return migrate(JSON.parse(raw));
   } catch {
     return null;
   }
@@ -35,18 +88,7 @@ export function exportJSON(state: AppState): string {
 }
 
 export function parseImport(text: string): AppState {
-  const data = JSON.parse(text) as Partial<AppState>;
-  if (data.version !== 1 || !Array.isArray(data.areas)) {
-    throw new Error('El archivo no tiene el formato de Life OS.');
-  }
-  return {
-    version: 1,
-    settings: { name: '', theme: 'system', weekStartsOn: 1, onboarded: true, ...data.settings },
-    areas: data.areas,
-    goals: data.goals ?? [],
-    habits: data.habits ?? [],
-    tasks: data.tasks ?? [],
-    checkIns: data.checkIns ?? [],
-    journal: data.journal ?? [],
-  };
+  const state = migrate(JSON.parse(text));
+  if (!state) throw new Error('El archivo no tiene el formato de Life OS.');
+  return { ...state, settings: { ...state.settings, onboarded: true } };
 }

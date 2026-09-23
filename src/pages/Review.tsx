@@ -3,6 +3,7 @@ import { Empty, ProgressBar, SectionTitle } from '../components/ui';
 import { addDays, formatShort, todayISO, weekDates } from '../lib/dates';
 import { weekProgress } from '../lib/habits';
 import { uid } from '../lib/id';
+import { formatMoney } from '../lib/money';
 import { useStore } from '../store';
 
 const PROMPTS = [
@@ -12,7 +13,7 @@ const PROMPTS = [
 ];
 
 export function Review() {
-  const { state, dispatch, areas } = useStore();
+  const { state, dispatch, areas, modules } = useStore();
   const today = todayISO();
   const [offset, setOffset] = useState(0);
   const anchor = addDays(today, offset * 7);
@@ -27,6 +28,19 @@ export function Review() {
   const moods = state.journal.filter((j) => j.mood && week.includes(j.date)).map((j) => j.mood!);
   const avgMood = moods.length ? moods.reduce((a, b) => a + b, 0) / moods.length : undefined;
   const reviews = state.journal.filter((j) => j.kind === 'review').sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const focusMin = state.focusSessions.filter((f) => week.includes(f.date)).reduce((a, f) => a + f.minutes, 0);
+  const wbDays = week.map((d) => state.wellbeing[d]).filter(Boolean);
+  const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : undefined);
+  const avgWater = avg(wbDays.map((d) => d.water).filter((x): x is number => typeof x === 'number'));
+  const avgSleep = avg(wbDays.map((d) => d.sleep).filter((x): x is number => typeof x === 'number'));
+  const weekTx = state.transactions.filter((t) => week.includes(t.date));
+  const weekBalance = weekTx.reduce((a, t) => a + (t.type === 'income' ? t.amount : -t.amount), 0);
+  const weekExpense = weekTx.filter((t) => t.type === 'expense').reduce((a, t) => a + t.amount, 0);
+  const extras: Array<{ value: string; label: string }> = [
+    ...(modules.focus ? [{ value: `${focusMin}′`, label: 'Enfoque' }] : []),
+    ...(modules.wellbeing ? [{ value: avgWater !== undefined ? `${avgWater.toFixed(1)} 💧` : '–', label: 'Agua/día' }, { value: avgSleep !== undefined ? `${avgSleep.toFixed(1)}h` : '–', label: 'Sueño/día' }] : []),
+    ...(modules.finance ? [{ value: formatMoney(weekExpense, state.settings.finance.currency, true), label: 'Gastado' }, { value: formatMoney(weekBalance, state.settings.finance.currency, true), label: 'Balance' }] : []),
+  ];
   const alreadyReviewed = reviews.some((r) => week.includes(r.date));
 
   const save = () => {
@@ -51,6 +65,11 @@ export function Review() {
         <Stat value={String(tasksDone)} label="Tareas hechas" />
         <Stat value={avgMood ? ['😞', '😕', '😐', '🙂', '😄'][Math.round(avgMood) - 1] : '–'} label="Ánimo" />
       </div>
+      {extras.length > 0 && (
+        <div className={`mt-2 grid gap-2 text-center ${extras.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+          {extras.map((e) => <Stat key={e.label} value={e.value} label={e.label} />)}
+        </div>
+      )}
       {tasksOverdue > 0 && offset === 0 && (
         <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
           Tenés {tasksOverdue} tarea{tasksOverdue > 1 && 's'} vencida{tasksOverdue > 1 && 's'}. Reprogramala{tasksOverdue > 1 && 's'} o eliminala{tasksOverdue > 1 && 's'} para arrancar limpio.
@@ -129,7 +148,7 @@ export function Review() {
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div className="card p-3">
-      <div className="text-xl font-black">{value}</div>
+      <div className="truncate text-xl font-black tabular-nums">{value}</div>
       <div className="text-[10px] uppercase text-slate-500">{label}</div>
     </div>
   );

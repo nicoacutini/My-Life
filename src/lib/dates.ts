@@ -45,3 +45,26 @@ export function daysUntil(iso: string, from = todayISO()): number {
 }
 
 export const WEEKDAY_SHORT = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+
+export function monthKey(iso: string): string {
+  return iso.slice(0, 7);
+}
+
+export function formatMonth(key: string): string {
+  const [y, m] = key.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString('es', { month: 'long', year: 'numeric' });
+}
+
+export function shiftMonth(key: string, n: number): string {
+  const [y, m] = key.split('-').map(Number);
+  const d = new Date(y, m - 1 + n, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+export function formatWeekday(iso: string): string {
+  return parseISO(iso).toLocaleDateString('es', { weekday: 'short' }).replace('.', '');
+}
+
+export function isToday(iso: string): boolean {
+  return iso === todayISO();
+}

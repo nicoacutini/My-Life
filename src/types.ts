@@ -1,5 +1,5 @@
 // Modelo de datos de Life OS.
-// Todo es personalizable: las áreas no están hardcodeadas, se definen por persona.
+// Todo es personalizable: las áreas y los módulos no están hardcodeados, se definen por persona.
 
 export type ID = string;
 
@@ -12,6 +12,8 @@ export interface Area {
   description?: string;
   order: number;
   enabled: boolean;
+  /** Tema para frases y sugerencias (salud, finanzas, carrera...). Se infiere del nombre si falta. */
+  tag?: string;
 }
 
 export type HabitFrequency =
@@ -82,7 +84,91 @@ export interface JournalEntry {
   createdAt: string;
 }
 
+/* ---------- Agenda ---------- */
+
+export type EventRepeat = 'none' | 'daily' | 'weekdays' | 'weekly';
+
+export interface CalendarEvent {
+  id: ID;
+  title: string;
+  date: string; // YYYY-MM-DD (primera ocurrencia si se repite)
+  allDay: boolean;
+  start?: string; // HH:MM
+  end?: string; // HH:MM
+  areaId?: ID;
+  location?: string;
+  notes?: string;
+  repeat: EventRepeat;
+  repeatUntil?: string;
+  /** Origen: local (creado en la app) o un proveedor externo (Google Calendar en el futuro). */
+  source: 'local' | 'google';
+  externalId?: string;
+  createdAt: string;
+}
+
+/* ---------- Finanzas ---------- */
+
+export type TransactionType = 'expense' | 'income';
+
+export interface FinanceCategory {
+  id: ID;
+  name: string;
+  icon: string;
+  type: TransactionType;
+  /** Presupuesto mensual (solo gastos). */
+  budget?: number;
+}
+
+export interface Transaction {
+  id: ID;
+  date: string;
+  amount: number;
+  type: TransactionType;
+  categoryId: ID;
+  note?: string;
+  createdAt: string;
+}
+
+/* ---------- Bienestar ---------- */
+
+export interface WellbeingDay {
+  water?: number; // vasos
+  sleep?: number; // horas
+  energy?: 1 | 2 | 3 | 4 | 5;
+}
+
+/* ---------- Enfoque ---------- */
+
+export interface FocusSession {
+  id: ID;
+  date: string;
+  minutes: number;
+  label?: string;
+  taskId?: ID;
+  areaId?: ID;
+  completedAt: string;
+}
+
+/* ---------- Frases ---------- */
+
+export interface Quote {
+  id: ID;
+  text: string;
+  author?: string;
+  topics: string[];
+}
+
+/* ---------- Configuración ---------- */
+
 export type Theme = 'system' | 'light' | 'dark';
+
+export interface ModuleFlags {
+  calendar: boolean;
+  quotes: boolean;
+  wellbeing: boolean;
+  finance: boolean;
+  focus: boolean;
+}
 
 export interface Settings {
   name: string;
@@ -90,10 +176,15 @@ export interface Settings {
   theme: Theme;
   weekStartsOn: 0 | 1;
   onboarded: boolean;
+  modules: ModuleFlags;
+  focus: { workMin: number; breakMin: number };
+  wellbeing: { waterGoal: number; sleepGoal: number };
+  finance: { currency: string };
+  customQuotes: Quote[];
 }
 
 export interface AppState {
-  version: 1;
+  version: 2;
   settings: Settings;
   areas: Area[];
   goals: Goal[];
@@ -101,6 +192,11 @@ export interface AppState {
   tasks: Task[];
   checkIns: CheckIn[];
   journal: JournalEntry[];
+  events: CalendarEvent[];
+  transactions: Transaction[];
+  financeCategories: FinanceCategory[];
+  wellbeing: Record<string, WellbeingDay>;
+  focusSessions: FocusSession[];
 }
 
 /** Plantilla de configuración inicial. Sirve de punto de partida, luego se edita libremente. */
