@@ -208,6 +208,7 @@ export function AreaDetail({ id }: { id: string }) {
             initial={sheet.item}
             areaId={id}
             areas={areas}
+            activeCount={state.habits.filter((h) => !h.archived).length}
             onSave={(h) => { dispatch({ type: 'HABIT_UPSERT', habit: h }); setSheet(null); }}
             onDelete={sheet.item ? () => { dispatch({ type: 'HABIT_DELETE', id: sheet.item!.id }); setSheet(null); } : undefined}
           />

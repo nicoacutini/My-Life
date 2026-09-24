@@ -10,11 +10,13 @@ import { Onboarding } from './pages/Onboarding';
 import { Progress } from './pages/Progress';
 import { Settings } from './pages/Settings';
 import { Today } from './pages/Today';
+import { useReminders } from './lib/reminders';
 import { useStore } from './store';
 
 export default function App() {
   const { state } = useStore();
   const route = useRoute();
+  useReminders(state);
 
   if (!state.settings.onboarded) return <Onboarding />;
 

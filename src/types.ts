@@ -160,7 +160,22 @@ export interface Quote {
 
 /* ---------- Configuración ---------- */
 
-export type Theme = 'system' | 'light' | 'dark';
+export type Theme = 'system' | 'light' | 'dark' | 'schedule';
+
+export interface Reminders {
+  morning: boolean;
+  morningTime: string; // HH:MM
+  events: boolean;
+  eventsMinutes: number;
+  weeklyReview: boolean;
+}
+
+export interface GoogleConnection {
+  clientId: string;
+  connected: boolean;
+  email?: string;
+  lastSync?: string;
+}
 
 export interface ModuleFlags {
   calendar: boolean;
@@ -181,6 +196,9 @@ export interface Settings {
   wellbeing: { waterGoal: number; sleepGoal: number };
   finance: { currency: string };
   customQuotes: Quote[];
+  themeSchedule: { dayStart: number; nightStart: number };
+  reminders: Reminders;
+  google: GoogleConnection;
 }
 
 export interface AppState {

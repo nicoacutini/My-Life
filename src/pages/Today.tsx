@@ -1,9 +1,9 @@
-import { CalendarDays, CheckCircle2, Flame, Plus, Sprout, Target } from 'lucide-react';
+import { CalendarDays, CheckCircle2, ChevronDown, Flame, Plus, Sprout, Target } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { QuoteCard } from '../components/QuoteCard';
 import { WellbeingRow } from '../components/WellbeingRow';
 import { TaskForm } from '../components/forms';
-import { Checkbox, Empty, SectionTitle, Sheet } from '../components/ui';
+import { AreaIcon, Checkbox, Empty, SectionTitle, Sheet } from '../components/ui';
 import { eventsOn, minutesUntil } from '../lib/calendar';
 import { daysUntil, formatLong, formatShort, todayISO, weekDates } from '../lib/dates';
 import { isDueOn, streak, weekProgress } from '../lib/habits';
@@ -19,6 +19,24 @@ export function Today() {
   const [taskSheet, setTaskSheet] = useState<Task | 'new' | null>(null);
   const [note, setNote] = useState('');
   const [mood, setMood] = useState<1 | 2 | 3 | 4 | 5 | undefined>();
+  const [collapsedAreas, setCollapsedAreas] = useState<Set<string>>(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]') as string[]);
+    } catch {
+      return new Set();
+    }
+  });
+  const toggleCollapsed = (id: string) => {
+    const next = new Set(collapsedAreas);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setCollapsedAreas(next);
+    try {
+      localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...next]));
+    } catch {
+      /* noop */
+    }
+  };
 
   const habitsToday = useMemo(() => {
     const enabledIds = new Set(areas.map((a) => a.id));
@@ -34,6 +52,10 @@ export function Today() {
   }, [state.habits, areas, today, week]);
 
   const doneToday = habitsToday.filter((h) => h.log[today]).length;
+  // Agrupados por área, en el orden de las áreas; dentro de cada grupo, pendientes primero.
+  const habitGroups = areas
+    .map((area) => ({ area, habits: habitsToday.filter((h) => h.areaId === area.id).sort((a, b) => Number(!!a.log[today]) - Number(!!b.log[today])) }))
+    .filter((g) => g.habits.length > 0);
   const pendingTasks = state.tasks
     .filter((t) => !t.done)
     .sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999') || prio(b.priority) - prio(a.priority));
@@ -56,28 +78,6 @@ export function Today() {
       </h1>
       <p className="mt-1.5 text-sm text-muted">{summary}</p>
       {modules.quotes && <QuoteCard date={today} />}
-
-      <div className="card mt-4 flex items-center gap-4 p-4">
-        <div className="relative h-16 w-16 shrink-0">
-          <svg viewBox="0 0 36 36" className="h-16 w-16 -rotate-90">
-            <circle cx="18" cy="18" r="15.5" className="fill-none stroke-line" strokeWidth="4" />
-            <circle cx="18" cy="18" r="15.5" className="fill-none stroke-accent" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${habitsToday.length ? (doneToday / habitsToday.length) * 97.4 : 0} 100`} />
-          </svg>
-          <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums">{doneToday}/{habitsToday.length}</span>
-        </div>
-        <div className="flex-1">
-          <p className="font-semibold">Hábitos de hoy</p>
-          <p className="text-sm text-muted">
-            {habitsToday.length === 0 ? 'Nada programado para hoy.' : doneToday === habitsToday.length ? '¡Todo hecho! 🎉' : `Te faltan ${habitsToday.length - doneToday}.`}
-          </p>
-        </div>
-        {modules.focus && focusMin > 0 && (
-          <div className="text-right">
-            <div className="display text-xl text-accent">{focusMin}′</div>
-            <div className="eyebrow">enfoque</div>
-          </div>
-        )}
-      </div>
 
       {modules.wellbeing && <WellbeingRow date={today} />}
 
@@ -104,7 +104,7 @@ export function Today() {
                 return (
                   <li key={ev.id}>
                     <button className={`flex w-full items-center gap-3 px-4 py-2.5 text-left ${past ? 'opacity-50' : ''}`} onClick={() => navigate({ page: 'agenda', date: today })}>
-                      <span className="w-12 shrink-0 text-sm font-bold tabular-nums">{ev.allDay ? 'Día' : ev.start}</span>
+                      <span className="w-12 shrink-0 text-sm font-semibold tabular-nums">{ev.allDay ? 'Día' : ev.start}</span>
                       <span className="h-6 w-1 shrink-0 rounded-full" style={{ backgroundColor: area?.color ?? 'var(--c-accent)' }} />
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">{ev.title}</span>
                       {soon && <span className="chip shrink-0 bg-warn-soft text-warn">en {mins} min</span>}
@@ -115,37 +115,6 @@ export function Today() {
             </ul>
           )}
         </>
-      )}
-
-      <SectionTitle>Hábitos</SectionTitle>
-      {habitsToday.length === 0 ? (
-        <Empty icon={Sprout} title="Sin hábitos para hoy" hint="Agregá hábitos desde cada área." />
-      ) : (
-        <ul className="space-y-2">
-          {habitsToday.map((h, i) => {
-            const area = areaById(h.areaId);
-            const s = streak(h, today);
-            const done = !!h.log[today];
-            const wp = weekProgress(h, week);
-            return (
-              <li key={h.id} className={`card rise flex items-center gap-3 p-3 transition-opacity ${done ? 'opacity-60' : ''}`} style={{ '--i': i } as React.CSSProperties}>
-                <Checkbox checked={done} onChange={() => dispatch({ type: 'HABIT_TOGGLE', id: h.id, date: today })} color={area?.color} label={h.title} />
-                <button className="flex-1 text-left" onClick={() => area && navigate({ page: 'area', id: area.id })}>
-                  <p className={`font-medium ${done ? 'line-through' : ''}`}>{h.title}</p>
-                  <p className="text-xs text-muted">
-                    {area?.icon} {area?.name}
-                    {h.frequency.type === 'perWeek' && ` · ${wp.done}/${wp.target} esta semana`}
-                  </p>
-                </button>
-                {s > 0 && (
-                  <span className="flex items-center gap-1 text-xs font-bold text-warn">
-                    <Flame size={14} /> {s}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
       )}
 
       <SectionTitle
@@ -160,15 +129,15 @@ export function Today() {
       {dueTasks.length === 0 && otherTasks.length === 0 ? (
         <Empty icon={CheckCircle2} title="Nada pendiente" hint="Agregá una tarea con el botón de arriba." />
       ) : (
-        <ul className="space-y-2">
+        <ul className="card divide-y divide-line">
           {[...dueTasks, ...otherTasks].map((t, i) => {
             const area = areaById(t.areaId);
             const late = t.dueDate && daysUntil(t.dueDate) < 0;
             return (
-              <li key={t.id} className="card rise flex items-center gap-3 p-3" style={{ '--i': i } as React.CSSProperties}>
+              <li key={t.id} className="rise flex items-center gap-3 px-3 py-2.5" style={{ '--i': i } as React.CSSProperties}>
                 <Checkbox checked={t.done} onChange={() => dispatch({ type: 'TASK_TOGGLE', id: t.id })} color={area?.color ?? 'var(--c-muted)'} label={t.title} />
                 <button className="min-w-0 flex-1 text-left" onClick={() => setTaskSheet(t)}>
-                  <p className="truncate font-medium">{t.title}</p>
+                  <p className="truncate text-[15px] font-medium">{t.title}</p>
                   <p className="text-xs text-muted">
                     {area ? `${area.icon} ${area.name}` : 'Sin área'}
                     {t.dueDate && <span className={late ? ' font-semibold text-danger' : ''}> · {late ? 'Vencida' : t.dueDate === today ? 'Hoy' : formatShort(t.dueDate)}</span>}
@@ -176,9 +145,66 @@ export function Today() {
                 </button>
                 {t.priority === 'high' && <span className="chip bg-danger-soft text-danger">Alta</span>}
                 {modules.focus && (
-                  <button className="rounded-full p-1.5 text-muted hover:bg-accent-soft hover:text-accent" onClick={() => navigate({ page: 'focus', taskId: t.id })} aria-label={`Enfocarme en ${t.title}`}>
+                  <button className="rounded-full p-1.5 text-faint hover:bg-accent-soft hover:text-accent" onClick={() => navigate({ page: 'focus', taskId: t.id })} aria-label={`Enfocarme en ${t.title}`}>
                     <Target size={16} />
                   </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <SectionTitle
+        action={
+          habitsToday.length > 0 ? (
+            <span className="flex items-center gap-2 text-xs text-muted">
+              <span className="relative h-5 w-5">
+                <svg viewBox="0 0 36 36" className="h-5 w-5 -rotate-90">
+                  <circle cx="18" cy="18" r="15.5" className="fill-none stroke-line" strokeWidth="5" />
+                  <circle cx="18" cy="18" r="15.5" className="fill-none stroke-accent" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(doneToday / habitsToday.length) * 97.4} 100`} />
+                </svg>
+              </span>
+              <span className="tabular-nums">{doneToday}/{habitsToday.length}</span>
+              {modules.focus && focusMin > 0 && <span className="text-accent">· {focusMin}′ enfoque</span>}
+            </span>
+          ) : undefined
+        }
+      >
+        Hábitos
+      </SectionTitle>
+      {habitsToday.length === 0 ? (
+        <Empty icon={Sprout} title="Sin hábitos para hoy" hint="Agregá hábitos desde cada área." />
+      ) : (
+        <ul className="space-y-2">
+          {habitGroups.map((g, gi) => {
+            const collapsed = collapsedAreas.has(g.area.id);
+            const gDone = g.habits.filter((h) => h.log[today]).length;
+            const allDone = gDone === g.habits.length;
+            return (
+              <li key={g.area.id} className={`card rise overflow-hidden transition-opacity ${allDone ? 'opacity-60' : ''}`} style={{ '--i': gi } as React.CSSProperties}>
+                <button className="flex w-full items-center gap-3 px-3 py-2.5 text-left" onClick={() => toggleCollapsed(g.area.id)} aria-expanded={!collapsed}>
+                  <AreaIcon icon={g.area.icon} color={g.area.color} size="sm" />
+                  <span className="flex-1 text-sm font-semibold">{g.area.name}</span>
+                  <span className="text-xs tabular-nums text-muted">{gDone}/{g.habits.length}</span>
+                  <ChevronDown size={16} className={`text-faint transition-transform ${collapsed ? '-rotate-90' : ''}`} />
+                </button>
+                {!collapsed && (
+                  <ul className="border-t border-line">
+                    {g.habits.map((h) => {
+                      const done = !!h.log[today];
+                      const s = streak(h, today);
+                      const wp = weekProgress(h, week);
+                      return (
+                        <li key={h.id} className="flex items-center gap-3 px-3 py-2">
+                          <Checkbox checked={done} onChange={() => dispatch({ type: 'HABIT_TOGGLE', id: h.id, date: today })} color={g.area.color} label={h.title} />
+                          <span className={`min-w-0 flex-1 truncate text-[15px] ${done ? 'text-muted line-through decoration-faint' : ''}`}>{h.title}</span>
+                          {h.frequency.type === 'perWeek' && <span className="text-[11px] tabular-nums text-faint">{wp.done}/{wp.target} sem</span>}
+                          {s > 1 && <span className="flex items-center gap-0.5 text-[11px] font-semibold text-warn"><Flame size={12} /> {s}</span>}
+                        </li>
+                      );
+                    })}
+                  </ul>
                 )}
               </li>
             );
@@ -235,6 +261,7 @@ export function Today() {
   );
 }
 
+const COLLAPSED_KEY = 'life-os:today-collapsed';
 const prio = (p: Task['priority']) => ({ low: 0, med: 1, high: 2 })[p];
 
 /** Una línea que resume el día: "Tenés 2 reuniones, 3 hábitos pendientes y 1 tarea vencida." */

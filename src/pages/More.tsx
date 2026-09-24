@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronRight, Download, Leaf, MessageSquareQuote, Settings as SettingsIcon, Timer, Wallet, type LucideIcon } from 'lucide-react';
+import { CalendarDays, ChevronRight, Download, Leaf, MessageSquareQuote, Moon, Settings as SettingsIcon, Sun, Timer, Wallet, type LucideIcon } from 'lucide-react';
 import { navigate, type Route } from '../lib/router';
 import { exportJSON } from '../lib/storage';
 import { useStore } from '../store';
@@ -13,7 +13,7 @@ const MODULES: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string; 
 ];
 
 export function More() {
-  const { state, dispatch, modules } = useStore();
+  const { state, dispatch, modules, isDark } = useStore();
   const on = MODULES.filter((m) => modules[m.key]);
   const off = MODULES.filter((m) => !modules[m.key]);
 
@@ -29,7 +29,16 @@ export function More() {
 
   return (
     <div>
-      <h1 className="text-2xl">Más</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl">Más</h1>
+        <button
+          className="btn-ghost px-3 py-1.5 text-xs"
+          onClick={() => dispatch({ type: 'SETTINGS', patch: { theme: isDark ? 'light' : 'dark' } })}
+          aria-label={isDark ? 'Cambiar a modo día' : 'Cambiar a modo noche'}
+        >
+          {isDark ? <Sun size={14} /> : <Moon size={14} />} {isDark ? 'Día' : 'Noche'}
+        </button>
+      </div>
       <ul className="mt-4 space-y-2">
         {on.map((m) => (
           <li key={m.key}>

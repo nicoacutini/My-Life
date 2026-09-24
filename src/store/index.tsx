@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
 import type { Area, AppState, CalendarEvent, CheckIn, FinanceCategory, FocusSession, Goal, Habit, JournalEntry, ModuleFlags, Quote, Settings, Task, Transaction, WellbeingDay } from '../types';
 import { TEMPLATES } from '../data/templates';
 import { uid } from '../lib/id';
@@ -45,6 +45,7 @@ type Action =
   | { type: 'MODULES'; patch: Partial<ModuleFlags> }
   | { type: 'EVENT_UPSERT'; event: CalendarEvent }
   | { type: 'EVENT_DELETE'; id: string }
+  | { type: 'EVENTS_REPLACE_SOURCE'; source: CalendarEvent['source']; events: CalendarEvent[] }
   | { type: 'TX_UPSERT'; tx: Transaction }
   | { type: 'TX_DELETE'; id: string }
   | { type: 'CATEGORY_UPSERT'; category: FinanceCategory }
@@ -80,7 +81,9 @@ function reducer(state: AppState, action: Action): AppState {
         const area: Area = { id: uid(), name: a.name, icon: a.icon, color: a.color, description: a.description, order: i, enabled: true, tag: a.key.split('-')[0] };
         areas.push(area);
         if (action.withSuggestions) {
-          a.habits?.forEach((h) => habits.push({ id: uid(), areaId: area.id, title: h.title, frequency: h.frequency, log: {}, createdAt: now }));
+          // Menos es más: un hábito sugerido por área, y como máximo 5 en total.
+          const first = a.habits?.[0];
+          if (first && habits.length < 5) habits.push({ id: uid(), areaId: area.id, title: first.title, frequency: first.frequency, log: {}, createdAt: now });
           a.goals?.forEach((g) => goals.push({ id: uid(), areaId: area.id, title: g, status: 'active', milestones: [], createdAt: now }));
         }
       });
@@ -154,6 +157,8 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, events: upsert(state.events, action.event) };
     case 'EVENT_DELETE':
       return { ...state, events: state.events.filter((e) => e.id !== action.id) };
+    case 'EVENTS_REPLACE_SOURCE':
+      return { ...state, events: [...state.events.filter((e) => e.source !== action.source), ...action.events] };
     case 'TX_UPSERT':
       return { ...state, transactions: upsert(state.transactions, action.tx) };
     case 'TX_DELETE':
@@ -185,6 +190,8 @@ interface Store {
   /** Áreas activas ordenadas. */
   areas: Area[];
   modules: ModuleFlags;
+  /** Tema efectivo aplicado ahora (considera sistema y horario). */
+  isDark: boolean;
   areaById: (id?: string) => Area | undefined;
   latestCheckIn: CheckIn | undefined;
 }
@@ -193,6 +200,7 @@ const Ctx = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, () => loadState() ?? makeInitialState());
+  const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
     saveState(state);
@@ -200,17 +208,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
+    const { dayStart, nightStart } = state.settings.themeSchedule;
     const apply = () => {
       const t = state.settings.theme;
-      const dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const h = new Date().getHours();
+      const night = dayStart < nightStart ? h < dayStart || h >= nightStart : h >= nightStart && h < dayStart;
+      const dark = t === 'dark' || (t === 'schedule' && night) || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       root.classList.toggle('dark', dark);
+      setIsDark(dark);
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#181715' : '#f6f4ef');
     };
     apply();
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
-  }, [state.settings.theme]);
+    const id = setInterval(apply, 60000);
+    return () => {
+      mq.removeEventListener('change', apply);
+      clearInterval(id);
+    };
+  }, [state.settings.theme, state.settings.themeSchedule]);
 
   const value = useMemo<Store>(() => {
     const areas = state.areas.filter((a) => a.enabled).sort((a, b) => a.order - b.order);
@@ -220,10 +236,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       dispatch,
       areas,
       modules: state.settings.modules,
+      isDark,
       areaById: (id?: string) => state.areas.find((a) => a.id === id),
       latestCheckIn,
     };
-  }, [state]);
+  }, [state, isDark]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

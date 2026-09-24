@@ -1,4 +1,5 @@
-import { CalendarX2, ChevronLeft, ChevronRight, MapPin, Plus, Repeat } from 'lucide-react';
+import { CalendarX2, ChevronLeft, ChevronRight, MapPin, Plus, RefreshCw, Repeat } from 'lucide-react';
+import { googleProvider, syncRange } from '../lib/google';
 import { useMemo, useState } from 'react';
 import { EventForm } from '../components/forms';
 import { Checkbox, Empty, SectionTitle, Sheet } from '../components/ui';
@@ -27,15 +28,40 @@ export function Agenda({ initialDate }: { initialDate?: string }) {
   }, [state.events, today]);
 
   const busy = (d: string) => eventsOn(state.events, d).length > 0 || state.tasks.some((t) => t.dueDate === d && !t.done);
+  const [syncing, setSyncing] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const google = state.settings.google;
+  const resync = async () => {
+    setSyncing(true);
+    setSyncError(null);
+    try {
+      const [from, to] = syncRange();
+      const events = await googleProvider(google.clientId).listEvents(from, to);
+      dispatch({ type: 'EVENTS_REPLACE_SOURCE', source: 'google', events });
+      dispatch({ type: 'SETTINGS', patch: { google: { ...google, lastSync: new Date().toISOString() } } });
+    } catch (e) {
+      setSyncError((e as Error).message);
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   return (
     <div>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl">Agenda</h1>
-        <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setSheet('new')}>
-          <Plus size={14} /> Evento
-        </button>
+        <div className="flex gap-2">
+          {google.connected && (
+            <button className="btn-ghost px-3 py-1.5 text-xs" onClick={resync} disabled={syncing} aria-label="Sincronizar Google Calendar">
+              <RefreshCw size={14} className={syncing ? 'animate-spin' : ''} />
+            </button>
+          )}
+          <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setSheet('new')}>
+            <Plus size={14} /> Evento
+          </button>
+        </div>
       </div>
+      {syncError && <p className="mt-2 rounded-xl bg-danger-soft px-3 py-2 text-xs text-danger">{syncError}</p>}
 
       <div className="mt-3 flex items-center justify-between">
         <button className="rounded-full p-2 hover:bg-surface-2" onClick={() => setSelected(addDays(selected, -7))} aria-label="Semana anterior"><ChevronLeft size={18} /></button>
@@ -92,6 +118,7 @@ export function Agenda({ initialDate }: { initialDate?: string }) {
                       {area && <span>{area.icon} {area.name}</span>}
                       {ev.location && <span className="inline-flex items-center gap-0.5"><MapPin size={11} /> {ev.location}</span>}
                       {ev.repeat !== 'none' && <span className="inline-flex items-center gap-0.5"><Repeat size={11} /> {describeRepeat(ev.repeat)}</span>}
+                      {ev.source === 'google' && <span className="chip bg-surface-2 text-muted">Google</span>}
                     </p>
                     {soon && <span className="chip mt-1 bg-warn-soft text-warn">En {mins} min</span>}
                   </div>

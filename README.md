@@ -31,6 +31,18 @@ Se eligen en el onboarding y se prenden o apagan desde Ajustes. Nada es obligato
 | 💸 **Finanzas** | Gastos e ingresos, categorías editables con presupuesto mensual, balance del mes. |
 | 🎯 **Modo enfoque** | Pomodoro ligado a una tarea, sobrevive a cambios de pantalla y recargas, registra los bloques terminados. |
 
+## Uso diario
+
+- **Botón de agregar rápido** (abajo a la derecha): tarea, evento, gasto o nota desde cualquier pantalla.
+- **Hoy** muestra tareas primero y los hábitos agrupados por área, plegables. Recuerda qué grupos plegaste.
+- **Menos hábitos**: las plantillas sugieren como máximo 5 y la app avisa al crear el sexto. Los que se sostienen son pocos.
+- **Recordatorios** (Ajustes): resumen de la mañana, aviso antes de cada evento y revisión semanal los domingos. Funcionan mientras la app está abierta o en segundo plano reciente; una PWA no puede programar avisos con la app cerrada.
+- **Tema**: día, noche, por horario (elegís las horas) o según el sistema. Cambio rápido día/noche desde la pantalla Más.
+
+## Conexiones
+
+**Google Calendar** ya se puede conectar desde Ajustes → Conexiones, sin backend: la app usa Google Identity Services en el navegador con un Client ID propio (no hace falta el secreto). Es solo lectura: trae los eventos de 2 semanas atrás a 8 adelante y los muestra en la agenda con la etiqueta "Google". Pasos para obtener el Client ID: crear un proyecto en Google Cloud, activar la Calendar API, configurar la pantalla de consentimiento y crear una credencial OAuth de tipo "Aplicación web" con el origen donde corre la app. Las instrucciones están dentro de la app.
+
 ## Personalización (el punto central)
 
 - **Áreas libres**: cualquier cantidad, con nombre, emoji, color y descripción propios. Se pueden reordenar y desactivar sin borrar datos.
@@ -69,8 +81,8 @@ src/
   types.ts          Modelo de datos (Area, Goal, Habit, Task, CheckIn, JournalEntry, Settings)
   data/             Catálogo de áreas y plantillas, frases, categorías de finanzas
   store/index.tsx   Estado global (useReducer) + persistencia en localStorage + tema
-  lib/              Fechas, hábitos, agenda (repeticiones, proveedor externo), frases, dinero, timer de enfoque, router, storage (con migración de versiones)
-  components/       UI compartida: Sheet (modal), formularios, WheelChart (SVG), QuoteCard, WellbeingRow, Layout con nav dinámica
+  lib/              Fechas, hábitos, agenda, Google Calendar (GIS, solo lectura), recordatorios, frases, dinero, timer de enfoque, router, storage (con migración)
+  components/       UI compartida: Sheet, formularios, WheelChart, QuoteCard, WellbeingRow, QuickAdd (botón flotante), GoogleConnect, Layout con nav dinámica
   pages/            Onboarding, Today, Agenda, Areas, AreaDetail, Progress (Wheel + Review), More, Finance, Focus, Settings
 ```
 
@@ -78,19 +90,10 @@ src/
 - **Sin dependencias pesadas**: React 19, Tailwind 4, lucide-react y vite-plugin-pwa. Nada más.
 - **Mobile first**: ancho máximo de 448 px, navegación inferior, safe areas de iOS, tema claro/oscuro/sistema.
 
-## Conectar Google Calendar (siguiente paso)
-
-La agenda ya está preparada: cada evento tiene `source` (`local` o `google`) y `externalId`, y en `src/lib/calendar.ts` está la interfaz `CalendarProvider`. Para sumar Google hace falta:
-
-1. Un proyecto en Google Cloud con la API de Calendar y una pantalla de consentimiento OAuth.
-2. Un backend mínimo (por ejemplo una función en Vercel) que haga el intercambio de tokens, porque el secreto de OAuth no puede vivir en el celular.
-3. Un `GoogleCalendarProvider` que implemente `listEvents(from, to)` y devuelva eventos con `source: 'google'`. La app los mezcla con los locales y no permite editarlos desde acá.
-
 ## Roadmap
 
-1. **Google Calendar** (ver arriba).
-2. **Sincronización**: cuenta + Supabase para tener los datos en varios dispositivos.
-3. **Recordatorios**: notificaciones de hábitos, eventos y revisión semanal (Web Push o nativas con Capacitor).
-4. **App nativa**: envolver con Capacitor para publicar en Play Store / App Store reutilizando este mismo código.
-5. **Métricas propias por área** (peso, ahorro, horas de estudio) con gráficos.
-6. **Asistente**: sugerir hábitos y metas según la rueda de la vida y las revisiones.
+1. **Sincronización**: cuenta + Supabase para tener los datos en varios dispositivos.
+2. **Recordatorios garantizados** con la app cerrada (Web Push con servidor, o nativos con Capacitor).
+3. **App nativa**: envolver con Capacitor para publicar en Play Store / App Store reutilizando este mismo código.
+4. **Métricas propias por área** (peso, ahorro, horas de estudio) con gráficos.
+5. **Asistente**: sugerir hábitos y metas según la rueda de la vida y las revisiones.

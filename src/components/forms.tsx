@@ -62,7 +62,7 @@ export function AreaForm({ initial, nextOrder, onSave, onDelete }: { initial?: A
   );
 }
 
-export function HabitForm({ initial, areaId, areas, onSave, onDelete }: { initial?: Habit; areaId?: string; areas: Area[]; onSave: (h: Habit) => void; onDelete?: () => void }) {
+export function HabitForm({ initial, areaId, areas, activeCount = 0, onSave, onDelete }: { initial?: Habit; areaId?: string; areas: Area[]; activeCount?: number; onSave: (h: Habit) => void; onDelete?: () => void }) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [area, setArea] = useState(initial?.areaId ?? areaId ?? areas[0]?.id ?? '');
   const [freqType, setFreqType] = useState<HabitFrequency['type']>(initial?.frequency.type ?? 'daily');
@@ -81,6 +81,11 @@ export function HabitForm({ initial, areaId, areas, onSave, onDelete }: { initia
         onSave({ id: initial?.id ?? uid(), areaId: area, title: title.trim(), frequency, log: initial?.log ?? {}, createdAt: initial?.createdAt ?? now() });
       }}
     >
+      {!initial && activeCount >= 5 && (
+        <p className="rounded-xl bg-warn-soft px-3 py-2 text-xs text-warn">
+          Ya tenés {activeCount} hábitos activos. Menos suele funcionar mejor: los que se sostienen son los pocos que entran en un día normal.
+        </p>
+      )}
       <div>
         <label className="label">Hábito</label>
         <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ej: Caminar 30 minutos" autoFocus />

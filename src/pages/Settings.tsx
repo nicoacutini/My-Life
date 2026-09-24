@@ -1,12 +1,14 @@
 import { CalendarDays, ChevronDown, ChevronUp, Download, Leaf, MessageSquareQuote, Pencil, Plus, Timer, Trash2, Upload, Wallet, type LucideIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { AreaForm } from '../components/forms';
+import { GoogleConnect } from '../components/GoogleConnect';
+import { ensurePermission, showNotification } from '../lib/reminders';
 import { SectionTitle, Sheet, Toggle } from '../components/ui';
 import { TEMPLATES } from '../data/templates';
 import { uid } from '../lib/id';
 import { clearState, exportJSON, parseImport } from '../lib/storage';
 import { makeInitialState, useStore } from '../store';
-import type { Area, ModuleFlags, Theme } from '../types';
+import type { Area, ModuleFlags, Reminders, Theme } from '../types';
 
 const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string }> = [
   { key: 'calendar', icon: CalendarDays, title: 'Agenda' },
@@ -15,6 +17,19 @@ const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: stri
   { key: 'wellbeing', icon: Leaf, title: 'Bienestar (agua, sueño, energía)' },
   { key: 'finance', icon: Wallet, title: 'Finanzas' },
 ];
+
+function ReminderRow({ label, hint, on, onToggle, children }: { label: string; hint: string; on: boolean; onToggle: () => void; children?: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-3 px-4 py-3">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold">{label}</p>
+        <p className="text-xs text-muted">{hint}</p>
+      </div>
+      {on && children}
+      <Toggle on={on} onChange={onToggle} label={label} />
+    </div>
+  );
+}
 
 function NumberField({ label, value, min, max, step = 1, onChange, suffix }: { label: string; value: number; min: number; max: number; step?: number; onChange: (n: number) => void; suffix: string }) {
   return (
@@ -37,6 +52,14 @@ export function Settings() {
   const fileRef = useRef<HTMLInputElement>(null);
   const sorted = state.areas.slice().sort((a, b) => a.order - b.order);
   const s = state.settings;
+  const setReminder = async (patch: Partial<Reminders>) => {
+    const turningOn = Object.values(patch).some((v) => v === true);
+    if (turningOn && !(await ensurePermission())) {
+      alert('Para recibir recordatorios, permití las notificaciones cuando el navegador lo pregunte.');
+      return;
+    }
+    dispatch({ type: 'SETTINGS', patch: { reminders: { ...s.reminders, ...patch } } });
+  };
 
   const doExport = () => {
     const blob = new Blob([exportJSON(state)], { type: 'application/json' });
@@ -71,19 +94,27 @@ export function Settings() {
         </div>
         <div>
           <label className="label">Tema</label>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-4 gap-2">
             {(
               [
+                ['light', 'Día'],
+                ['dark', 'Noche'],
+                ['schedule', 'Horario'],
                 ['system', 'Sistema'],
-                ['light', 'Claro'],
-                ['dark', 'Oscuro'],
               ] as Array<[Theme, string]>
             ).map(([t, l]) => (
-              <button key={t} onClick={() => dispatch({ type: 'SETTINGS', patch: { theme: t } })} className={s.theme === t ? 'btn-primary' : 'btn-ghost'}>
+              <button key={t} onClick={() => dispatch({ type: 'SETTINGS', patch: { theme: t } })} className={`${s.theme === t ? 'btn-primary' : 'btn-ghost'} px-2`}>
                 {l}
               </button>
             ))}
           </div>
+          {s.theme === 'schedule' && (
+            <div className="mt-3 space-y-2 rounded-xl bg-surface-2/60 p-3">
+              <NumberField label="Modo día desde las" value={s.themeSchedule.dayStart} min={0} max={23} suffix="h" onChange={(n) => dispatch({ type: 'SETTINGS', patch: { themeSchedule: { ...s.themeSchedule, dayStart: n } } })} />
+              <NumberField label="Modo noche desde las" value={s.themeSchedule.nightStart} min={0} max={23} suffix="h" onChange={(n) => dispatch({ type: 'SETTINGS', patch: { themeSchedule: { ...s.themeSchedule, nightStart: n } } })} />
+            </div>
+          )}
+          <p className="mt-2 text-xs text-muted">"Sistema" sigue la configuración del celular. Desde la pantalla Más también podés cambiar día/noche con un toque.</p>
         </div>
         <div>
           <label className="label">La semana empieza el</label>
@@ -158,6 +189,30 @@ export function Settings() {
           </div>
         </>
       )}
+
+      <SectionTitle>Recordatorios</SectionTitle>
+      <div className="card divide-y divide-line">
+        <ReminderRow label="Resumen de la mañana" hint="Eventos, tareas y hábitos del día" on={s.reminders.morning} onToggle={() => setReminder({ morning: !s.reminders.morning })}>
+          <input type="time" className="input w-28 py-1.5 text-sm" value={s.reminders.morningTime} onChange={(e) => setReminder({ morningTime: e.target.value })} />
+        </ReminderRow>
+        {modules.calendar && (
+          <ReminderRow label="Antes de cada evento" hint="Aviso con la hora y el lugar" on={s.reminders.events} onToggle={() => setReminder({ events: !s.reminders.events })}>
+            <select className="input w-28 py-1.5 text-sm" value={s.reminders.eventsMinutes} onChange={(e) => setReminder({ eventsMinutes: Number(e.target.value) })}>
+              {[5, 10, 15, 30, 60].map((m) => <option key={m} value={m}>{m} min</option>)}
+            </select>
+          </ReminderRow>
+        )}
+        <ReminderRow label="Revisión semanal" hint="Domingos a la tarde, si todavía no la hiciste" on={s.reminders.weeklyReview} onToggle={() => setReminder({ weeklyReview: !s.reminders.weeklyReview })} />
+        <div className="px-4 py-3">
+          <button className="btn-ghost w-full text-xs" onClick={async () => { if (await ensurePermission()) showNotification('Life OS', 'Así se ven los recordatorios.', 'test'); else alert('El navegador no permite notificaciones. Revisá los permisos del sitio.'); }}>
+            Probar una notificación
+          </button>
+          <p className="mt-2 text-xs text-muted">Los avisos funcionan mientras la app está abierta o en segundo plano reciente. Para avisos garantizados con la app cerrada hace falta la versión nativa (en el roadmap).</p>
+        </div>
+      </div>
+
+      <SectionTitle>Conexiones</SectionTitle>
+      <GoogleConnect />
 
       <SectionTitle
         action={

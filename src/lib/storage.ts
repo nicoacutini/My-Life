@@ -17,6 +17,9 @@ export function defaultSettings(): Settings {
     wellbeing: { waterGoal: 8, sleepGoal: 8 },
     finance: { currency: '$' },
     customQuotes: [],
+    themeSchedule: { dayStart: 7, nightStart: 20 },
+    reminders: { morning: false, morningTime: '08:00', events: false, eventsMinutes: 15, weeklyReview: false },
+    google: { clientId: '', connected: false },
   };
 }
 
@@ -42,6 +45,9 @@ export function migrate(raw: unknown): AppState | null {
       wellbeing: { ...base.wellbeing, ...(s.wellbeing ?? {}) },
       finance: { ...base.finance, ...(s.finance ?? {}) },
       customQuotes: s.customQuotes ?? [],
+      themeSchedule: { ...base.themeSchedule, ...(s.themeSchedule ?? {}) },
+      reminders: { ...base.reminders, ...(s.reminders ?? {}) },
+      google: { ...base.google, ...(s.google ?? {}) },
     },
     areas: d.areas,
     goals: d.goals ?? [],
