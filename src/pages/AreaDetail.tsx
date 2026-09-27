@@ -1,7 +1,7 @@
 import { ArrowLeft, Flame, NotebookPen, Pencil, Plus, Repeat, SquareCheck, Target } from 'lucide-react';
 import { useState } from 'react';
 import { AreaForm, GoalForm, HabitForm, TaskForm } from '../components/forms';
-import { Checkbox, Empty, ProgressBar, Sheet } from '../components/ui';
+import { AreaIcon, Checkbox, Empty, ProgressBar, Sheet } from '../components/ui';
 import { daysUntil, formatShort, lastNDays, todayISO, WEEKDAY_SHORT, dayOfWeek } from '../lib/dates';
 import { describeFrequency, isDueOn, streak } from '../lib/habits';
 import { navigate } from '../lib/router';
@@ -47,16 +47,16 @@ export function AreaDetail({ id }: { id: string }) {
         <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => navigate({ page: 'areas' })}><ArrowLeft size={14} /> Áreas</button>
         <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setSheet({ kind: 'area' })}><Pencil size={14} /> Editar área</button>
       </div>
-      <div className="card mt-3 p-4" style={{ borderTop: `3px solid ${area.color}` }}>
-        <div className="flex items-center gap-3">
-          <span className="text-3xl">{area.icon}</span>
-          <div className="flex-1">
+      <div className="card mt-3 p-4">
+        <div className="flex flex-col items-center gap-2">
+          <AreaIcon icon={area.icon} image={area.image} color={area.color} size="xl" />
+          <div>
             <h1 className="text-2xl">{area.name}</h1>
             {area.description && <p className="text-sm text-muted">{area.description}</p>}
           </div>
-          <div className="text-right">
-            <div className="display text-3xl" style={{ color: area.color }}>{score ?? '–'}</div>
-            <div className="eyebrow">/ 10</div>
+          <div className="flex items-baseline gap-1">
+            <span className="display text-3xl text-accent">{score ?? '–'}</span>
+            <span className="eyebrow">/ 10</span>
           </div>
         </div>
       </div>
@@ -81,7 +81,7 @@ export function AreaDetail({ id }: { id: string }) {
                   const pct = g.status === 'done' ? 100 : total ? (done / total) * 100 : 0;
                   return (
                     <li key={g.id} className={`card p-4 ${g.status !== 'active' ? 'opacity-60' : ''}`}>
-                      <button className="w-full text-left" onClick={() => setSheet({ kind: 'goal', item: g })}>
+                      <button className="w-full" onClick={() => setSheet({ kind: 'goal', item: g })}>
                         <div className="flex items-start justify-between gap-2">
                           <p className={`font-semibold ${g.status === 'done' ? 'line-through decoration-faint' : ''}`}>{g.title}</p>
                           {g.targetDate && (
@@ -122,7 +122,7 @@ export function AreaDetail({ id }: { id: string }) {
                     <li key={h.id} className="card p-3">
                       <div className="flex items-center gap-3">
                         <Checkbox checked={!!h.log[today]} onChange={() => dispatch({ type: 'HABIT_TOGGLE', id: h.id, date: today })} color={area.color} label={h.title} />
-                        <button className="flex-1 text-left" onClick={() => setSheet({ kind: 'habit', item: h })}>
+                        <button className="flex-1" onClick={() => setSheet({ kind: 'habit', item: h })}>
                           <p className="font-medium">{h.title}</p>
                           <p className="text-xs text-muted">{describeFrequency(h.frequency)}</p>
                         </button>
@@ -161,7 +161,7 @@ export function AreaDetail({ id }: { id: string }) {
                 {tasks.map((t) => (
                   <li key={t.id} className={`card flex items-center gap-3 p-3 ${t.done ? 'opacity-50' : ''}`}>
                     <Checkbox checked={t.done} onChange={() => dispatch({ type: 'TASK_TOGGLE', id: t.id })} color={area.color} label={t.title} />
-                    <button className="flex-1 text-left" onClick={() => setSheet({ kind: 'task', item: t })}>
+                    <button className="flex-1" onClick={() => setSheet({ kind: 'task', item: t })}>
                       <p className={`font-medium ${t.done ? 'line-through' : ''}`}>{t.title}</p>
                       <p className="text-xs text-muted">
                         {t.dueDate ? formatShort(t.dueDate) : 'Sin fecha'}

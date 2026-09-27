@@ -17,15 +17,25 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
       <div className="fade-in absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
       <div className="sheet-in relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-line bg-surface p-5 pb-[calc(1.25rem+var(--safe-bottom))] shadow-2xl sm:rounded-3xl sm:border">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="display text-xl">{title}</h2>
-          <button onClick={onClose} className="rounded-full p-2 text-muted hover:bg-surface-2" aria-label="Cerrar">
+        <div className="relative mb-4 flex items-center justify-center">
+          <h2 className="display px-10 text-xl">{title}</h2>
+          <button onClick={onClose} className="absolute right-0 rounded-full p-2 text-muted hover:bg-surface-2" aria-label="Cerrar">
             <X size={20} />
           </button>
         </div>
         {children}
       </div>
     </div>
+  );
+}
+
+export function PageHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
+  return (
+    <header className="flex flex-col items-center">
+      <h1 className="text-2xl">{title}</h1>
+      {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+      {actions && <div className="mt-3 flex flex-wrap justify-center gap-2">{actions}</div>}
+    </header>
   );
 }
 
@@ -50,9 +60,9 @@ export function ProgressBar({ value, color = 'var(--c-accent)' }: { value: numbe
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-2 mt-7 flex items-center justify-between">
-      <h2 className="eyebrow">{children}</h2>
-      {action}
+    <div className="mb-2 mt-7">
+      <h2 className="hairline eyebrow">{children}</h2>
+      {action && <div className="mt-1.5 flex justify-center">{action}</div>}
     </div>
   );
 }
@@ -90,11 +100,19 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: () => v
   );
 }
 
-/** Ícono de área: el emoji elegido por la persona sobre un fondo con su color. */
-export function AreaIcon({ icon, color, size = 'md' }: { icon: string; color: string; size?: 'sm' | 'md' | 'lg' }) {
-  const cls = { sm: 'h-8 w-8 text-base rounded-lg', md: 'h-10 w-10 text-xl rounded-xl', lg: 'h-12 w-12 text-2xl rounded-2xl' }[size];
+/** Ícono de área: medallón de mármol si el área tiene imagen; si no, el emoji sobre su color. */
+export function AreaIcon({ icon, image, color, size = 'md' }: { icon: string; image?: string; color: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' }) {
+  const dim = { xs: 'h-5 w-5', sm: 'h-8 w-8', md: 'h-10 w-10', lg: 'h-12 w-12', xl: 'h-20 w-20' }[size];
+  if (image) {
+    return (
+      <span className={`med ${dim}`} aria-hidden="true">
+        <img src={image} alt="" loading="lazy" decoding="async" />
+      </span>
+    );
+  }
+  const cls = { xs: 'text-[11px] rounded-md', sm: 'text-base rounded-lg', md: 'text-xl rounded-xl', lg: 'text-2xl rounded-2xl', xl: 'text-4xl rounded-full' }[size];
   return (
-    <span className={`flex shrink-0 items-center justify-center ${cls}`} style={{ backgroundColor: `${color}1f` }}>
+    <span className={`flex shrink-0 items-center justify-center ${dim} ${cls}`} style={{ backgroundColor: `${color}1f` }}>
       {icon}
     </span>
   );

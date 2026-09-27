@@ -10,6 +10,8 @@ export function defaultSettings(): Settings {
   return {
     name: '',
     theme: 'system',
+    fontDisplay: 'cormorant',
+    fontBody: 'figtree',
     weekStartsOn: 1,
     onboarded: false,
     modules: { ...DEFAULT_MODULES },

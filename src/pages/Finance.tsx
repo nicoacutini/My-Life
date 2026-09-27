@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Plus, Receipt, Settings2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CategoryForm, TransactionForm } from '../components/forms';
-import { Empty, ProgressBar, SectionTitle, Sheet } from '../components/ui';
+import { Empty, PageHeader, ProgressBar, SectionTitle, Sheet } from '../components/ui';
 import { formatMonth, formatShort, monthKey, shiftMonth, todayISO } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 import { useStore } from '../store';
@@ -33,13 +33,15 @@ export function Finance() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl">Finanzas</h1>
-        <div className="flex gap-2">
-          <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setSheet({ kind: 'cats' })} aria-label="Categorías"><Settings2 size={14} /></button>
-          <button className="btn-primary px-3 py-1.5 text-xs" onClick={() => setSheet({ kind: 'tx' })}><Plus size={14} /> Movimiento</button>
-        </div>
-      </div>
+      <PageHeader
+        title="Finanzas"
+        actions={
+          <>
+            <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setSheet({ kind: 'cats' })} aria-label="Categorías"><Settings2 size={14} /></button>
+            <button className="btn-primary px-3 py-1.5 text-xs" onClick={() => setSheet({ kind: 'tx' })}><Plus size={14} /> Movimiento</button>
+          </>
+        }
+      />
 
       <div className="mt-3 flex items-center justify-between">
         <button className="rounded-full p-2 hover:bg-surface-2" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Mes anterior"><ChevronLeft size={18} /></button>
@@ -107,7 +109,7 @@ export function Finance() {
                   const c = catById(t.categoryId);
                   return (
                     <li key={t.id}>
-                      <button className="flex w-full items-center gap-3 px-4 py-2.5 text-left" onClick={() => setSheet({ kind: 'tx', item: t })}>
+                      <button className="flex w-full items-center gap-3 px-4 py-2.5" onClick={() => setSheet({ kind: 'tx', item: t })}>
                         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-2 text-lg">{c?.icon ?? '·'}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium">{t.note || c?.name || 'Movimiento'}</span>
@@ -148,7 +150,7 @@ export function Finance() {
             <ul className="divide-y divide-line rounded-xl bg-bg">
               {cats.filter((c) => c.type === type).map((c) => (
                 <li key={c.id}>
-                  <button className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm" onClick={() => setSheet({ kind: 'cat', type, item: c })}>
+                  <button className="flex w-full items-center gap-2 px-3 py-2 text-sm" onClick={() => setSheet({ kind: 'cat', type, item: c })}>
                     <span>{c.icon}</span>
                     <span className="flex-1">{c.name}</span>
                     {c.budget && <span className="tabular-nums text-xs text-muted">{formatMoney(c.budget, currency)}/mes</span>}

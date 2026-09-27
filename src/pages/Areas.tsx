@@ -1,7 +1,7 @@
 import { ChevronRight, LayoutGrid, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { AreaForm } from '../components/forms';
-import { AreaIcon, Empty, ProgressBar, Sheet } from '../components/ui';
+import { AreaIcon, Empty, PageHeader, ProgressBar, Sheet } from '../components/ui';
 import { todayISO, weekDates } from '../lib/dates';
 import { weekProgress } from '../lib/habits';
 import { navigate } from '../lib/router';
@@ -14,13 +14,15 @@ export function Areas() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl">Áreas de tu vida</h1>
-        <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setOpen(true)}>
-          <Plus size={14} /> Área
-        </button>
-      </div>
-      <p className="mt-1 text-sm text-muted">Tocá un área para ver sus metas, hábitos y tareas.</p>
+      <PageHeader
+        title="Áreas de tu vida"
+        subtitle="Tocá un área para ver sus metas, hábitos y tareas."
+        actions={
+          <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setOpen(true)}>
+            <Plus size={14} /> Área
+          </button>
+        }
+      />
 
       {areas.length === 0 ? (
         <div className="mt-6">
@@ -37,8 +39,8 @@ export function Areas() {
             const score = latestCheckIn?.scores[a.id];
             return (
               <li key={a.id} className="rise" style={{ '--i': i } as React.CSSProperties}>
-                <button className="card flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-surface-2/60" onClick={() => navigate({ page: 'area', id: a.id })}>
-                  <AreaIcon icon={a.icon} color={a.color} size="lg" />
+                <button className="card flex w-full items-center gap-3 p-4 transition-colors hover:bg-surface-2/60" onClick={() => navigate({ page: 'area', id: a.id })}>
+                  <AreaIcon icon={a.icon} image={a.image} color={a.color} size="lg" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between">
                       <span className="truncate font-bold">{a.name}</span>

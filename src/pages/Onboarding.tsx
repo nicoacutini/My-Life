@@ -1,4 +1,6 @@
-import { CalendarDays, Compass, Leaf, MessageSquareQuote, Timer, Wallet, type LucideIcon } from 'lucide-react';
+import { CalendarDays, Leaf, MessageSquareQuote, Timer, Wallet, type LucideIcon } from 'lucide-react';
+import { AreaIcon } from '../components/ui';
+import { TORSO, areaArt } from '../lib/art';
 import { useState } from 'react';
 import { TEMPLATES } from '../data/templates';
 import { DEFAULT_MODULES } from '../lib/storage';
@@ -33,31 +35,37 @@ export function Onboarding() {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-8 pt-[calc(2rem+var(--safe-top))]">
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
+      {step === 0 ? (
+        <div className="flex flex-1 flex-col">
+          <div className="relative -mt-[var(--safe-top)] aspect-[4/3] w-full overflow-hidden">
+            <img src={TORSO} alt="" className="h-full w-full object-cover object-center" fetchPriority="high" />
+            <div className="absolute inset-x-0 bottom-0 h-1/2" style={{ background: 'linear-gradient(180deg, transparent, var(--c-bg))' }} />
+          </div>
+          <div className="flex flex-1 flex-col items-center px-6 pb-8">
+            <p className="eyebrow">Life OS</p>
+            <h1 className="mt-2 text-4xl leading-tight">Tu vida, en un solo lugar.</h1>
+            <div className="mt-4 h-px w-12 bg-accent/60" />
+            <p className="mt-4 max-w-xs text-ink/80">
+              Ordená las áreas que importan, ponéles metas, sostené hábitos y mirá cómo vas. Todo a tu manera.
+            </p>
+            <div className="mt-8 w-full">
+              <label className="label">¿Cómo te llamás?</label>
+              <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Tu nombre" autoFocus />
+            </div>
+            <div className="flex-1" />
+            <button className="btn-primary mt-8 w-full py-3" onClick={() => setStep(1)}>
+              Empezar
+            </button>
+          </div>
+        </div>
+      ) : (
+      <div className="flex flex-1 flex-col px-5 pb-8 pt-[calc(2rem+var(--safe-top))]">
       <div className="mb-6 flex gap-1">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-accent' : 'bg-line'}`} />
         ))}
       </div>
-
-      {step === 0 && (
-        <div className="flex flex-1 flex-col">
-          <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent"><Compass size={26} strokeWidth={1.6} /></div>
-          <h1 className="text-4xl leading-tight">Tu vida, en un solo lugar.</h1>
-          <p className="mt-3 text-ink/80">
-            Life OS te ayuda a ver todas las áreas fundamentales de tu vida, ponerles metas, sostener hábitos y revisar cómo vas.
-            Todo se adapta a vos: las áreas, los hábitos y el ritmo los definís vos.
-          </p>
-          <div className="mt-8">
-            <label className="label">¿Cómo te llamás?</label>
-            <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Tu nombre" autoFocus />
-          </div>
-          <div className="flex-1" />
-          <button className="btn-primary w-full py-3" onClick={() => setStep(1)}>
-            Empezar
-          </button>
-        </div>
-      )}
 
       {step === 1 && (
         <div className="flex flex-1 flex-col">
@@ -68,11 +76,13 @@ export function Onboarding() {
               <button
                 key={t.id}
                 onClick={() => { setTemplateId(t.id); setEnabled(null); }}
-                className={`card w-full p-4 text-left transition-colors ${templateId === t.id ? 'border-accent bg-accent-soft/40' : ''}`}
+                className={`card w-full p-4 transition-colors ${templateId === t.id ? 'border-accent bg-accent-soft/40' : ''}`}
               >
                 <div className="font-semibold">{t.name}</div>
                 <div className="text-sm text-muted">{t.tagline}</div>
-                <div className="mt-2 text-lg tracking-wider">{t.areas.map((a) => a.icon).join(' ')}</div>
+                <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                  {t.areas.map((a) => <AreaIcon key={a.key} icon={a.icon} image={a.image ?? areaArt(a.key)} color={a.color} size="sm" />)}
+                </div>
               </button>
             ))}
           </div>
@@ -94,9 +104,9 @@ export function Onboarding() {
                 <button
                   key={a.key}
                   onClick={() => setEnabled(on ? keys.filter((k) => k !== a.key) : [...keys, a.key])}
-                  className={`card flex w-full items-center gap-3 p-3 text-left transition ${on ? '' : 'opacity-40'}`}
+                  className={`card flex w-full items-center gap-3 p-3 transition ${on ? '' : 'opacity-40'}`}
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl text-xl" style={{ backgroundColor: `${a.color}22` }}>{a.icon}</span>
+                  <AreaIcon icon={a.icon} image={a.image ?? areaArt(a.key)} color={a.color} size="md" />
                   <span className="flex-1">
                     <span className="block font-semibold">{a.name}</span>
                     <span className="block text-xs text-muted">{a.description}</span>
@@ -128,7 +138,7 @@ export function Onboarding() {
             {MODULE_INFO.map((m) => {
               const on = modules[m.key];
               return (
-                <button key={m.key} onClick={() => setMods({ ...modules, [m.key]: !on })} className={`card flex w-full items-center gap-3 p-3 text-left transition ${on ? '' : 'opacity-50'}`}>
+                <button key={m.key} onClick={() => setMods({ ...modules, [m.key]: !on })} className={`card flex w-full items-center gap-3 p-3 transition ${on ? '' : 'opacity-50'}`}>
                   <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${on ? 'bg-accent-soft text-accent' : 'bg-surface-2 text-muted'}`}><m.icon size={18} strokeWidth={1.8} /></span>
                   <span className="flex-1">
                     <span className="block font-semibold">{m.title}</span>
@@ -144,6 +154,8 @@ export function Onboarding() {
             <button className="btn-primary flex-1 py-3" onClick={finish}>Listo, vamos</button>
           </div>
         </div>
+      )}
+      </div>
       )}
     </div>
   );

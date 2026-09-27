@@ -142,7 +142,7 @@ export function Focus({ taskId }: { taskId?: string }) {
             return (
               <li key={s.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
                 <span className="w-14 shrink-0 text-xs text-muted">{formatShort(s.date)}</span>
-                <span className="min-w-0 flex-1 truncate">{s.label ?? 'Bloque de enfoque'}{area && <span className="text-muted"> · {area.icon}</span>}</span>
+                <span className="min-w-0 flex-1 truncate">{s.label ?? 'Bloque de enfoque'}{area && <span className="text-muted"> · {area.name}</span>}</span>
                 <span className="font-semibold tabular-nums">{s.minutes} min</span>
               </li>
             );

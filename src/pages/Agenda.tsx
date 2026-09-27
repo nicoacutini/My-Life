@@ -2,7 +2,7 @@ import { CalendarX2, ChevronLeft, ChevronRight, MapPin, Plus, RefreshCw, Repeat 
 import { googleProvider, syncRange } from '../lib/google';
 import { useMemo, useState } from 'react';
 import { EventForm } from '../components/forms';
-import { Checkbox, Empty, SectionTitle, Sheet } from '../components/ui';
+import { AreaIcon, Checkbox, Empty, PageHeader, SectionTitle, Sheet } from '../components/ui';
 import { describeRepeat, eventsOn, minutesUntil } from '../lib/calendar';
 import { addDays, formatLong, formatShort, isToday, todayISO, weekDates, WEEKDAY_SHORT, dayOfWeek } from '../lib/dates';
 import { useStore } from '../store';
@@ -48,9 +48,10 @@ export function Agenda({ initialDate }: { initialDate?: string }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl">Agenda</h1>
-        <div className="flex gap-2">
+      <PageHeader
+        title="Agenda"
+        actions={
+          <>
           {google.connected && (
             <button className="btn-ghost px-3 py-1.5 text-xs" onClick={resync} disabled={syncing} aria-label="Sincronizar Google Calendar">
               <RefreshCw size={14} className={syncing ? 'animate-spin' : ''} />
@@ -59,8 +60,9 @@ export function Agenda({ initialDate }: { initialDate?: string }) {
           <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setSheet('new')}>
             <Plus size={14} /> Evento
           </button>
-        </div>
-      </div>
+          </>
+        }
+      />
       {syncError && <p className="mt-2 rounded-xl bg-danger-soft px-3 py-2 text-xs text-danger">{syncError}</p>}
 
       <div className="mt-3 flex items-center justify-between">
@@ -102,7 +104,7 @@ export function Agenda({ initialDate }: { initialDate?: string }) {
             const past = mins !== null && mins < -(ev.end && ev.start ? 0 : 60) && (!ev.end || ev.end < `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`);
             return (
               <li key={ev.id} className="rise">
-                <button className={`card flex w-full items-stretch gap-3 p-3 text-left ${past ? 'opacity-50' : ''}`} onClick={() => ev.source === 'local' && setSheet(ev)}>
+                <button className={`card flex w-full items-stretch gap-3 p-3 ${past ? 'opacity-50' : ''}`} onClick={() => ev.source === 'local' && setSheet(ev)}>
                   <div className="w-14 shrink-0 text-center">
                     {ev.allDay ? <span className="text-xs font-semibold text-muted">Todo el día</span> : (
                       <>
@@ -115,7 +117,7 @@ export function Agenda({ initialDate }: { initialDate?: string }) {
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{ev.title}</p>
                     <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
-                      {area && <span>{area.icon} {area.name}</span>}
+                      {area && <span className="inline-flex items-center gap-1"><AreaIcon icon={area.icon} image={area.image} color={area.color} size="xs" /> {area.name}</span>}
                       {ev.location && <span className="inline-flex items-center gap-0.5"><MapPin size={11} /> {ev.location}</span>}
                       {ev.repeat !== 'none' && <span className="inline-flex items-center gap-0.5"><Repeat size={11} /> {describeRepeat(ev.repeat)}</span>}
                       {ev.source === 'google' && <span className="chip bg-surface-2 text-muted">Google</span>}
@@ -134,7 +136,7 @@ export function Agenda({ initialDate }: { initialDate?: string }) {
                 <Checkbox checked={t.done} onChange={() => dispatch({ type: 'TASK_TOGGLE', id: t.id })} color={area?.color ?? 'var(--c-muted)'} label={t.title} />
                 <div className="min-w-0 flex-1">
                   <p className={`truncate font-medium ${t.done ? 'line-through' : ''}`}>{t.title}</p>
-                  {area && <p className="text-xs text-muted">{area.icon} {area.name}</p>}
+                  {area && <p className="flex items-center justify-center gap-1 text-xs text-muted"><AreaIcon icon={area.icon} image={area.image} color={area.color} size="xs" /> {area.name}</p>}
                 </div>
               </li>
             );
@@ -148,7 +150,7 @@ export function Agenda({ initialDate }: { initialDate?: string }) {
           <ul className="card divide-y divide-line">
             {upcoming.map(({ date, ev }) => (
               <li key={`${date}-${ev.id}`}>
-                <button className="flex w-full items-center gap-3 px-4 py-2.5 text-left" onClick={() => setSelected(date)}>
+                <button className="flex w-full items-center gap-3 px-4 py-2.5" onClick={() => setSelected(date)}>
                   <span className="w-16 shrink-0 text-xs font-semibold text-muted">{formatShort(date)}</span>
                   <span className="w-12 shrink-0 text-xs text-muted">{ev.allDay ? 'Día' : ev.start}</span>
                   <span className="truncate text-sm font-medium">{ev.title}</span>

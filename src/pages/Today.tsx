@@ -72,7 +72,7 @@ export function Today() {
 
   return (
     <div>
-      <p className="text-sm capitalize text-muted">{formatLong(today)}</p>
+      <p className="text-sm text-muted first-letter:uppercase">{formatLong(today)}</p>
       <h1 className="text-3xl">
         {greeting}{state.settings.name ? `, ${state.settings.name}` : ''}.
       </h1>
@@ -103,7 +103,7 @@ export function Today() {
                 const past = mins !== null && mins < -60;
                 return (
                   <li key={ev.id}>
-                    <button className={`flex w-full items-center gap-3 px-4 py-2.5 text-left ${past ? 'opacity-50' : ''}`} onClick={() => navigate({ page: 'agenda', date: today })}>
+                    <button className={`flex w-full items-center gap-3 px-4 py-2.5 ${past ? 'opacity-50' : ''}`} onClick={() => navigate({ page: 'agenda', date: today })}>
                       <span className="w-12 shrink-0 text-sm font-semibold tabular-nums">{ev.allDay ? 'Día' : ev.start}</span>
                       <span className="h-6 w-1 shrink-0 rounded-full" style={{ backgroundColor: area?.color ?? 'var(--c-accent)' }} />
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">{ev.title}</span>
@@ -136,10 +136,10 @@ export function Today() {
             return (
               <li key={t.id} className="rise flex items-center gap-3 px-3 py-2.5" style={{ '--i': i } as React.CSSProperties}>
                 <Checkbox checked={t.done} onChange={() => dispatch({ type: 'TASK_TOGGLE', id: t.id })} color={area?.color ?? 'var(--c-muted)'} label={t.title} />
-                <button className="min-w-0 flex-1 text-left" onClick={() => setTaskSheet(t)}>
+                <button className="min-w-0 flex-1" onClick={() => setTaskSheet(t)}>
                   <p className="truncate text-[15px] font-medium">{t.title}</p>
                   <p className="text-xs text-muted">
-                    {area ? `${area.icon} ${area.name}` : 'Sin área'}
+                    {area ? (area.image ? area.name : `${area.icon} ${area.name}`) : 'Sin área'}
                     {t.dueDate && <span className={late ? ' font-semibold text-danger' : ''}> · {late ? 'Vencida' : t.dueDate === today ? 'Hoy' : formatShort(t.dueDate)}</span>}
                   </p>
                 </button>
@@ -183,8 +183,8 @@ export function Today() {
             const allDone = gDone === g.habits.length;
             return (
               <li key={g.area.id} className={`card rise overflow-hidden transition-opacity ${allDone ? 'opacity-60' : ''}`} style={{ '--i': gi } as React.CSSProperties}>
-                <button className="flex w-full items-center gap-3 px-3 py-2.5 text-left" onClick={() => toggleCollapsed(g.area.id)} aria-expanded={!collapsed}>
-                  <AreaIcon icon={g.area.icon} color={g.area.color} size="sm" />
+                <button className="flex w-full items-center gap-3 px-3 py-2.5" onClick={() => toggleCollapsed(g.area.id)} aria-expanded={!collapsed}>
+                  <AreaIcon icon={g.area.icon} image={g.area.image} color={g.area.color} size="sm" />
                   <span className="flex-1 text-sm font-semibold">{g.area.name}</span>
                   <span className="text-xs tabular-nums text-muted">{gDone}/{g.habits.length}</span>
                   <ChevronDown size={16} className={`text-faint transition-transform ${collapsed ? '-rotate-90' : ''}`} />

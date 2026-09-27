@@ -7,7 +7,9 @@ export type ID = string;
 export interface Area {
   id: ID;
   name: string;
-  icon: string; // emoji
+  icon: string; // emoji (respaldo si no hay imagen)
+  /** Medallón de mármol: ruta de la imagen (ej. /art/areas/salud.jpg). */
+  image?: string;
   color: string; // hex
   description?: string;
   order: number;
@@ -162,6 +164,9 @@ export interface Quote {
 
 export type Theme = 'system' | 'light' | 'dark' | 'schedule';
 
+export type FontDisplay = 'cormorant' | 'playfair' | 'cinzel' | 'marcellus' | 'bodoni' | 'fraunces';
+export type FontBody = 'figtree' | 'jost';
+
 export interface Reminders {
   morning: boolean;
   morningTime: string; // HH:MM
@@ -189,6 +194,8 @@ export interface Settings {
   name: string;
   templateId?: string;
   theme: Theme;
+  fontDisplay: FontDisplay;
+  fontBody: FontBody;
   weekStartsOn: 0 | 1;
   onboarded: boolean;
   modules: ModuleFlags;
@@ -226,6 +233,7 @@ export interface Template {
     key: string;
     name: string;
     icon: string;
+    image?: string;
     color: string;
     description: string;
     habits?: Array<{ title: string; frequency: HabitFrequency }>;

@@ -40,11 +40,12 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
               <button
                 key={key}
                 onClick={() => navigate(to)}
-                className={`flex flex-col items-center gap-1 px-3 py-2 text-[11px] font-medium transition-colors ${isActive ? 'text-accent' : 'text-muted'}`}
+                className={`relative flex flex-col items-center gap-1 px-3 py-2 text-[11px] font-medium transition-colors ${isActive ? 'text-accent' : 'text-muted'}`}
                 aria-current={isActive ? 'page' : undefined}
               >
                 <Icon size={21} strokeWidth={isActive ? 2.2 : 1.7} />
                 {label}
+                {isActive && <span className="absolute -top-px h-0.5 w-6 rounded-full bg-accent" aria-hidden="true" />}
               </button>
             );
           })}

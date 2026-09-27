@@ -3,12 +3,13 @@ import { useRef, useState } from 'react';
 import { AreaForm } from '../components/forms';
 import { GoogleConnect } from '../components/GoogleConnect';
 import { ensurePermission, showNotification } from '../lib/reminders';
-import { SectionTitle, Sheet, Toggle } from '../components/ui';
+import { AreaIcon, SectionTitle, Sheet, Toggle } from '../components/ui';
+import { areaArt } from '../lib/art';
 import { TEMPLATES } from '../data/templates';
 import { uid } from '../lib/id';
 import { clearState, exportJSON, parseImport } from '../lib/storage';
 import { makeInitialState, useStore } from '../store';
-import type { Area, ModuleFlags, Reminders, Theme } from '../types';
+import type { Area, FontBody, FontDisplay, ModuleFlags, Reminders, Theme } from '../types';
 
 const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string }> = [
   { key: 'calendar', icon: CalendarDays, title: 'Agenda' },
@@ -16,6 +17,20 @@ const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: stri
   { key: 'quotes', icon: MessageSquareQuote, title: 'Frase del día' },
   { key: 'wellbeing', icon: Leaf, title: 'Bienestar (agua, sueño, energía)' },
   { key: 'finance', icon: Wallet, title: 'Finanzas' },
+];
+
+const FONTS: Array<{ id: FontDisplay; name: string; family: string; desc: string; adjust?: number; tracking?: string; weight?: number }> = [
+  { id: 'cormorant', name: 'Cormorant Garamond', family: "'Cormorant Garamond', Georgia, serif", desc: 'Clásica y liviana, de libro antiguo. La que más acompaña al mármol.', adjust: 0.47, weight: 500 },
+  { id: 'playfair', name: 'Playfair Display', family: "'Playfair Display', Georgia, serif", desc: 'Alto contraste, editorial. Un poco más presente.', weight: 400 },
+  { id: 'cinzel', name: 'Cinzel', family: "'Cinzel', Georgia, serif", desc: 'Capitales romanas, como talladas en piedra. Muy Olimpo.', tracking: '0.04em', weight: 400 },
+  { id: 'marcellus', name: 'Marcellus', family: "'Marcellus', Georgia, serif", desc: 'Inspirada en inscripciones romanas, pero suave y legible.', tracking: '0.02em', weight: 400 },
+  { id: 'bodoni', name: 'Bodoni Moda', family: "'Bodoni Moda', Didot, Georgia, serif", desc: 'De revista de moda: elegante, fina, moderna.', weight: 400 },
+  { id: 'fraunces', name: 'Fraunces', family: "'Fraunces', Georgia, serif", desc: 'La anterior: cálida y un poco más informal.', weight: 500 },
+];
+
+const BODY_FONTS: Array<{ id: FontBody; name: string; family: string }> = [
+  { id: 'figtree', name: 'Figtree', family: "'Figtree', sans-serif" },
+  { id: 'jost', name: 'Jost', family: "'Jost', sans-serif" },
 ];
 
 function ReminderRow({ label, hint, on, onToggle, children }: { label: string; hint: string; on: boolean; onToggle: () => void; children?: React.ReactNode }) {
@@ -125,6 +140,33 @@ export function Settings() {
         </div>
       </div>
 
+      <SectionTitle>Tipografía</SectionTitle>
+      <div className="card p-4">
+        <p className="mb-3 text-xs text-muted">Elegí el estilo de los títulos. Se aplica al instante en toda la app.</p>
+        <div className="space-y-2">
+          {FONTS.map((f) => (
+            <button
+              key={f.id}
+              onClick={() => dispatch({ type: 'SETTINGS', patch: { fontDisplay: f.id } })}
+              className={`w-full rounded-xl border px-3 py-3 transition-colors ${s.fontDisplay === f.id ? 'border-accent bg-accent-soft/50' : 'border-line'}`}
+              aria-pressed={s.fontDisplay === f.id}
+            >
+              <div className="text-2xl leading-tight" style={{ fontFamily: f.family, fontSizeAdjust: f.adjust, letterSpacing: f.tracking, fontWeight: f.weight }}>Tu vida, en un solo lugar.</div>
+              <div className="mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">{f.name}</div>
+              <div className="text-xs text-muted">{f.desc}</div>
+            </button>
+          ))}
+        </div>
+        <label className="label mt-4">Texto</label>
+        <div className="grid grid-cols-2 gap-2">
+          {BODY_FONTS.map((f) => (
+            <button key={f.id} onClick={() => dispatch({ type: 'SETTINGS', patch: { fontBody: f.id } })} className={s.fontBody === f.id ? 'btn-primary' : 'btn-ghost'} style={{ fontFamily: f.family }}>
+              {f.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <SectionTitle>Módulos</SectionTitle>
       <ul className="card divide-y divide-line">
         {MODULE_INFO.map((m) => (
@@ -226,7 +268,7 @@ export function Settings() {
       <ul className="card divide-y divide-line">
         {sorted.map((a, i) => (
           <li key={a.id} className={`flex items-center gap-2 px-3 py-2 ${a.enabled ? '' : 'opacity-50'}`}>
-            <span className="text-xl">{a.icon}</span>
+            <AreaIcon icon={a.icon} image={a.image} color={a.color} size="sm" />
             <span className="flex-1 truncate text-sm font-semibold">{a.name}</span>
             <button className="p-1 text-muted disabled:opacity-30" disabled={i === 0} onClick={() => dispatch({ type: 'AREA_MOVE', id: a.id, dir: -1 })} aria-label="Subir"><ChevronUp size={18} /></button>
             <button className="p-1 text-muted disabled:opacity-30" disabled={i === sorted.length - 1} onClick={() => dispatch({ type: 'AREA_MOVE', id: a.id, dir: 1 })} aria-label="Bajar"><ChevronDown size={18} /></button>
@@ -244,7 +286,7 @@ export function Settings() {
           {TEMPLATES.map((t) => (
             <button
               key={t.id}
-              className={`rounded-xl border p-3 text-left text-sm ${s.templateId === t.id ? 'border-accent bg-accent-soft' : 'border-line'}`}
+              className={`rounded-xl border p-3 text-sm ${s.templateId === t.id ? 'border-accent bg-accent-soft' : 'border-line'}`}
               onClick={() => {
                 if (confirm(`¿Aplicar la plantilla "${t.name}"? Se reemplazan áreas, hábitos, metas, tareas y check-ins.`)) {
                   dispatch({ type: 'APPLY_TEMPLATE', templateId: t.id, withSuggestions: true });
@@ -252,7 +294,10 @@ export function Settings() {
               }}
             >
               <div className="font-semibold">{t.name}</div>
-              <div className="mt-1 text-base tracking-wide">{t.areas.map((a) => a.icon).join(' ') || '—'}</div>
+              <div className="mt-2 flex flex-wrap justify-center gap-1">
+                {t.areas.map((a) => <AreaIcon key={a.key} icon={a.icon} image={a.image ?? areaArt(a.key)} color={a.color} size="xs" />)}
+                {t.areas.length === 0 && <span className="text-xs text-muted">Sin áreas</span>}
+              </div>
             </button>
           ))}
         </div>

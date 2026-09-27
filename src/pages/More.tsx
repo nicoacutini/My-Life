@@ -1,4 +1,5 @@
 import { CalendarDays, ChevronRight, Download, Leaf, MessageSquareQuote, Moon, Settings as SettingsIcon, Sun, Timer, Wallet, type LucideIcon } from 'lucide-react';
+import { PageHeader } from '../components/ui';
 import { navigate, type Route } from '../lib/router';
 import { exportJSON } from '../lib/storage';
 import { useStore } from '../store';
@@ -29,20 +30,22 @@ export function More() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl">Más</h1>
-        <button
-          className="btn-ghost px-3 py-1.5 text-xs"
-          onClick={() => dispatch({ type: 'SETTINGS', patch: { theme: isDark ? 'light' : 'dark' } })}
-          aria-label={isDark ? 'Cambiar a modo día' : 'Cambiar a modo noche'}
-        >
-          {isDark ? <Sun size={14} /> : <Moon size={14} />} {isDark ? 'Día' : 'Noche'}
-        </button>
-      </div>
+      <PageHeader
+        title="Más"
+        actions={
+          <button
+            className="btn-ghost px-3 py-1.5 text-xs"
+            onClick={() => dispatch({ type: 'SETTINGS', patch: { theme: isDark ? 'light' : 'dark' } })}
+            aria-label={isDark ? 'Cambiar a modo día' : 'Cambiar a modo noche'}
+          >
+            {isDark ? <Sun size={14} /> : <Moon size={14} />} {isDark ? 'Día' : 'Noche'}
+          </button>
+        }
+      />
       <ul className="mt-4 space-y-2">
         {on.map((m) => (
           <li key={m.key}>
-            <button className="card flex w-full items-center gap-3 p-4 text-left" onClick={() => m.to && navigate(m.to)}>
+            <button className="card flex w-full items-center gap-3 p-4" onClick={() => m.to && navigate(m.to)}>
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent"><m.icon size={18} strokeWidth={1.8} /></span>
               <span className="flex-1">
                 <span className="block font-semibold">{m.title}</span>
@@ -53,7 +56,7 @@ export function More() {
           </li>
         ))}
         <li>
-          <button className="card flex w-full items-center gap-3 p-4 text-left" onClick={() => navigate({ page: 'settings' })}>
+          <button className="card flex w-full items-center gap-3 p-4" onClick={() => navigate({ page: 'settings' })}>
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-2 text-muted"><SettingsIcon size={18} strokeWidth={1.8} /></span>
             <span className="flex-1">
               <span className="block font-semibold">Ajustes</span>
@@ -63,7 +66,7 @@ export function More() {
           </button>
         </li>
         <li>
-          <button className="card flex w-full items-center gap-3 p-4 text-left" onClick={doExport}>
+          <button className="card flex w-full items-center gap-3 p-4" onClick={doExport}>
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-surface-2 text-muted"><Download size={18} strokeWidth={1.8} /></span>
             <span className="flex-1">
               <span className="block font-semibold">Exportar respaldo</span>

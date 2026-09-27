@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AREA_COLORS, AREA_ICONS } from '../data/templates';
+import { AREA_ART } from '../lib/art';
 import { WEEKDAY_SHORT } from '../lib/dates';
 import { uid } from '../lib/id';
 import type { Area, CalendarEvent, EventRepeat, FinanceCategory, Goal, Habit, HabitFrequency, Priority, Task, Transaction, TransactionType } from '../types';
@@ -10,6 +11,7 @@ const now = () => new Date().toISOString();
 export function AreaForm({ initial, nextOrder, onSave, onDelete }: { initial?: Area; nextOrder: number; onSave: (a: Area) => void; onDelete?: () => void }) {
   const [name, setName] = useState(initial?.name ?? '');
   const [icon, setIcon] = useState(initial?.icon ?? AREA_ICONS[0]);
+  const [image, setImage] = useState<string | undefined>(initial?.image);
   const [color, setColor] = useState(initial?.color ?? AREA_COLORS[3]);
   const [description, setDescription] = useState(initial?.description ?? '');
   return (
@@ -18,7 +20,7 @@ export function AreaForm({ initial, nextOrder, onSave, onDelete }: { initial?: A
       onSubmit={(e) => {
         e.preventDefault();
         if (!name.trim()) return;
-        onSave({ id: initial?.id ?? uid(), name: name.trim(), icon, color, description: description.trim() || undefined, order: initial?.order ?? nextOrder, enabled: initial?.enabled ?? true });
+        onSave({ id: initial?.id ?? uid(), name: name.trim(), icon, image, color, description: description.trim() || undefined, order: initial?.order ?? nextOrder, enabled: initial?.enabled ?? true });
       }}
     >
       <div>
@@ -26,8 +28,22 @@ export function AreaForm({ initial, nextOrder, onSave, onDelete }: { initial?: A
         <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej: Salud, Finanzas, Música…" autoFocus />
       </div>
       <div>
+        <label className="label">Medallón</label>
+        <div className="flex flex-wrap justify-center gap-2">
+          {AREA_ART.map((a) => (
+            <button type="button" key={a.key} onClick={() => setImage(a.src)} className={`med h-11 w-11 ${image === a.src ? 'ring-2 ring-accent ring-offset-2 ring-offset-surface' : ''}`} aria-label={a.name} aria-pressed={image === a.src}>
+              <img src={a.src} alt="" />
+            </button>
+          ))}
+          <button type="button" onClick={() => setImage(undefined)} className={`h-11 rounded-full px-3 text-xs font-semibold ${!image ? 'bg-accent-soft text-accent ring-2 ring-accent' : 'bg-surface-2 text-muted'}`}>
+            Emoji
+          </button>
+        </div>
+      </div>
+      {!image && (
+      <div>
         <label className="label">Ícono</label>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           {AREA_ICONS.map((i) => (
             <button type="button" key={i} onClick={() => setIcon(i)} className={`h-10 w-10 rounded-xl text-xl ${icon === i ? 'bg-accent-soft ring-2 ring-accent' : 'bg-surface-2'}`}>
               {i}
@@ -36,9 +52,10 @@ export function AreaForm({ initial, nextOrder, onSave, onDelete }: { initial?: A
           <input className="input w-20 text-center text-xl" value={icon} onChange={(e) => setIcon(e.target.value.slice(0, 4))} aria-label="Emoji personalizado" />
         </div>
       </div>
+      )}
       <div>
         <label className="label">Color</label>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           {AREA_COLORS.map((c) => (
             <button type="button" key={c} onClick={() => setColor(c)} className={`h-9 w-9 rounded-full ${color === c ? 'ring-2 ring-offset-2 ring-ink' : ''}`} style={{ backgroundColor: c }} aria-label={c} />
           ))}
@@ -95,7 +112,7 @@ export function HabitForm({ initial, areaId, areas, activeCount = 0, onSave, onD
         <select className="input" value={area} onChange={(e) => setArea(e.target.value)}>
           {areas.map((a) => (
             <option key={a.id} value={a.id}>
-              {a.icon} {a.name}
+              {a.image ? a.name : `${a.icon} ${a.name}`}
             </option>
           ))}
         </select>
@@ -178,7 +195,7 @@ export function GoalForm({ initial, areaId, areas, onSave, onDelete }: { initial
           <select className="input" value={area} onChange={(e) => setArea(e.target.value)}>
             {areas.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.icon} {a.name}
+                {a.image ? a.name : `${a.icon} ${a.name}`}
               </option>
             ))}
           </select>
@@ -277,7 +294,7 @@ export function TaskForm({ initial, areaId, goalId, areas, goals, onSave, onDele
             <option value="">Sin área</option>
             {areas.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.icon} {a.name}
+                {a.image ? a.name : `${a.icon} ${a.name}`}
               </option>
             ))}
           </select>
@@ -381,7 +398,7 @@ export function EventForm({ initial, date, areas, onSave, onDelete }: { initial?
             <option value="">Sin área</option>
             {areas.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.icon} {a.name}
+                {a.image ? a.name : `${a.icon} ${a.name}`}
               </option>
             ))}
           </select>

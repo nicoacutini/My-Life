@@ -3,48 +3,73 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ---------- Tokens: calma editorial ---------- */
+/* ---------- Tokens: mármol y oro ---------- */
 :root {
   color-scheme: light dark;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
 
-  --c-bg: #f6f4ef;        /* papel cálido */
-  --c-surface: #fffdf9;   /* tarjeta */
-  --c-surface-2: #eeeae2; /* relleno suave: botones secundarios, pistas */
-  --c-ink: #1f1d1a;
-  --c-muted: #7a746a;
-  --c-faint: #b3ada2;
-  --c-line: #e4dfd5;
-  --c-accent: #3f6b4f;      /* verde salvia profundo */
+  --c-bg: #f4f3f0;        /* estudio blanco */
+  --c-bg-grad: radial-gradient(120% 70% at 50% -8%, #ffffff 0%, #f4f3f0 48%, #e6e4df 100%);
+  --c-surface: #fffefc;   /* tarjeta */
+  --c-surface-2: #efede8; /* relleno suave: botones secundarios, pistas */
+  --c-ink: #1c1a17;
+  --c-muted: #7b756b;
+  --c-faint: #b5afa4;
+  --c-line: #e3dfd6;
+  --c-accent: #a8853f;      /* oro */
+  --c-accent-2: #dcc38a;    /* oro claro, para hilos y brillos */
   --c-accent-ink: #ffffff;
-  --c-accent-soft: #e3ece5;
+  --c-accent-soft: #f3ecdc;
+  --c-accent-grad: linear-gradient(180deg, #c9a55c 0%, #a8853f 100%);
   --c-danger: #b04a35;
   --c-danger-soft: #f4e3de;
   --c-warn: #a3691a;
   --c-warn-soft: #f5ead6;
-  --c-good: #3f6b4f;
-  --c-good-soft: #e3ece5;
+  --c-good: #a8853f;
+  --c-good-soft: #f3ecdc;
+  --med-mask: none;
+
+  /* Tipografía (se elige en Ajustes) */
+  --fd: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --fd-adjust: 0.47;
+  --fd-weight: 500;
+  --fd-tracking: 0;
+  --fb: 'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 .dark {
-  --c-bg: #181715;
-  --c-surface: #211f1c;
-  --c-surface-2: #2c2926;
-  --c-ink: #ece7de;
-  --c-muted: #9c968b;
-  --c-faint: #5f5a52;
-  --c-line: #33302b;
-  --c-accent: #8db89a;
-  --c-accent-ink: #14201a;
-  --c-accent-soft: #263528;
+  --c-bg: #141311;
+  --c-bg-grad: radial-gradient(120% 70% at 50% -8%, #2b2a27 0%, #141311 48%, #0a0a09 100%);
+  --c-surface: #1c1b18;
+  --c-surface-2: #26241f;
+  --c-ink: #ece7dc;
+  --c-muted: #9d9789;
+  --c-faint: #605b52;
+  --c-line: #2e2b26;
+  --c-accent: #c9a55c;
+  --c-accent-2: #eedcaa;
+  --c-accent-ink: #1a1610;
+  --c-accent-soft: #2d2719;
+  --c-accent-grad: linear-gradient(180deg, #e0c27a 0%, #b8944a 100%);
   --c-danger: #d98874;
   --c-danger-soft: #3a2621;
   --c-warn: #d1a25b;
   --c-warn-soft: #362c1c;
-  --c-good: #8db89a;
-  --c-good-soft: #263528;
+  --c-good: #c9a55c;
+  --c-good-soft: #2d2719;
+  --med-mask: radial-gradient(circle, #000 46%, transparent 72%);
 }
+
+/* Opciones de tipografía de títulos */
+:root[data-font='fraunces'] { --fd: 'Fraunces', Georgia, serif; --fd-adjust: none; --fd-weight: 500; }
+:root[data-font='cormorant'] { --fd: 'Cormorant Garamond', Georgia, serif; --fd-adjust: 0.47; --fd-weight: 500; }
+:root[data-font='playfair'] { --fd: 'Playfair Display', Georgia, serif; --fd-adjust: none; --fd-weight: 400; }
+:root[data-font='cinzel'] { --fd: 'Cinzel', 'Trajan Pro', Georgia, serif; --fd-adjust: none; --fd-weight: 400; --fd-tracking: 0.04em; }
+:root[data-font='marcellus'] { --fd: 'Marcellus', 'Trajan Pro', Georgia, serif; --fd-adjust: none; --fd-weight: 400; --fd-tracking: 0.02em; }
+:root[data-font='bodoni'] { --fd: 'Bodoni Moda', 'Didot', Georgia, serif; --fd-adjust: none; --fd-weight: 400; }
+:root[data-body='jost'] { --fb: 'Jost', 'Futura', ui-sans-serif, system-ui, sans-serif; }
+:root[data-body='figtree'] { --fb: 'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
 
 @theme inline {
   --color-bg: var(--c-bg);
@@ -63,8 +88,9 @@
   --color-warn-soft: var(--c-warn-soft);
   --color-good: var(--c-good);
   --color-good-soft: var(--c-good-soft);
-  --font-sans: 'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --color-accent-2: var(--c-accent-2);
+  --font-sans: var(--fb);
+  --font-display: var(--fd);
 }
 
 html, body {
@@ -78,27 +104,84 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
+  text-align: center; /* todo desde el medio */
+}
+/* Estudio infinito: el fondo degradado queda fijo detrás de todo */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-bg-grad);
+  pointer-events: none;
 }
 
 input, textarea, select, button { font: inherit; }
+input, textarea, select { text-align: center; }
+input[type='time'], input[type='date'] { text-align: center; }
 
 h1, h2.display, .display {
   font-family: var(--font-display);
-  font-variation-settings: 'opsz' 40;
-  letter-spacing: -0.01em;
+  font-size-adjust: var(--fd-adjust);
+  font-weight: var(--fd-weight);
+  letter-spacing: var(--fd-tracking);
   text-wrap: balance;
 }
-h1 { font-weight: 500; }
+h1 { font-weight: var(--fd-weight); }
+
+/* Medallón de mármol: la imagen del área recortada en círculo con un hilo de oro */
+.med {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--c-surface-2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-accent) 45%, transparent), 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.med img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.32);
+  -webkit-mask-image: var(--med-mask);
+  mask-image: var(--med-mask);
+}
+.med::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-accent) 45%, transparent);
+  pointer-events: none;
+}
+
+/* Hilo de oro: línea fina a los lados de los títulos de sección */
+.hairline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hairline::before, .hairline::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c-accent) 55%, transparent));
+}
+.hairline::after { background: linear-gradient(270deg, transparent, color-mix(in srgb, var(--c-accent) 55%, transparent)); }
 
 /* ---------- Utilidades ---------- */
 @utility card {
-  @apply rounded-2xl border border-line bg-surface;
+  @apply rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.03)];
 }
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-[background-color,transform,opacity] duration-150 active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100;
 }
 @utility btn-primary {
-  @apply btn bg-accent text-accent-ink hover:opacity-90;
+  @apply btn text-accent-ink hover:opacity-90;
+  background: var(--c-accent-grad);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 @utility btn-ghost {
   @apply btn bg-surface-2 text-ink hover:bg-line;
@@ -107,13 +190,13 @@ h1 { font-weight: 500; }
   @apply btn bg-danger-soft text-danger hover:opacity-90;
 }
 @utility input {
-  @apply w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-base text-ink outline-none placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/25;
+  @apply w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-center text-base text-ink outline-none placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/25;
 }
 @utility label {
   @apply mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted;
 }
 @utility eyebrow {
-  @apply text-[11px] font-semibold uppercase tracking-[0.1em] text-muted;
+  @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-accent;
 }
 @utility chip {
   @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold;
@@ -160,8 +243,8 @@ input[type='checkbox'] { accent-color: var(--c-accent); }
   to { opacity: 1; }
 }
 
-.page { animation: rise 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.rise { animation: rise 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 35ms); }
+.page { animation: rise 260ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.rise { animation: rise 320ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
 .pop { animation: pop 260ms ease-out; }
 .sheet-in { animation: sheet-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .fade-in { animation: fade-in 200ms ease-out both; }

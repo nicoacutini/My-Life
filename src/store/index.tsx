@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
 import type { Area, AppState, CalendarEvent, CheckIn, FinanceCategory, FocusSession, Goal, Habit, JournalEntry, ModuleFlags, Quote, Settings, Task, Transaction, WellbeingDay } from '../types';
 import { TEMPLATES } from '../data/templates';
+import { areaArt } from '../lib/art';
 import { uid } from '../lib/id';
 import { todayISO } from '../lib/dates';
 import { defaultCategories, defaultSettings, loadState, saveState } from '../lib/storage';
@@ -78,7 +79,7 @@ function reducer(state: AppState, action: Action): AppState {
       const goals: Goal[] = [];
       tpl.areas.forEach((a, i) => {
         if (action.enabledKeys && !action.enabledKeys.includes(a.key)) return;
-        const area: Area = { id: uid(), name: a.name, icon: a.icon, color: a.color, description: a.description, order: i, enabled: true, tag: a.key.split('-')[0] };
+        const area: Area = { id: uid(), name: a.name, icon: a.icon, image: a.image ?? areaArt(a.key), color: a.color, description: a.description, order: i, enabled: true, tag: a.key.split('-')[0] };
         areas.push(area);
         if (action.withSuggestions) {
           // Menos es más: un hábito sugerido por área, y como máximo 5 en total.
@@ -216,7 +217,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const dark = t === 'dark' || (t === 'schedule' && night) || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       root.classList.toggle('dark', dark);
       setIsDark(dark);
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#181715' : '#f6f4ef');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#141311' : '#f4f3f0');
     };
     apply();
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -227,6 +228,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       clearInterval(id);
     };
   }, [state.settings.theme, state.settings.themeSchedule]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.font = state.settings.fontDisplay;
+    root.dataset.body = state.settings.fontBody;
+  }, [state.settings.fontDisplay, state.settings.fontBody]);
 
   const value = useMemo<Store>(() => {
     const areas = state.areas.filter((a) => a.enabled).sort((a, b) => a.order - b.order);
