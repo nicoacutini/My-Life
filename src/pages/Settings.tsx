@@ -295,7 +295,7 @@ export function Settings() {
             >
               <div className="font-semibold">{t.name}</div>
               <div className="mt-2 flex flex-wrap justify-center gap-1">
-                {t.areas.map((a) => <AreaIcon key={a.key} icon={a.icon} image={a.image ?? areaArt(a.key)} color={a.color} size="xs" />)}
+                {t.areas.filter((a) => !a.optional).map((a) => <AreaIcon key={a.key} icon={a.icon} image={a.image ?? areaArt(a.key)} color={a.color} size="xs" />)}
                 {t.areas.length === 0 && <span className="text-xs text-muted">Sin áreas</span>}
               </div>
             </button>

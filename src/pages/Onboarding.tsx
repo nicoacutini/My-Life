@@ -24,7 +24,7 @@ export function Onboarding() {
   const [withSuggestions, setWithSuggestions] = useState(true);
   const [mods, setMods] = useState<ModuleFlags | null>(null);
   const tpl = TEMPLATES.find((t) => t.id === templateId)!;
-  const keys = enabled ?? tpl.areas.map((a) => a.key);
+  const keys = enabled ?? tpl.areas.filter((a) => !a.optional).map((a) => a.key);
   // Propuesta según las áreas elegidas: si seguís Finanzas, sugerimos el módulo; si seguís Salud, Bienestar.
   const modules: ModuleFlags = mods ?? { ...DEFAULT_MODULES, finance: keys.includes('finanzas'), wellbeing: keys.includes('salud') };
 
@@ -81,7 +81,7 @@ export function Onboarding() {
                 <div className="font-semibold">{t.name}</div>
                 <div className="text-sm text-muted">{t.tagline}</div>
                 <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-                  {t.areas.map((a) => <AreaIcon key={a.key} icon={a.icon} image={a.image ?? areaArt(a.key)} color={a.color} size="sm" />)}
+                  {t.areas.filter((a) => !a.optional).map((a) => <AreaIcon key={a.key} icon={a.icon} image={a.image ?? areaArt(a.key)} color={a.color} size="sm" />)}
                 </div>
               </button>
             ))}
@@ -108,7 +108,7 @@ export function Onboarding() {
                 >
                   <AreaIcon icon={a.icon} image={a.image ?? areaArt(a.key)} color={a.color} size="md" />
                   <span className="flex-1">
-                    <span className="block font-semibold">{a.name}</span>
+                    <span className="block font-semibold">{a.name}{a.optional && <span className="chip ml-1 bg-surface-2 align-middle text-muted">Opcional</span>}</span>
                     <span className="block text-xs text-muted">{a.description}</span>
                   </span>
                   <span className={`toggle ${on ? 'toggle-on' : ''}`}><span className={`toggle-knob ${on ? 'translate-x-4' : ''}`} /></span>

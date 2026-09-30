@@ -129,8 +129,8 @@ export const TEMPLATES: Template[] = [
   {
     id: 'equilibrio',
     name: 'Equilibrio total',
-    tagline: 'Las 9 áreas clásicas de la rueda de la vida. Ideal para empezar.',
-    areas: [A.saludFisica, A.saludMental, A.finanzas, A.carrera, A.relaciones, A.crecimiento, A.ocio, A.hogar, A.proposito],
+    tagline: 'Las 8 áreas clásicas de la rueda de la vida, con Trabajo como opcional. Ideal para empezar.',
+    areas: [A.saludFisica, A.saludMental, A.finanzas, A.relaciones, A.crecimiento, A.ocio, A.hogar, A.proposito, { ...A.carrera, optional: true }],
   },
   {
     id: 'emprendedor',
@@ -148,7 +148,7 @@ export const TEMPLATES: Template[] = [
     id: 'familia',
     name: 'Vida en familia',
     tagline: 'Para quienes organizan la vida alrededor de su familia.',
-    areas: [A.familia, A.relaciones, A.saludFisica, A.finanzas, A.carrera, A.hogar, A.saludMental, A.ocio],
+    areas: [A.familia, A.relaciones, A.saludFisica, A.finanzas, A.hogar, A.saludMental, A.ocio, { ...A.carrera, optional: true }],
   },
   {
     id: 'minimalista',

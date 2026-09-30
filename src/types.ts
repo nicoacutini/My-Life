@@ -236,6 +236,8 @@ export interface Template {
     image?: string;
     color: string;
     description: string;
+    /** Aparece en la lista pero empieza desactivada: la persona la suma si quiere. */
+    optional?: boolean;
     habits?: Array<{ title: string; frequency: HabitFrequency }>;
     goals?: string[];
   }>;

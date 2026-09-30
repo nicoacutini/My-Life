@@ -78,7 +78,7 @@ function reducer(state: AppState, action: Action): AppState {
       const habits: Habit[] = [];
       const goals: Goal[] = [];
       tpl.areas.forEach((a, i) => {
-        if (action.enabledKeys && !action.enabledKeys.includes(a.key)) return;
+        if (action.enabledKeys ? !action.enabledKeys.includes(a.key) : a.optional) return;
         const area: Area = { id: uid(), name: a.name, icon: a.icon, image: a.image ?? areaArt(a.key), color: a.color, description: a.description, order: i, enabled: true, tag: a.key.split('-')[0] };
         areas.push(area);
         if (action.withSuggestions) {
