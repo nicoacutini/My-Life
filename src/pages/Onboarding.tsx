@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { TEMPLATES } from '../data/templates';
 import { DEFAULT_MODULES } from '../lib/storage';
 import { useStore } from '../store';
-import type { Address, HeroFigure, ModuleFlags } from '../types';
+import type { HeroFigure, ModuleFlags } from '../types';
 
 const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string; desc: string }> = [
   { key: 'hero', icon: Sparkles, title: 'Tu personaje', desc: 'La escultura que tallás con lo que cumplís: oro si cumplís, grietas si no, premios si sostenés.' },
@@ -20,10 +20,7 @@ export function Onboarding() {
   const { dispatch } = useStore();
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
-  const [address, setAddress] = useState<Address>('m');
   const [figure, setFigure] = useState<HeroFigure | null>(null);
-  const chosenFigure: HeroFigure = figure ?? (address === 'f' ? 'her' : 'him');
-  const fem = address === 'f';
   const [templateId, setTemplateId] = useState('equilibrio');
   const [enabled, setEnabled] = useState<string[] | null>(null);
   const [withSuggestions, setWithSuggestions] = useState(true);
@@ -35,8 +32,9 @@ export function Onboarding() {
 
   const finish = () => {
     dispatch({ type: 'APPLY_TEMPLATE', templateId, enabledKeys: keys, withSuggestions });
-    dispatch({ type: 'SETTINGS', patch: { name: name.trim(), address, onboarded: true, modules } });
-    dispatch({ type: 'HERO_SETTINGS', patch: { figure: chosenFigure } });
+    const chosen: HeroFigure = figure ?? 'him';
+    dispatch({ type: 'SETTINGS', patch: { name: name.trim(), address: chosen === 'her' ? 'f' : 'm', onboarded: true, modules } });
+    dispatch({ type: 'HERO_SETTINGS', patch: { figure: chosen } });
     window.location.hash = '#/today';
   };
 
@@ -59,21 +57,6 @@ export function Onboarding() {
               <label className="label">¿Cómo te llamás?</label>
               <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Tu nombre" autoFocus />
             </div>
-            <div className="mt-4 w-full">
-              <label className="label">Cómo te nombramos</label>
-              <div className="seg grid-cols-2">
-                {(
-                  [
-                    ['m', 'Él'],
-                    ['f', 'Ella'],
-                  ] as Array<[Address, string]>
-                ).map(([a, l]) => (
-                  <button key={a} type="button" onClick={() => setAddress(a)} className={`seg-item ${address === a ? 'seg-item-active' : ''}`} aria-pressed={address === a}>
-                    {l}
-                  </button>
-                ))}
-              </div>
-            </div>
             <div className="flex-1" />
             <button className="btn-primary mt-8 w-full py-3" onClick={() => setStep(1)} disabled={!name.trim()}>
               Empezar
@@ -85,10 +68,10 @@ export function Onboarding() {
           <p className="eyebrow fade-in">My Life</p>
           <h1 className="rise mt-6 text-5xl leading-none" style={{ '--i': 1 } as React.CSSProperties}>{name.trim()},</h1>
           <p className="display rise mt-5 text-2xl leading-snug text-ink" style={{ '--i': 3 } as React.CSSProperties}>
-            {fem ? 'la' : 'el'} Artista de tu vida.
+            Artista de tu vida.
           </p>
           <p className="display rise mt-3 text-2xl leading-snug text-ink" style={{ '--i': 5 } as React.CSSProperties}>
-            {fem ? 'La Escultora' : 'El Escultor'} del arte que aportás al mundo.
+            Quien esculpe el arte que aportás al mundo.
           </p>
           <div className="rise mt-6 h-px w-12 bg-accent/60" style={{ '--i': 7 } as React.CSSProperties} />
           <p className="display rise mt-6 text-3xl italic text-accent" style={{ '--i': 8 } as React.CSSProperties}>Emanás lo que sos.</p>
@@ -116,7 +99,7 @@ export function Onboarding() {
                 ['her', 'Energía femenina'],
               ] as Array<[HeroFigure, string]>
             ).map(([f, l]) => (
-              <button key={f} type="button" onClick={() => setFigure(f)} className={`${chosenFigure === f ? 'border-accent bg-accent-soft/50' : 'border-line'} card p-3`} aria-pressed={chosenFigure === f}>
+              <button key={f} type="button" onClick={() => setFigure(f)} className={`${figure === f ? 'border-accent bg-accent-soft/50' : 'border-line'} card p-3`} aria-pressed={figure === f}>
                 <img src={heroArt(f, 'plain', false)} alt="" className="mx-auto h-44 w-auto rounded-xl object-cover" />
                 <span className="mt-2 block text-sm font-semibold">{l}</span>
               </button>
@@ -126,7 +109,7 @@ export function Onboarding() {
           <div className="flex-1" />
           <div className="mt-6 flex gap-2">
             <button className="btn-ghost" onClick={() => setStep(1)}>Atrás</button>
-            <button className="btn-primary flex-1 py-3" onClick={() => setStep(3)}>Continuar</button>
+            <button className="btn-primary flex-1 py-3" onClick={() => setStep(3)} disabled={!figure}>Continuar</button>
           </div>
         </div>
       )}
