@@ -246,6 +246,9 @@ export interface HeroState {
   pendingSurprise?: Reward;
   pendingPicks: number;
   claimed: Array<{ date: string; title: string; cost: number }>;
+  /** Accesorios comprados y puestos. */
+  inventory?: string[];
+  equipped?: string[];
   log: HeroEvent[];
 }
 

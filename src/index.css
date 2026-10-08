@@ -250,17 +250,17 @@ input[type='checkbox'] { accent-color: var(--c-accent); }
 
 /* ---------- Estatua ---------- */
 @keyframes statue-float {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-8px) scale(1.012); }
+  0%, 100% { translate: 0 0; scale: 1; }
+  50% { translate: 0 -8px; scale: 1.012; }
 }
 @keyframes statue-shadow {
   0%, 100% { transform: scaleX(1); opacity: 0.35; }
   50% { transform: scaleX(0.86); opacity: 0.22; }
 }
 @keyframes statue-pop {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.06) rotate(-1deg); }
-  100% { transform: scale(1); }
+  0% { scale: 1; }
+  40% { scale: 1.06; rotate: -1deg; }
+  100% { scale: 1; rotate: 0deg; }
 }
 .statue-stage .statue-float { animation: statue-float 5s ease-in-out infinite; }
 .statue-stage .statue-pop { animation: statue-pop 400ms ease-out; }
@@ -315,3 +315,20 @@ input[type='checkbox'] { accent-color: var(--c-accent); }
 }
 .statue-shake { animation: statue-shake 0.6s ease-out both; }
 .statue-flash { background: radial-gradient(circle, rgba(255, 255, 255, 0.9), transparent 70%); animation: statue-flash 0.7s ease-out both; pointer-events: none; }
+
+/* Accesorios de la tienda */
+.acc-blend { mix-blend-mode: multiply; pointer-events: none; }
+.dark .acc-blend { mix-blend-mode: screen; }
+.acc-columns { z-index: 0; opacity: 0.95; }
+.acc-pedestal { z-index: 0; }
+.statue-stage .statue-float { position: relative; z-index: 1; mix-blend-mode: multiply; }
+.dark .statue-stage .statue-float { mix-blend-mode: screen; }
+.statue-glow-strong { background: radial-gradient(ellipse at center, rgba(255, 208, 110, 0.75), rgba(255, 208, 110, 0.25) 42%, transparent 66%); filter: blur(16px); animation: statue-aura 4s ease-in-out infinite; }
+.dark .statue-glow-strong { background: radial-gradient(ellipse at center, color-mix(in srgb, var(--c-accent-2) 70%, transparent), color-mix(in srgb, var(--c-accent-2) 22%, transparent) 42%, transparent 66%); }
+@keyframes statue-aura { 0%, 100% { opacity: 0.8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+.acc-dust { pointer-events: none; z-index: 2; overflow: hidden; }
+.acc-dust span { position: absolute; bottom: 10%; width: 5px; height: 5px; border-radius: 50%; background: var(--c-accent); box-shadow: 0 0 6px var(--c-accent-2); opacity: 0; animation: dust-rise 7s linear infinite; }
+.dark .acc-dust span { background: var(--c-accent-2); }
+@keyframes dust-rise { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 15% { opacity: 0.9; } 100% { transform: translateY(-260px) translateX(12px) scale(1); opacity: 0; } }
+.acc-name { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4), 0 -1px 1px rgba(60, 40, 0, 0.35); }
+@media (prefers-reduced-motion: reduce) { .acc-dust span, .statue-glow-strong { animation: none !important; } }

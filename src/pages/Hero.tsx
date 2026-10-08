@@ -1,4 +1,5 @@
-import { Coins, Gift, Heart, Settings as SettingsIcon, Shield, Sparkles, Trophy } from 'lucide-react';
+import { Coins, Gift, Heart, Settings as SettingsIcon, Shield, ShoppingBag, Sparkles, Trophy } from 'lucide-react';
+import { SHOP_ITEMS } from '../lib/shop';
 import { useState } from 'react';
 import { Statue } from '../components/Statue';
 import { AreaIcon, Checkbox, PageHeader, SectionTitle, Sheet } from '../components/ui';
@@ -15,6 +16,7 @@ export function Hero() {
   const hs = state.settings.hero;
   const [pickSheet, setPickSheet] = useState(false);
   const [taps, setTaps] = useState(0);
+  const { ask } = useConfirm();
   if (!hero) return null;
   const look = heroLook(hero);
   const dead = hero.status === 'dead';
@@ -151,6 +153,33 @@ export function Hero() {
       {missions.some((m) => !m.areaId) && <p className="mt-2 text-xs text-muted">Las tareas sin área también suman, pero no cuentan para ninguna obligatoria.</p>}
 
       {/* Premios */}
+      <SectionTitle>Tienda · {hero.gold} de oro</SectionTitle>
+      <p className="mb-2 text-xs text-muted">Accesorios para tu estatua. Se pierden si se rompe.</p>
+      <ul className="card divide-y divide-line">
+        {SHOP_ITEMS.map((it) => {
+          const owned = (hero.inventory ?? []).includes(it.id);
+          const on = (hero.equipped ?? []).includes(it.id);
+          const can = !dead && hero.gold >= it.cost;
+          return (
+            <li key={it.id} className="flex items-center gap-3 px-4 py-2.5">
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium">{it.name}</span>
+                <span className="block text-[11px] text-muted">{it.desc}</span>
+              </span>
+              {owned ? (
+                <button className={`${on ? 'btn-primary' : 'btn-ghost'} px-3 py-1.5 text-xs`} onClick={() => dispatch({ type: 'HERO_EQUIP', id: it.id })} aria-pressed={on}>
+                  {on ? 'Puesto' : 'Usar'}
+                </button>
+              ) : (
+                <button className={`${can ? 'btn-primary' : 'btn-ghost'} px-3 py-1.5 text-xs`} disabled={!can} onClick={async () => { if (await ask(`¿Comprar "${it.name}" por ${it.cost} de oro?`, { ok: 'Comprar' })) dispatch({ type: 'HERO_BUY', id: it.id, cost: it.cost }); }}>
+                  <ShoppingBag size={12} /> {it.cost}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
       <SectionTitle>Premios · {hero.gold} de oro</SectionTitle>
       {rewards.length === 0 && suggestions.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-line px-4 py-3 text-sm text-muted">Todavía no hay premios. Cargalos desde Ajustar personaje.</p>

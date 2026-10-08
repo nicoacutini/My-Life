@@ -63,7 +63,9 @@ type Action =
   | { type: 'HERO_CLAIM'; reward: Reward }
   | { type: 'HERO_PICK'; reward: Reward }
   | { type: 'HERO_SURPRISE_TAKE' }
-  | { type: 'HERO_RESET' };
+  | { type: 'HERO_RESET' }
+  | { type: 'HERO_BUY'; id: string; cost: number }
+  | { type: 'HERO_EQUIP'; id: string };
 
 function upsert<T extends { id: string }>(list: T[], item: T): T[] {
   const i = list.findIndex((x) => x.id === item.id);
@@ -237,6 +239,17 @@ function reducer(state: AppState, action: Action): AppState {
       if (!state.hero?.pendingSurprise) return state;
       const r = state.hero.pendingSurprise;
       return { ...state, hero: { ...state.hero, pendingSurprise: undefined, claimed: [{ date: todayISO(), title: r.title + ' (sorpresa)', cost: 0 }, ...state.hero.claimed].slice(0, 60) } };
+    }
+    case 'HERO_BUY': {
+      const h = state.hero;
+      if (!h || h.status === 'dead' || h.gold < action.cost || (h.inventory ?? []).includes(action.id)) return state;
+      return { ...state, hero: { ...h, gold: h.gold - action.cost, inventory: [...(h.inventory ?? []), action.id], equipped: [...(h.equipped ?? []), action.id] } };
+    }
+    case 'HERO_EQUIP': {
+      const h = state.hero;
+      if (!h || !(h.inventory ?? []).includes(action.id)) return state;
+      const eq = h.equipped ?? [];
+      return { ...state, hero: { ...h, equipped: eq.includes(action.id) ? eq.filter((x) => x !== action.id) : [...eq, action.id] } };
     }
     case 'HERO_RESET':
       return { ...state, hero: newHero() };

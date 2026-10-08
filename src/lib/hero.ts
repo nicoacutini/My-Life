@@ -163,7 +163,7 @@ export function pickOptions(hs: HeroSettings, seed: number): Reward[] {
 /* ---------- Estado inicial y cierre diario ---------- */
 
 export function newHero(date = todayISO()): HeroState {
-  return { createdAt: date, lastClosed: date, hp: HP_MAX, xp: 0, gold: 0, streak: 0, status: 'alive', deaths: 0, pendingPicks: 0, claimed: [], log: [] };
+  return { createdAt: date, lastClosed: date, hp: HP_MAX, xp: 0, gold: 0, streak: 0, status: 'alive', deaths: 0, pendingPicks: 0, claimed: [], log: [], inventory: [], equipped: [] };
 }
 
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
@@ -240,6 +240,8 @@ export function closeDay(state: AppState, hero: HeroState, date: string): HeroSt
       deaths: hero.deaths + 1,
       pendingSurprise: undefined,
       pendingPicks: 0,
+      inventory: [],
+      equipped: [],
       revival: { progress: 0, required: REVIVAL_DAYS },
       log: [...hero.log, { ...ev, note: 'La estatua se rompió.' }].slice(-90),
     };

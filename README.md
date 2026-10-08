@@ -11,7 +11,7 @@ Es una PWA (Progressive Web App): se abre desde el navegador, se instala en el c
 | Pantalla | Para qué sirve |
 | --- | --- |
 | **Hoy** | Tu personaje, hábitos del día con racha, tareas vencidas o próximas, diario rápido con estado de ánimo (editable). |
-| **Personaje** | Una estatua de mármol con tu nombre (energía masculina o femenina) que gana oro con lo que cumplís y se agrieta con lo que dejás. Misiones por área, áreas obligatorias, vida, nivel, premios propios y sugeridos, premio sorpresa por rachas, misión de regreso si se rompe. Seis estados visuales, de día y de noche. |
+| **Personaje** | Una estatua de mármol con tu nombre (energía masculina o femenina) que gana oro con lo que cumplís y se agrieta con lo que dejás. Misiones por área, áreas obligatorias, vida, nivel, premios propios y sugeridos, premio sorpresa por rachas, misión de regreso si se rompe. Seis estados visuales, de día y de noche. Tienda: nombre grabado, aura, pedestal, polvo de oro y columnas del templo, comprados con oro y perdidos si la estatua se rompe. |
 | **Áreas** | Tus áreas de vida con puntaje actual, progreso semanal de hábitos y contadores. |
 | **Detalle de área** | Metas (con hitos y fecha), hábitos (con historial de 7 días), tareas y notas de esa área. |
 | **Rueda** | Rueda de la vida: puntuás cada área del 1 al 10, ves la evolución contra el check-in anterior. |
@@ -94,9 +94,8 @@ src/
 
 ## Roadmap
 
-1. **Tienda y accesorios** para la estatua, comprados con oro.
-2. **Sincronización**: cuenta + Supabase para tener los datos en varios dispositivos, y bandeja real para las propuestas de la comunidad.
-3. **Recordatorios garantizados** con la app cerrada (Web Push con servidor, o nativos con Capacitor).
-4. **App nativa**: envolver con Capacitor para publicar en Play Store / App Store reutilizando este mismo código.
-5. **Métricas propias por área** (peso, ahorro, horas de estudio) con gráficos.
-6. **Asistente**: sugerir hábitos y metas según la rueda de la vida y las revisiones.
+1. **Sincronización**: cuenta + Supabase para tener los datos en varios dispositivos, y bandeja real para las propuestas de la comunidad.
+2. **Recordatorios garantizados** con la app cerrada (Web Push con servidor, o nativos con Capacitor).
+3. **App nativa**: envolver con Capacitor para publicar en Play Store / App Store reutilizando este mismo código.
+4. **Métricas propias por área** (peso, ahorro, horas de estudio) con gráficos.
+5. **Asistente**: sugerir hábitos y metas según la rueda de la vida y las revisiones.
