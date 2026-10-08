@@ -5,6 +5,7 @@ import { AreaIcon, Checkbox, Empty, ProgressBar, Sheet } from '../components/ui'
 import { daysUntil, formatShort, lastNDays, todayISO, WEEKDAY_SHORT, dayOfWeek } from '../lib/dates';
 import { describeFrequency, isDueOn, streak } from '../lib/habits';
 import { navigate } from '../lib/router';
+import { useConfirm } from '../components/Confirm';
 import { useStore } from '../store';
 import type { Goal, Habit, Task } from '../types';
 
@@ -13,6 +14,7 @@ type SheetState = { kind: 'area' } | { kind: 'goal'; item?: Goal } | { kind: 'ha
 
 export function AreaDetail({ id }: { id: string }) {
   const { state, dispatch, areas, areaById, latestCheckIn } = useStore();
+  const { ask } = useConfirm();
   const area = areaById(id);
   const [tab, setTab] = useState<Tab>('goals');
   const [sheet, setSheet] = useState<SheetState>(null);
@@ -183,8 +185,8 @@ export function AreaDetail({ id }: { id: string }) {
           initial={area}
           nextOrder={state.areas.length}
           onSave={(a) => { dispatch({ type: 'AREA_UPSERT', area: a }); setSheet(null); }}
-          onDelete={() => {
-            if (confirm(`¿Eliminar "${area.name}" con sus metas y hábitos? Esta acción no se puede deshacer.`)) {
+          onDelete={async () => {
+            if (await ask(`¿Eliminar "${area.name}" con sus metas y hábitos? Esta acción no se puede deshacer.`, { ok: 'Eliminar', danger: true })) {
               dispatch({ type: 'AREA_DELETE', id });
               navigate({ page: 'areas' });
             }

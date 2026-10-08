@@ -3,6 +3,7 @@ import { LIKE_TAGS, suggestedRewards } from '../lib/hero';
 import { useRef, useState } from 'react';
 import { AreaForm } from '../components/forms';
 import { AreaPicker } from '../components/AreaPicker';
+import { useConfirm } from '../components/Confirm';
 import { GoogleConnect } from '../components/GoogleConnect';
 import { ensurePermission, showNotification } from '../lib/reminders';
 import { AreaIcon, SectionTitle, Sheet, Toggle } from '../components/ui';
@@ -82,6 +83,7 @@ function NumberField({ label, value, min, max, step = 1, onChange, suffix }: { l
 
 export function Settings() {
   const { state, dispatch, modules } = useStore();
+  const { ask, notify } = useConfirm();
   const [areaSheet, setAreaSheet] = useState<Area | 'new' | null>(null);
   const [newQuote, setNewQuote] = useState('');
   const [newReward, setNewReward] = useState('');
@@ -99,7 +101,7 @@ export function Settings() {
       if (navigator.share) await navigator.share({ title: 'Propuesta para My Life', text: body });
       else {
         await navigator.clipboard.writeText(body);
-        alert('Copiada. Pegala donde quieras mandarla: WhatsApp, mail, donde sea.');
+        notify('Copiada. Pegala donde quieras mandarla: WhatsApp, mail, donde sea.');
       }
     } catch {
       /* cancelado */
@@ -112,7 +114,7 @@ export function Settings() {
   const setReminder = async (patch: Partial<Reminders>) => {
     const turningOn = Object.values(patch).some((v) => v === true);
     if (turningOn && !(await ensurePermission())) {
-      alert('Para recibir recordatorios, permití las notificaciones cuando el navegador lo pregunte.');
+      notify('Para recibir recordatorios, permití las notificaciones cuando el navegador lo pregunte.');
       return;
     }
     dispatch({ type: 'SETTINGS', patch: { reminders: { ...s.reminders, ...patch } } });
@@ -131,11 +133,11 @@ export function Settings() {
   const doImport = async (file: File) => {
     try {
       const imported = parseImport(await file.text());
-      if (confirm('Esto reemplaza todos tus datos actuales por los del archivo. ¿Continuar?')) {
+      if (await ask('Esto reemplaza todos tus datos actuales por los del archivo. ¿Continuar?', { ok: 'Reemplazar', danger: true })) {
         dispatch({ type: 'REPLACE', state: imported });
       }
     } catch (e) {
-      alert((e as Error).message);
+      notify((e as Error).message);
     }
   };
 
@@ -318,7 +320,7 @@ export function Settings() {
                 </div>
               </div>
             )}
-            <button className="btn-danger w-full" onClick={() => confirm('¿Reiniciar el personaje? Vuelve a vida completa, sin oro ni nivel.') && dispatch({ type: 'HERO_RESET' })}>
+            <button className="btn-danger w-full" onClick={async () => { if (await ask('¿Reiniciar el personaje? Vuelve a vida completa, sin oro ni nivel.', { ok: 'Reiniciar', danger: true })) dispatch({ type: 'HERO_RESET' }); }}>
               Reiniciar personaje
             </button>
           </div>
@@ -398,7 +400,7 @@ export function Settings() {
         )}
         <ReminderRow label="Revisión semanal" hint="Domingos a la tarde, si todavía no la hiciste" on={s.reminders.weeklyReview} onToggle={() => setReminder({ weeklyReview: !s.reminders.weeklyReview })} />
         <div className="px-4 py-3">
-          <button className="btn-ghost w-full text-xs" onClick={async () => { if (await ensurePermission()) showNotification('My Life', 'Así se ven los recordatorios.', 'test'); else alert('El navegador no permite notificaciones. Revisá los permisos del sitio.'); }}>
+          <button className="btn-ghost w-full text-xs" onClick={async () => { if (await ensurePermission()) showNotification('My Life', 'Así se ven los recordatorios.', 'test'); else notify('El navegador no permite notificaciones. Revisá los permisos del sitio.'); }}>
             Probar una notificación
           </button>
           <p className="mt-2 text-xs text-muted">Los avisos funcionan mientras la app está abierta o en segundo plano reciente. Para avisos garantizados con la app cerrada hace falta la versión nativa (en el roadmap).</p>
@@ -439,8 +441,8 @@ export function Settings() {
             <button
               key={t.id}
               className={`rounded-xl border p-3 text-sm ${s.templateId === t.id ? 'border-accent bg-accent-soft' : 'border-line'}`}
-              onClick={() => {
-                if (confirm(`¿Aplicar la plantilla "${t.name}"? Se reemplazan áreas, hábitos, metas, tareas y check-ins.`)) {
+              onClick={async () => {
+                if (await ask(`¿Aplicar la plantilla "${t.name}"? Se reemplazan áreas, hábitos, metas, tareas y check-ins.`, { ok: 'Aplicar', danger: true })) {
                   dispatch({ type: 'APPLY_TEMPLATE', templateId: t.id, withSuggestions: true });
                 }
               }}
@@ -513,8 +515,8 @@ export function Settings() {
         </div>
         <button
           className="btn-danger w-full"
-          onClick={() => {
-            if (confirm('¿Borrar TODO y volver a empezar? No se puede deshacer.')) {
+          onClick={async () => {
+            if (await ask('¿Borrar TODO y volver a empezar? No se puede deshacer.', { ok: 'Borrar todo', danger: true })) {
               clearState();
               dispatch({ type: 'REPLACE', state: makeInitialState() });
               window.location.hash = '';
@@ -542,8 +544,8 @@ export function Settings() {
           initial={areaSheet ?? undefined}
           nextOrder={state.areas.length}
           onSave={(a) => { dispatch({ type: 'AREA_UPSERT', area: a }); setAreaSheet(null); }}
-          onDelete={areaSheet ? () => {
-            if (confirm(`¿Eliminar "${areaSheet.name}" con sus metas y hábitos?`)) { dispatch({ type: 'AREA_DELETE', id: areaSheet.id }); setAreaSheet(null); }
+          onDelete={areaSheet ? async () => {
+            if (await ask(`¿Eliminar "${areaSheet.name}" con sus metas y hábitos?`, { ok: 'Eliminar', danger: true })) { dispatch({ type: 'AREA_DELETE', id: areaSheet.id }); setAreaSheet(null); }
           } : undefined}
         />
         )}

@@ -5,12 +5,14 @@ import { Empty, PageHeader, ProgressBar, SectionTitle, Sheet } from '../componen
 import { formatMonth, formatShort, monthKey, shiftMonth, todayISO } from '../lib/dates';
 import { formatMoney } from '../lib/money';
 import { useStore } from '../store';
+import { useConfirm } from '../components/Confirm';
 import type { FinanceCategory, Transaction, TransactionType } from '../types';
 
 type SheetState = { kind: 'tx'; item?: Transaction } | { kind: 'cats' } | { kind: 'cat'; type: TransactionType; item?: FinanceCategory } | null;
 
 export function Finance() {
   const { state, dispatch } = useStore();
+  const { notify } = useConfirm();
   const currency = state.settings.finance.currency;
   const [month, setMonth] = useState(monthKey(todayISO()));
   const [sheet, setSheet] = useState<SheetState>(null);
@@ -173,7 +175,7 @@ export function Finance() {
             type={sheet.type}
             onSave={(c) => { dispatch({ type: 'CATEGORY_UPSERT', category: c }); setSheet({ kind: 'cats' }); }}
             onDelete={sheet.item ? () => {
-              if (state.transactions.some((t) => t.categoryId === sheet.item!.id)) { alert('Esta categoría tiene movimientos. Movelos o borralos antes.'); return; }
+              if (state.transactions.some((t) => t.categoryId === sheet.item!.id)) { notify('Esta categoría tiene movimientos. Movelos o borralos antes.'); return; }
               dispatch({ type: 'CATEGORY_DELETE', id: sheet.item!.id }); setSheet({ kind: 'cats' });
             } : undefined}
           />

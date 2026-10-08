@@ -4,6 +4,7 @@ import { QuoteCard } from '../components/QuoteCard';
 import { WellbeingRow } from '../components/WellbeingRow';
 import { HeroCard } from '../components/HeroCard';
 import { HeroRecap } from '../components/HeroRecap';
+import { useConfirm } from '../components/Confirm';
 import { TaskForm } from '../components/forms';
 import { AreaIcon, Checkbox, Empty, SectionTitle, Sheet } from '../components/ui';
 import { eventsOn, minutesUntil } from '../lib/calendar';
@@ -16,6 +17,7 @@ import type { JournalEntry, Task } from '../types';
 
 export function Today() {
   const { state, dispatch, areas, areaById, modules } = useStore();
+  const { notify } = useConfirm();
   const today = todayISO();
   const week = weekDates(today, state.settings.weekStartsOn);
   const [taskSheet, setTaskSheet] = useState<Task | 'new' | null>(null);
@@ -261,7 +263,7 @@ export function Today() {
                 {j.mood && <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.1em] text-accent">{MOODS[j.mood - 1]}</span>}
                 <span className="flex-1 text-ink/80">{j.text || 'Sin texto'}</span>
                 <button className="p-1 text-muted hover:text-accent" onClick={() => { setEditing(j); setNote(j.text); setMood(j.mood); }} aria-label="Editar nota"><Pencil size={14} /></button>
-                <button className="p-1 text-muted hover:text-danger" onClick={() => { if (confirm('¿Borrar esta nota?')) { dispatch({ type: 'JOURNAL_DELETE', id: j.id }); if (editing?.id === j.id) { setEditing(null); setNote(''); setMood(undefined); } } }} aria-label="Borrar nota"><Trash2 size={14} /></button>
+                <button className="p-1 text-muted hover:text-danger" onClick={() => { dispatch({ type: 'JOURNAL_DELETE', id: j.id }); if (editing?.id === j.id) { setEditing(null); setNote(''); setMood(undefined); } notify('Nota borrada.', { label: 'Deshacer', onClick: () => dispatch({ type: 'JOURNAL_ADD', entry: j }) }); }} aria-label="Borrar nota"><Trash2 size={14} /></button>
               </li>
             ))}
           </ul>

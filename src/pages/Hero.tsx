@@ -6,6 +6,7 @@ import { formatShort, todayISO } from '../lib/dates';
 import { HP_MAX, LOOK_LABEL, heroLook, levelFor, pickOptions, suggestedRewards, todaySummary, xpIntoLevel } from '../lib/hero';
 import { navigate } from '../lib/router';
 import { useStore } from '../store';
+import { useConfirm } from '../components/Confirm';
 import type { Reward } from '../types';
 
 export function Hero() {
@@ -214,6 +215,7 @@ export function Hero() {
 }
 
 function RewardRow({ reward, gold, disabled, suggested, onClaim }: { reward: Reward; gold: number; disabled: boolean; suggested?: boolean; onClaim: () => void }) {
+  const { ask } = useConfirm();
   const can = !disabled && gold >= reward.cost;
   return (
     <li className="flex items-center gap-3 px-4 py-2.5">
@@ -221,7 +223,7 @@ function RewardRow({ reward, gold, disabled, suggested, onClaim }: { reward: Rew
         <span className="block text-sm font-medium">{reward.title}</span>
         {suggested && <span className="block text-[11px] text-muted">Sugerido</span>}
       </span>
-      <button className={`${can ? 'btn-primary' : 'btn-ghost'} px-3 py-1.5 text-xs`} disabled={!can} onClick={() => confirm(`¿Canjear "${reward.title}" por ${reward.cost} de oro?`) && onClaim()}>
+      <button className={`${can ? 'btn-primary' : 'btn-ghost'} px-3 py-1.5 text-xs`} disabled={!can} onClick={async () => { if (await ask(`¿Canjear "${reward.title}" por ${reward.cost} de oro?`, { ok: 'Canjear' })) onClaim(); }}>
         <Coins size={12} /> {reward.cost}
       </button>
     </li>
