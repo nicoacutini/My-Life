@@ -85,7 +85,7 @@ export function Settings() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `life-os-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `my-life-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -355,7 +355,7 @@ export function Settings() {
         )}
         <ReminderRow label="Revisión semanal" hint="Domingos a la tarde, si todavía no la hiciste" on={s.reminders.weeklyReview} onToggle={() => setReminder({ weeklyReview: !s.reminders.weeklyReview })} />
         <div className="px-4 py-3">
-          <button className="btn-ghost w-full text-xs" onClick={async () => { if (await ensurePermission()) showNotification('Life OS', 'Así se ven los recordatorios.', 'test'); else alert('El navegador no permite notificaciones. Revisá los permisos del sitio.'); }}>
+          <button className="btn-ghost w-full text-xs" onClick={async () => { if (await ensurePermission()) showNotification('My Life', 'Así se ven los recordatorios.', 'test'); else alert('El navegador no permite notificaciones. Revisá los permisos del sitio.'); }}>
             Probar una notificación
           </button>
           <p className="mt-2 text-xs text-muted">Los avisos funcionan mientras la app está abierta o en segundo plano reciente. Para avisos garantizados con la app cerrada hace falta la versión nativa (en el roadmap).</p>
@@ -441,7 +441,7 @@ export function Settings() {
         <p className="mt-2 text-xs text-muted">Funciona sin conexión una vez instalada.</p>
       </div>
 
-      <p className="mt-8 text-center text-xs text-faint">Life OS v0.3 · Hecho para organizar tu vida, a tu manera.</p>
+      <p className="mt-8 text-center text-xs text-faint">My Life v0.4 · Tu vida, en un solo lugar.</p>
 
       <Sheet open={areaSheet !== null} onClose={() => setAreaSheet(null)} title={areaSheet === 'new' ? 'Nueva área' : 'Editar área'}>
         <AreaForm

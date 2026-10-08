@@ -6,7 +6,7 @@ import type { AppState } from '../types';
 import { eventsOn, minutesOf } from './calendar';
 import { dayOfWeek, todayISO } from './dates';
 
-const FIRED_KEY = 'life-os:reminders-fired';
+const FIRED_KEY = 'my-life:reminders-fired';
 
 function fired(): Record<string, true> {
   try {

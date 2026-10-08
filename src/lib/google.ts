@@ -7,7 +7,7 @@ import { addDays, todayISO } from './dates';
 
 const SCOPE = 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/userinfo.email';
 const GIS_SRC = 'https://accounts.google.com/gsi/client';
-const TOKEN_KEY = 'life-os:google-token';
+const TOKEN_KEY = 'my-life:google-token';
 
 type TokenClient = { requestAccessToken: (o?: { prompt?: string }) => void };
 type GoogleGlobal = { accounts: { oauth2: { initTokenClient: (c: { client_id: string; scope: string; callback: (r: { access_token?: string; expires_in?: number; error?: string }) => void }) => TokenClient; revoke: (t: string, cb?: () => void) => void } } };

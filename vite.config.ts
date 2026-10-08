@@ -17,8 +17,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'Life OS',
-        short_name: 'Life OS',
+        name: 'My Life',
+        short_name: 'My Life',
         description: 'Organizá todas las áreas de tu vida en un solo lugar.',
         lang: 'es',
         start_url: '/',

@@ -2,7 +2,8 @@ import { DEFAULT_CATEGORIES } from '../data/finance';
 import type { AppState, HeroSettings, ModuleFlags, Settings } from '../types';
 import { uid } from './id';
 
-const KEY = 'life-os:v1';
+const KEY = 'my-life:v1';
+const LEGACY_KEY = 'life-os:v1';
 
 export const DEFAULT_MODULES: ModuleFlags = { calendar: true, quotes: true, wellbeing: false, finance: false, focus: true, hero: true };
 
@@ -74,9 +75,12 @@ export function migrate(raw: unknown): AppState | null {
 
 export function loadState(): AppState | null {
   try {
-    const raw = localStorage.getItem(KEY);
+    // Migración del nombre anterior: si no hay datos nuevos, se leen los viejos y se guardan con la clave nueva.
+    const raw = localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY);
     if (!raw) return null;
-    return migrate(JSON.parse(raw));
+    const state = migrate(JSON.parse(raw));
+    if (state && !localStorage.getItem(KEY)) localStorage.setItem(KEY, raw);
+    return state;
   } catch {
     return null;
   }
@@ -93,6 +97,7 @@ export function saveState(state: AppState): void {
 export function clearState(): void {
   try {
     localStorage.removeItem(KEY);
+    localStorage.removeItem(LEGACY_KEY);
   } catch {
     /* noop */
   }
@@ -104,6 +109,6 @@ export function exportJSON(state: AppState): string {
 
 export function parseImport(text: string): AppState {
   const state = migrate(JSON.parse(text));
-  if (!state) throw new Error('El archivo no tiene el formato de Life OS.');
+  if (!state) throw new Error('El archivo no tiene el formato de My Life.');
   return { ...state, settings: { ...state.settings, onboarded: true } };
 }

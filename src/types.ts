@@ -1,4 +1,4 @@
-// Modelo de datos de Life OS.
+// Modelo de datos de My Life.
 // Todo es personalizable: las áreas y los módulos no están hardcodeados, se definen por persona.
 
 export type ID = string;

@@ -46,7 +46,7 @@ export function Onboarding() {
             <div className="absolute inset-x-0 bottom-0 h-1/2" style={{ background: 'linear-gradient(180deg, transparent, var(--c-bg))' }} />
           </div>
           <div className="flex flex-1 flex-col items-center px-6 pb-8">
-            <p className="eyebrow">Life OS</p>
+            <p className="eyebrow">My Life</p>
             <h1 className="mt-2 text-4xl leading-tight">Tu vida, en un solo lugar.</h1>
             <div className="mt-4 h-px w-12 bg-accent/60" />
             <p className="mt-4 max-w-xs text-ink/80">

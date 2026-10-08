@@ -16,7 +16,7 @@ export interface TimerState {
   cycles: number;
 }
 
-const KEY = 'life-os:focus-timer';
+const KEY = 'my-life:focus-timer';
 
 export function loadTimer(): TimerState | null {
   try {

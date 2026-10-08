@@ -1,4 +1,4 @@
-# 🧭 Life OS
+# My Life
 
 Sistema personal para organizar **todas las áreas fundamentales de tu vida** en un solo lugar.
 Es una PWA (Progressive Web App): se abre desde el navegador, se instala en el celular como una app y funciona sin conexión.
@@ -65,7 +65,7 @@ Dirección "calma editorial": fondo papel cálido, títulos en **Fraunces** (ser
 ## Correr el proyecto
 
 ```bash
-cd life-os
+cd my-life
 npm install
 npm run dev        # http://localhost:3020
 npm run build      # typecheck + build de producción en dist/
@@ -86,7 +86,7 @@ src/
   pages/            Onboarding, Today, Agenda, Areas, AreaDetail, Progress (Wheel + Review), More, Finance, Focus, Settings
 ```
 
-- **Sin backend**: todo vive en `localStorage` bajo la clave `life-os:v1`. Los reducers son funciones puras, por lo que migrar a una base de datos o a sincronización en la nube es cambiar `lib/storage.ts` y el provider.
+- **Sin backend**: todo vive en `localStorage` bajo la clave `my-life:v1`. Los reducers son funciones puras, por lo que migrar a una base de datos o a sincronización en la nube es cambiar `lib/storage.ts` y el provider.
 - **Sin dependencias pesadas**: React 19, Tailwind 4, lucide-react y vite-plugin-pwa. Nada más.
 - **Mobile first**: ancho máximo de 448 px, navegación inferior, safe areas de iOS, tema claro/oscuro/sistema.
 

@@ -263,7 +263,7 @@ export function Today() {
   );
 }
 
-const COLLAPSED_KEY = 'life-os:today-collapsed';
+const COLLAPSED_KEY = 'my-life:today-collapsed';
 const prio = (p: Task['priority']) => ({ low: 0, med: 1, high: 2 })[p];
 
 /** Una línea que resume el día: "Tenés 2 reuniones, 3 hábitos pendientes y 1 tarea vencida." */
