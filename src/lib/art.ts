@@ -4,14 +4,10 @@
 export const TORSO = '/art/torso.jpg';
 export const TORSO_SQUARE = '/art/torso-square.jpg';
 
-export const HERO_ART: Record<string, string> = {
-  raw: '/art/hero/raw.jpg',
-  plain: '/art/hero/plain.jpg',
-  gold1: '/art/hero/gold1.jpg',
-  gold2: '/art/hero/gold2.jpg',
-  cracked: '/art/hero/cracked.jpg',
-  broken: '/art/hero/broken.jpg',
-};
+/** Estados de la estatua. De noche se usa la versión sobre estudio negro. */
+export function heroArt(look: string, dark: boolean): string {
+  return `/art/hero/${look}${dark ? '-night' : ''}.jpg`;
+}
 
 export const AREA_ART: Array<{ key: string; name: string; src: string }> = [
   { key: 'salud', name: 'Salud', src: '/art/areas/salud.jpg' },

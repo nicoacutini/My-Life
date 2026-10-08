@@ -266,7 +266,7 @@ input[type='checkbox'] { accent-color: var(--c-accent); }
 .statue-stage .statue-pop { animation: statue-pop 400ms ease-out; }
 .statue-shadow { background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.35), transparent 70%); animation: statue-shadow 5s ease-in-out infinite; filter: blur(3px); }
 .statue-glow { background: radial-gradient(ellipse at center, color-mix(in srgb, var(--c-accent) 22%, transparent), transparent 70%); filter: blur(14px); }
-.statue-img { -webkit-mask-image: radial-gradient(ellipse 55% 60% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 55% 60% at 50% 50%, #000 55%, transparent 100%); }
+.statue-img { -webkit-mask-image: radial-gradient(ellipse 50% 58% at 50% 50%, #000 45%, transparent 98%); mask-image: radial-gradient(ellipse 50% 58% at 50% 50%, #000 45%, transparent 98%); }
 @media (prefers-reduced-motion: reduce) {
   .statue-stage .statue-float, .statue-shadow { animation: none !important; }
 }
