@@ -5,6 +5,7 @@ import { AreaDetail } from './pages/AreaDetail';
 import { Areas } from './pages/Areas';
 import { Finance } from './pages/Finance';
 import { Focus } from './pages/Focus';
+import { Hero } from './pages/Hero';
 import { More } from './pages/More';
 import { Onboarding } from './pages/Onboarding';
 import { Progress } from './pages/Progress';
@@ -31,6 +32,7 @@ export default function App() {
       {route.page === 'finance' && <Finance />}
       {route.page === 'focus' && <Focus taskId={route.taskId} />}
       {route.page === 'settings' && <Settings />}
+      {route.page === 'hero' && <Hero />}
     </Layout>
   );
 }

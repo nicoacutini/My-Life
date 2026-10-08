@@ -16,6 +16,7 @@ const ACTIVE: Record<Route['page'], NavKey> = {
   finance: 'more',
   focus: 'more',
   settings: 'more',
+  hero: 'today',
 };
 
 export function Layout({ route, children }: { route: Route; children: ReactNode }) {

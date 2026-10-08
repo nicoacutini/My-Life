@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronRight, Download, Leaf, MessageSquareQuote, Moon, Settings as SettingsIcon, Sun, Timer, Wallet, type LucideIcon } from 'lucide-react';
+import { CalendarDays, ChevronRight, Download, Leaf, MessageSquareQuote, Moon, Settings as SettingsIcon, Sparkles, Sun, Timer, Wallet, type LucideIcon } from 'lucide-react';
 import { PageHeader } from '../components/ui';
 import { navigate, type Route } from '../lib/router';
 import { exportJSON } from '../lib/storage';
@@ -6,6 +6,7 @@ import { useStore } from '../store';
 import type { ModuleFlags } from '../types';
 
 const MODULES: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string; desc: string; to?: Route }> = [
+  { key: 'hero', icon: Sparkles, title: 'Tu personaje', desc: 'Tu estatua de mármol: gana oro si cumplís, se agrieta si no.', to: { page: 'hero' } },
   { key: 'finance', icon: Wallet, title: 'Finanzas', desc: 'Gastos, ingresos y presupuesto del mes.', to: { page: 'finance' } },
   { key: 'focus', icon: Timer, title: 'Modo enfoque', desc: 'Temporizador Pomodoro ligado a tus tareas.', to: { page: 'focus' } },
   { key: 'calendar', icon: CalendarDays, title: 'Agenda', desc: 'Reuniones, turnos y recordatorios.', to: { page: 'agenda' } },

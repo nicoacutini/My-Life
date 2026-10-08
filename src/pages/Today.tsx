@@ -2,6 +2,7 @@ import { CalendarDays, CheckCircle2, ChevronDown, Flame, Plus, Sprout, Target } 
 import { useMemo, useState } from 'react';
 import { QuoteCard } from '../components/QuoteCard';
 import { WellbeingRow } from '../components/WellbeingRow';
+import { HeroCard } from '../components/HeroCard';
 import { TaskForm } from '../components/forms';
 import { AreaIcon, Checkbox, Empty, SectionTitle, Sheet } from '../components/ui';
 import { eventsOn, minutesUntil } from '../lib/calendar';
@@ -78,6 +79,7 @@ export function Today() {
       </h1>
       <p className="mt-1.5 text-sm text-muted">{summary}</p>
       {modules.quotes && <QuoteCard date={today} />}
+      {modules.hero && <HeroCard />}
 
       {modules.wellbeing && <WellbeingRow date={today} />}
 

@@ -1,10 +1,14 @@
 import { DEFAULT_CATEGORIES } from '../data/finance';
-import type { AppState, ModuleFlags, Settings } from '../types';
+import type { AppState, HeroSettings, ModuleFlags, Settings } from '../types';
 import { uid } from './id';
 
 const KEY = 'life-os:v1';
 
-export const DEFAULT_MODULES: ModuleFlags = { calendar: true, quotes: true, wellbeing: false, finance: false, focus: true };
+export const DEFAULT_MODULES: ModuleFlags = { calendar: true, quotes: true, wellbeing: false, finance: false, focus: true, hero: true };
+
+export function defaultHeroSettings(): HeroSettings {
+  return { nickname: '', mandatoryAreaIds: [], rewards: [], likes: [], suggestions: true };
+}
 
 export function defaultSettings(): Settings {
   return {
@@ -22,6 +26,7 @@ export function defaultSettings(): Settings {
     themeSchedule: { dayStart: 7, nightStart: 20 },
     reminders: { morning: false, morningTime: '08:00', events: false, eventsMinutes: 15, weeklyReview: false },
     google: { clientId: '', connected: false },
+    hero: defaultHeroSettings(),
   };
 }
 
@@ -50,6 +55,7 @@ export function migrate(raw: unknown): AppState | null {
       themeSchedule: { ...base.themeSchedule, ...(s.themeSchedule ?? {}) },
       reminders: { ...base.reminders, ...(s.reminders ?? {}) },
       google: { ...base.google, ...(s.google ?? {}) },
+      hero: { ...base.hero, ...(s.hero ?? {}) },
     },
     areas: d.areas,
     goals: d.goals ?? [],
@@ -62,6 +68,7 @@ export function migrate(raw: unknown): AppState | null {
     financeCategories: d.financeCategories && d.financeCategories.length ? d.financeCategories : defaultCategories(),
     wellbeing: d.wellbeing ?? {},
     focusSessions: d.focusSessions ?? [],
+    hero: d.hero,
   };
 }
 

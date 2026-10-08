@@ -9,7 +9,8 @@ export type Route =
   | { page: 'more' }
   | { page: 'finance' }
   | { page: 'focus'; taskId?: string }
-  | { page: 'settings' };
+  | { page: 'settings' }
+  | { page: 'hero' };
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -32,6 +33,8 @@ export function parseHash(hash: string): Route {
       return { page: 'focus', taskId: parts[1] };
     case 'settings':
       return { page: 'settings' };
+    case 'hero':
+      return { page: 'hero' };
     default:
       return { page: 'today' };
   }

@@ -247,3 +247,26 @@ input[type='checkbox'] { accent-color: var(--c-accent); }
   .page, .rise, .pop, .sheet-in, .fade-in { animation: none !important; }
   * { transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Estatua ---------- */
+@keyframes statue-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.012); }
+}
+@keyframes statue-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.35; }
+  50% { transform: scaleX(0.86); opacity: 0.22; }
+}
+@keyframes statue-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.06) rotate(-1deg); }
+  100% { transform: scale(1); }
+}
+.statue-stage .statue-float { animation: statue-float 5s ease-in-out infinite; }
+.statue-stage .statue-pop { animation: statue-pop 400ms ease-out; }
+.statue-shadow { background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.35), transparent 70%); animation: statue-shadow 5s ease-in-out infinite; filter: blur(3px); }
+.statue-glow { background: radial-gradient(ellipse at center, color-mix(in srgb, var(--c-accent) 22%, transparent), transparent 70%); filter: blur(14px); }
+.statue-img { -webkit-mask-image: radial-gradient(ellipse 55% 60% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 55% 60% at 50% 50%, #000 55%, transparent 100%); }
+@media (prefers-reduced-motion: reduce) {
+  .statue-stage .statue-float, .statue-shadow { animation: none !important; }
+}

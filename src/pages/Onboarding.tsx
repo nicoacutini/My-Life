@@ -1,4 +1,4 @@
-import { CalendarDays, Leaf, MessageSquareQuote, Timer, Wallet, type LucideIcon } from 'lucide-react';
+import { CalendarDays, Leaf, MessageSquareQuote, Sparkles, Timer, Wallet, type LucideIcon } from 'lucide-react';
 import { AreaIcon } from '../components/ui';
 import { TORSO, areaArt } from '../lib/art';
 import { useState } from 'react';
@@ -8,6 +8,7 @@ import { useStore } from '../store';
 import type { ModuleFlags } from '../types';
 
 const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string; desc: string }> = [
+  { key: 'hero', icon: Sparkles, title: 'Tu personaje', desc: 'Una estatua con vida: oro si cumplís, grietas si no, premios si sostenés.' },
   { key: 'calendar', icon: CalendarDays, title: 'Agenda', desc: 'Reuniones, turnos y recordatorios con hora.' },
   { key: 'focus', icon: Timer, title: 'Modo enfoque', desc: 'Bloques de trabajo sin distracciones (Pomodoro).' },
   { key: 'quotes', icon: MessageSquareQuote, title: 'Frase del día', desc: 'Una frase corta, elegida según lo que estés trabajando.' },

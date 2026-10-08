@@ -188,6 +188,58 @@ export interface ModuleFlags {
   wellbeing: boolean;
   finance: boolean;
   focus: boolean;
+  hero: boolean;
+}
+
+/* ---------- Personaje ---------- */
+
+/** Un premio canjeable con oro. Los sugeridos por la app vienen del catálogo. */
+export interface Reward {
+  id: ID;
+  title: string;
+  cost: number; // oro
+  source: 'user' | 'app' | 'surprise' | 'pick';
+  tag?: string;
+}
+
+export interface HeroSettings {
+  nickname: string;
+  /** Áreas obligatorias: si un día no cumplís ninguna misión de esa área, tu estatua se agrieta. */
+  mandatoryAreaIds: ID[];
+  rewards: Reward[];
+  /** Cosas que te gustan (etiquetas del catálogo) para que las sugerencias apunten bien. */
+  likes: string[];
+  suggestions: boolean;
+}
+
+export type HeroStatus = 'alive' | 'dead';
+
+export interface HeroEvent {
+  date: string;
+  done: number;
+  total: number;
+  hpDelta: number;
+  xpDelta: number;
+  goldDelta: number;
+  failedAreaIds: ID[];
+  note?: string;
+}
+
+export interface HeroState {
+  createdAt: string; // YYYY-MM-DD
+  lastClosed: string; // último día ya cerrado (YYYY-MM-DD)
+  hp: number; // 0-100
+  xp: number;
+  gold: number;
+  streak: number;
+  status: HeroStatus;
+  deaths: number;
+  /** Misión especial para revivir: días seguidos cumpliendo todo. */
+  revival?: { progress: number; required: number };
+  pendingSurprise?: Reward;
+  pendingPicks: number;
+  claimed: Array<{ date: string; title: string; cost: number }>;
+  log: HeroEvent[];
 }
 
 export interface Settings {
@@ -206,6 +258,7 @@ export interface Settings {
   themeSchedule: { dayStart: number; nightStart: number };
   reminders: Reminders;
   google: GoogleConnection;
+  hero: HeroSettings;
 }
 
 export interface AppState {
@@ -222,6 +275,7 @@ export interface AppState {
   financeCategories: FinanceCategory[];
   wellbeing: Record<string, WellbeingDay>;
   focusSessions: FocusSession[];
+  hero?: HeroState;
 }
 
 /** Plantilla de configuración inicial. Sirve de punto de partida, luego se edita libremente. */

@@ -1,4 +1,5 @@
-import { CalendarDays, ChevronDown, ChevronUp, Download, Leaf, MessageSquareQuote, Pencil, Plus, Timer, Trash2, Upload, Wallet, type LucideIcon } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronUp, Download, Leaf, MessageSquareQuote, Pencil, Plus, Shield, Sparkles, Timer, Trash2, Upload, Wallet, type LucideIcon } from 'lucide-react';
+import { LIKE_TAGS, suggestedRewards } from '../lib/hero';
 import { useRef, useState } from 'react';
 import { AreaForm } from '../components/forms';
 import { GoogleConnect } from '../components/GoogleConnect';
@@ -12,6 +13,7 @@ import { makeInitialState, useStore } from '../store';
 import type { Area, FontBody, FontDisplay, ModuleFlags, Reminders, Theme } from '../types';
 
 const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string }> = [
+  { key: 'hero', icon: Sparkles, title: 'Tu personaje' },
   { key: 'calendar', icon: CalendarDays, title: 'Agenda' },
   { key: 'focus', icon: Timer, title: 'Modo enfoque' },
   { key: 'quotes', icon: MessageSquareQuote, title: 'Frase del día' },
@@ -63,6 +65,8 @@ export function Settings() {
   const { state, dispatch, modules } = useStore();
   const [areaSheet, setAreaSheet] = useState<Area | 'new' | null>(null);
   const [newQuote, setNewQuote] = useState('');
+  const [newReward, setNewReward] = useState('');
+  const [newCost, setNewCost] = useState(20);
   const [newAuthor, setNewAuthor] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const sorted = state.areas.slice().sort((a, b) => a.order - b.order);
@@ -177,6 +181,95 @@ export function Settings() {
           </li>
         ))}
       </ul>
+
+      {modules.hero && (
+        <>
+          <SectionTitle>Tu personaje</SectionTitle>
+          <div className="card space-y-4 p-4">
+            <div>
+              <label className="label">Apodo (opcional)</label>
+              <input className="input" value={s.hero.nickname} onChange={(e) => dispatch({ type: 'HERO_SETTINGS', patch: { nickname: e.target.value } })} placeholder="Ej: el Incansable" />
+              <p className="mt-1 text-xs text-muted">La estatua lleva tu nombre{s.name ? ` (${s.name})` : ''}. El apodo va entre comillas.</p>
+            </div>
+            <div>
+              <label className="label"><Shield size={11} className="inline" /> Áreas obligatorias</label>
+              <p className="mb-2 text-xs text-muted">Si un día no cumplís ninguna misión de un área obligatoria, perdés 15 de vida.</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {sorted.filter((a) => a.enabled).map((a) => {
+                  const on = s.hero.mandatoryAreaIds.includes(a.id);
+                  return (
+                    <button key={a.id} onClick={() => dispatch({ type: 'HERO_SETTINGS', patch: { mandatoryAreaIds: on ? s.hero.mandatoryAreaIds.filter((x) => x !== a.id) : [...s.hero.mandatoryAreaIds, a.id] } })} className={`chip px-3 py-1.5 text-xs ${on ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`} aria-pressed={on}>
+                      {a.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
+              <label className="label">Mis premios</label>
+              <p className="mb-2 text-xs text-muted">Permitidos que te das a cambio de oro. Vos ponés el precio.</p>
+              {s.hero.rewards.length > 0 && (
+                <ul className="mb-2 space-y-1">
+                  {s.hero.rewards.map((r) => (
+                    <li key={r.id} className="flex items-center gap-2 text-sm">
+                      <span className="flex-1">{r.title}</span>
+                      <span className="text-xs tabular-nums text-accent">{r.cost} oro</span>
+                      <button className="p-1 text-danger" onClick={() => dispatch({ type: 'HERO_SETTINGS', patch: { rewards: s.hero.rewards.filter((x) => x.id !== r.id) } })} aria-label="Borrar premio"><Trash2 size={14} /></button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="flex gap-2">
+                <input className="input" value={newReward} onChange={(e) => setNewReward(e.target.value)} placeholder="Ej: Una pizza" />
+                <input className="input w-20" type="number" min={1} max={999} value={newCost} onChange={(e) => setNewCost(Number(e.target.value))} aria-label="Costo en oro" />
+                <button
+                  className="btn-primary"
+                  disabled={!newReward.trim() || newCost < 1}
+                  onClick={() => {
+                    dispatch({ type: 'HERO_SETTINGS', patch: { rewards: [...s.hero.rewards, { id: uid(), title: newReward.trim(), cost: newCost, source: 'user' }] } });
+                    setNewReward('');
+                  }}
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
+            </div>
+            <div>
+              <label className="label">Lo que me gusta</label>
+              <p className="mb-2 text-xs text-muted">Para que las sugerencias y los premios sorpresa apunten bien.</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {LIKE_TAGS.map((t) => {
+                  const on = s.hero.likes.includes(t.id);
+                  return (
+                    <button key={t.id} onClick={() => dispatch({ type: 'HERO_SETTINGS', patch: { likes: on ? s.hero.likes.filter((x) => x !== t.id) : [...s.hero.likes, t.id] } })} className={`chip px-3 py-1.5 text-xs ${on ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`} aria-pressed={on}>
+                      {t.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="flex-1 text-sm">Sugerencias de la app</span>
+              <Toggle on={s.hero.suggestions} onChange={() => dispatch({ type: 'HERO_SETTINGS', patch: { suggestions: !s.hero.suggestions } })} label="Sugerencias de premios" />
+            </div>
+            {s.hero.suggestions && (
+              <div>
+                <p className="mb-1 text-xs text-muted">Sumá sugerencias a tus premios con un toque:</p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {suggestedRewards(s.hero).slice(0, 6).map((r) => (
+                    <button key={r.id} className="chip bg-surface-2 px-3 py-1.5 text-xs text-ink" onClick={() => dispatch({ type: 'HERO_SETTINGS', patch: { rewards: [...s.hero.rewards, { ...r, id: uid(), source: 'app' }] } })}>
+                      + {r.title} · {r.cost}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <button className="btn-danger w-full" onClick={() => confirm('¿Reiniciar el personaje? Vuelve a vida completa, sin oro ni nivel.') && dispatch({ type: 'HERO_RESET' })}>
+              Reiniciar personaje
+            </button>
+          </div>
+        </>
+      )}
 
       {modules.focus && (
         <>

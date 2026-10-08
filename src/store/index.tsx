@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
-import type { Area, AppState, CalendarEvent, CheckIn, FinanceCategory, FocusSession, Goal, Habit, JournalEntry, ModuleFlags, Quote, Settings, Task, Transaction, WellbeingDay } from '../types';
+import type { Area, AppState, CalendarEvent, CheckIn, FinanceCategory, FocusSession, Goal, Habit, HeroSettings, JournalEntry, ModuleFlags, Quote, Reward, Settings, Task, Transaction, WellbeingDay } from '../types';
+import { closePendingDays, newHero } from '../lib/hero';
 import { TEMPLATES } from '../data/templates';
 import { areaArt } from '../lib/art';
 import { uid } from '../lib/id';
@@ -54,7 +55,13 @@ type Action =
   | { type: 'WELLBEING_SET'; date: string; patch: Partial<WellbeingDay> }
   | { type: 'FOCUS_ADD'; session: FocusSession }
   | { type: 'QUOTE_ADD'; quote: Quote }
-  | { type: 'QUOTE_DELETE'; id: string };
+  | { type: 'QUOTE_DELETE'; id: string }
+  | { type: 'HERO_SETTINGS'; patch: Partial<HeroSettings> }
+  | { type: 'HERO_CLOSE'; today: string }
+  | { type: 'HERO_CLAIM'; reward: Reward }
+  | { type: 'HERO_PICK'; reward: Reward }
+  | { type: 'HERO_SURPRISE_TAKE' }
+  | { type: 'HERO_RESET' };
 
 function upsert<T extends { id: string }>(list: T[], item: T): T[] {
   const i = list.findIndex((x) => x.id === item.id);
@@ -178,6 +185,28 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, focusSessions: [...state.focusSessions, action.session] };
     case 'QUOTE_ADD':
       return { ...state, settings: { ...state.settings, customQuotes: [...state.settings.customQuotes, action.quote] } };
+    case 'HERO_SETTINGS':
+      return { ...state, settings: { ...state.settings, hero: { ...state.settings.hero, ...action.patch } } };
+    case 'HERO_CLOSE': {
+      const hero = state.hero ?? newHero(action.today);
+      const next = closePendingDays(state, hero, action.today);
+      return next === hero && state.hero ? state : { ...state, hero: next };
+    }
+    case 'HERO_CLAIM': {
+      if (!state.hero || state.hero.status === 'dead' || state.hero.gold < action.reward.cost) return state;
+      return { ...state, hero: { ...state.hero, gold: state.hero.gold - action.reward.cost, claimed: [{ date: todayISO(), title: action.reward.title, cost: action.reward.cost }, ...state.hero.claimed].slice(0, 60) } };
+    }
+    case 'HERO_PICK': {
+      if (!state.hero || state.hero.pendingPicks <= 0) return state;
+      return { ...state, hero: { ...state.hero, pendingPicks: state.hero.pendingPicks - 1, claimed: [{ date: todayISO(), title: action.reward.title + ' (elegido)', cost: 0 }, ...state.hero.claimed].slice(0, 60) } };
+    }
+    case 'HERO_SURPRISE_TAKE': {
+      if (!state.hero?.pendingSurprise) return state;
+      const r = state.hero.pendingSurprise;
+      return { ...state, hero: { ...state.hero, pendingSurprise: undefined, claimed: [{ date: todayISO(), title: r.title + ' (sorpresa)', cost: 0 }, ...state.hero.claimed].slice(0, 60) } };
+    }
+    case 'HERO_RESET':
+      return { ...state, hero: newHero() };
     case 'QUOTE_DELETE':
       return { ...state, settings: { ...state.settings, customQuotes: state.settings.customQuotes.filter((q) => q.id !== action.id) } };
     default:
@@ -206,6 +235,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     saveState(state);
   }, [state]);
+
+  // Cierre diario del personaje: al abrir la app y cada vez que cambia el día.
+  const heroOn = state.settings.modules.hero;
+  useEffect(() => {
+    if (!heroOn) return;
+    const tick = () => dispatch({ type: 'HERO_CLOSE', today: todayISO() });
+    tick();
+    const id = setInterval(tick, 60000);
+    const onVis = () => document.visibilityState === 'visible' && tick();
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [heroOn]);
 
   useEffect(() => {
     const root = document.documentElement;
