@@ -3,11 +3,17 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// ARTIFACT=1: build con rutas relativas y sin service worker, para publicarla como página de prueba.
+const isArtifact = process.env.ARTIFACT === '1';
+
 export default defineConfig({
+  base: isArtifact ? './' : '/',
+  build: { outDir: isArtifact ? 'dist-artifact' : 'dist' },
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
+      disable: isArtifact,
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {

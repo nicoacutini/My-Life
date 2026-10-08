@@ -1,27 +1,30 @@
 // Arte de la marca: esculturas de mármol con vetas de oro, flotando en un estudio blanco infinito.
 // El torso es la imagen de marca; cada área tiene su propio fragmento como medallón.
 
-export const TORSO = '/art/torso.jpg';
-export const TORSO_SQUARE = '/art/torso-square.jpg';
+// Prefijo de rutas: '' en la app normal, '.' cuando se publica con rutas relativas.
+const B = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+export const TORSO = `${B}/art/torso.jpg`;
+export const TORSO_SQUARE = `${B}/art/torso-square.jpg`;
 
 /** Estados de la estatua. De noche se usa la versión sobre estudio negro. */
 export function heroArt(figure: 'him' | 'her', look: string, dark: boolean): string {
-  return `/art/hero/${figure}/${look}${dark ? '-night' : ''}.jpg`;
+  return `${B}/art/hero/${figure}/${look}${dark ? '-night' : ''}.jpg`;
 }
 
 export const AREA_ART: Array<{ key: string; name: string; src: string }> = [
-  { key: 'salud', name: 'Salud', src: '/art/areas/salud.jpg' },
-  { key: 'mente', name: 'Mente', src: '/art/areas/mente.jpg' },
-  { key: 'finanzas', name: 'Finanzas', src: '/art/areas/finanzas.jpg' },
-  { key: 'carrera', name: 'Carrera', src: '/art/areas/carrera.jpg' },
-  { key: 'relaciones', name: 'Relaciones', src: '/art/areas/relaciones.jpg' },
-  { key: 'crecimiento', name: 'Crecimiento', src: '/art/areas/crecimiento.jpg' },
-  { key: 'ocio', name: 'Ocio', src: '/art/areas/ocio.jpg' },
-  { key: 'hogar', name: 'Hogar', src: '/art/areas/hogar.jpg' },
-  { key: 'proposito', name: 'Propósito', src: '/art/areas/proposito.jpg' },
-  { key: 'estudio', name: 'Estudio', src: '/art/areas/estudio.jpg' },
-  { key: 'negocio', name: 'Negocio', src: '/art/areas/negocio.jpg' },
-  { key: 'familia', name: 'Familia', src: '/art/areas/familia.jpg' },
+  { key: 'salud', name: 'Salud', src: `${B}/art/areas/salud.jpg` },
+  { key: 'mente', name: 'Mente', src: `${B}/art/areas/mente.jpg` },
+  { key: 'finanzas', name: 'Finanzas', src: `${B}/art/areas/finanzas.jpg` },
+  { key: 'carrera', name: 'Carrera', src: `${B}/art/areas/carrera.jpg` },
+  { key: 'relaciones', name: 'Relaciones', src: `${B}/art/areas/relaciones.jpg` },
+  { key: 'crecimiento', name: 'Crecimiento', src: `${B}/art/areas/crecimiento.jpg` },
+  { key: 'ocio', name: 'Ocio', src: `${B}/art/areas/ocio.jpg` },
+  { key: 'hogar', name: 'Hogar', src: `${B}/art/areas/hogar.jpg` },
+  { key: 'proposito', name: 'Propósito', src: `${B}/art/areas/proposito.jpg` },
+  { key: 'estudio', name: 'Estudio', src: `${B}/art/areas/estudio.jpg` },
+  { key: 'negocio', name: 'Negocio', src: `${B}/art/areas/negocio.jpg` },
+  { key: 'familia', name: 'Familia', src: `${B}/art/areas/familia.jpg` },
 ];
 
 /** Imagen para una clave de plantilla (salud, finanzas, ...). */
