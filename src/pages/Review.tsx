@@ -64,7 +64,7 @@ export function Review() {
       <div className="mt-3 grid grid-cols-3 gap-2 text-center">
         <Stat value={totals.target ? `${Math.round((totals.done / totals.target) * 100)}%` : '–'} label="Hábitos" />
         <Stat value={String(tasksDone)} label="Tareas hechas" />
-        <Stat value={avgMood ? ['😞', '😕', '😐', '🙂', '😄'][Math.round(avgMood) - 1] : '–'} label="Ánimo" />
+        <Stat value={avgMood ? ['Pesado', 'Flojo', 'Neutro', 'Bien', 'Pleno'][Math.round(avgMood) - 1] : '–'} label="Ánimo" />
       </div>
       {extras.length > 0 && (
         <div className={`mt-2 grid gap-2 text-center ${extras.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>

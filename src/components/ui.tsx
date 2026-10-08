@@ -101,7 +101,7 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: () => v
 }
 
 /** Ícono de área: medallón de mármol si el área tiene imagen; si no, el emoji sobre su color. */
-export function AreaIcon({ icon, image, color, size = 'md' }: { icon: string; image?: string; color: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' }) {
+export function AreaIcon({ icon, image, size = 'md' }: { icon: string; image?: string; color?: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' }) {
   const dim = { xs: 'h-5 w-5', sm: 'h-8 w-8', md: 'h-10 w-10', lg: 'h-12 w-12', xl: 'h-20 w-20' }[size];
   if (image) {
     return (
@@ -112,7 +112,7 @@ export function AreaIcon({ icon, image, color, size = 'md' }: { icon: string; im
   }
   const cls = { xs: 'text-[11px] rounded-md', sm: 'text-base rounded-lg', md: 'text-xl rounded-xl', lg: 'text-2xl rounded-2xl', xl: 'text-4xl rounded-full' }[size];
   return (
-    <span className={`flex shrink-0 items-center justify-center ${dim} ${cls}`} style={{ backgroundColor: `${color}1f` }}>
+    <span className={`flex shrink-0 items-center justify-center ${dim} ${cls}`} style={{ backgroundColor: 'var(--c-accent-soft)' }}>
       {icon}
     </span>
   );

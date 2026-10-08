@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AREA_COLORS, AREA_ICONS } from '../data/templates';
+import { AREA_ICONS } from '../data/templates';
 import { AREA_ART } from '../lib/art';
 import { WEEKDAY_SHORT } from '../lib/dates';
 import { uid } from '../lib/id';
@@ -12,7 +12,7 @@ export function AreaForm({ initial, nextOrder, onSave, onDelete }: { initial?: A
   const [name, setName] = useState(initial?.name ?? '');
   const [icon, setIcon] = useState(initial?.icon ?? AREA_ICONS[0]);
   const [image, setImage] = useState<string | undefined>(initial?.image);
-  const [color, setColor] = useState(initial?.color ?? AREA_COLORS[3]);
+  const color = initial?.color ?? '#a8853f'; // el color ya no se elige: todo va en oro
   const [description, setDescription] = useState(initial?.description ?? '');
   return (
     <form
@@ -53,14 +53,6 @@ export function AreaForm({ initial, nextOrder, onSave, onDelete }: { initial?: A
         </div>
       </div>
       )}
-      <div>
-        <label className="label">Color</label>
-        <div className="flex flex-wrap justify-center gap-2">
-          {AREA_COLORS.map((c) => (
-            <button type="button" key={c} onClick={() => setColor(c)} className={`h-9 w-9 rounded-full ${color === c ? 'ring-2 ring-offset-2 ring-ink' : ''}`} style={{ backgroundColor: c }} aria-label={c} />
-          ))}
-        </div>
-      </div>
       <div>
         <label className="label">Qué incluye (opcional)</label>
         <textarea className="input" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ej: cuerpo, energía, sueño y alimentación" />

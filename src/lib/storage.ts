@@ -30,6 +30,7 @@ export function defaultSettings(): Settings {
     reminders: { morning: false, morningTime: '08:00', events: false, eventsMinutes: 15, weeklyReview: false },
     google: { clientId: '', connected: false },
     hero: defaultHeroSettings(),
+    community: { proposals: [], interests: [] },
   };
 }
 
@@ -59,6 +60,7 @@ export function migrate(raw: unknown): AppState | null {
       reminders: { ...base.reminders, ...(s.reminders ?? {}) },
       google: { ...base.google, ...(s.google ?? {}) },
       hero: { ...base.hero, ...(s.hero ?? {}) },
+      community: { ...base.community, ...(s.community ?? {}) },
     },
     areas: d.areas,
     goals: d.goals ?? [],

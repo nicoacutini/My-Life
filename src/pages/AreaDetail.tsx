@@ -94,7 +94,7 @@ export function AreaDetail({ id }: { id: string }) {
                       </button>
                       {total > 0 && (
                         <div className="mt-3 space-y-1.5">
-                          <ProgressBar value={pct} color={area.color} />
+                          <ProgressBar value={pct} />
                           {g.milestones.map((m) => (
                             <label key={m.id} className="flex items-center gap-2 text-sm">
                               <input type="checkbox" checked={m.done} onChange={() => dispatch({ type: 'MILESTONE_TOGGLE', goalId: g.id, milestoneId: m.id })} className="h-4 w-4" />
@@ -121,7 +121,7 @@ export function AreaDetail({ id }: { id: string }) {
                   return (
                     <li key={h.id} className="card p-3">
                       <div className="flex items-center gap-3">
-                        <Checkbox checked={!!h.log[today]} onChange={() => dispatch({ type: 'HABIT_TOGGLE', id: h.id, date: today })} color={area.color} label={h.title} />
+                        <Checkbox checked={!!h.log[today]} onChange={() => dispatch({ type: 'HABIT_TOGGLE', id: h.id, date: today })} label={h.title} />
                         <button className="flex-1" onClick={() => setSheet({ kind: 'habit', item: h })}>
                           <p className="font-medium">{h.title}</p>
                           <p className="text-xs text-muted">{describeFrequency(h.frequency)}</p>
@@ -137,7 +137,7 @@ export function AreaDetail({ id }: { id: string }) {
                               key={d}
                               onClick={() => dispatch({ type: 'HABIT_TOGGLE', id: h.id, date: d })}
                               className={`flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold ${done ? 'text-white' : due ? 'bg-surface-2' : 'bg-transparent text-faint'}`}
-                              style={done ? { backgroundColor: area.color } : undefined}
+                              style={done ? { backgroundColor: 'var(--c-accent)' } : undefined}
                               aria-label={`${h.title} ${d}`}
                             >
                               {WEEKDAY_SHORT[dayOfWeek(d)]}
@@ -160,7 +160,7 @@ export function AreaDetail({ id }: { id: string }) {
               <ul className="space-y-2">
                 {tasks.map((t) => (
                   <li key={t.id} className={`card flex items-center gap-3 p-3 ${t.done ? 'opacity-50' : ''}`}>
-                    <Checkbox checked={t.done} onChange={() => dispatch({ type: 'TASK_TOGGLE', id: t.id })} color={area.color} label={t.title} />
+                    <Checkbox checked={t.done} onChange={() => dispatch({ type: 'TASK_TOGGLE', id: t.id })} label={t.title} />
                     <button className="flex-1" onClick={() => setSheet({ kind: 'task', item: t })}>
                       <p className={`font-medium ${t.done ? 'line-through' : ''}`}>{t.title}</p>
                       <p className="text-xs text-muted">

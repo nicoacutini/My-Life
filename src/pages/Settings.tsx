@@ -2,6 +2,7 @@ import { CalendarDays, ChevronDown, ChevronUp, Download, Leaf, MessageSquareQuot
 import { LIKE_TAGS, suggestedRewards } from '../lib/hero';
 import { useRef, useState } from 'react';
 import { AreaForm } from '../components/forms';
+import { AreaPicker } from '../components/AreaPicker';
 import { GoogleConnect } from '../components/GoogleConnect';
 import { ensurePermission, showNotification } from '../lib/reminders';
 import { AreaIcon, SectionTitle, Sheet, Toggle } from '../components/ui';
@@ -11,7 +12,7 @@ import { uid } from '../lib/id';
 import { navigate } from '../lib/router';
 import { clearState, exportJSON, parseImport } from '../lib/storage';
 import { makeInitialState, useStore } from '../store';
-import type { Area, FontBody, FontDisplay, HeroFigure, ModuleFlags, Reminders, Theme } from '../types';
+import type { Area, FontBody, FontDisplay, HeroFigure, ModuleFlags, Proposal, Reminders, Theme } from '../types';
 
 const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string }> = [
   { key: 'hero', icon: Sparkles, title: 'Tu personaje' },
@@ -34,6 +35,23 @@ const FONTS: Array<{ id: FontDisplay; name: string; family: string; desc: string
 const BODY_FONTS: Array<{ id: FontBody; name: string; family: string }> = [
   { id: 'figtree', name: 'Figtree', family: "'Figtree', sans-serif" },
   { id: 'jost', name: 'Jost', family: "'Jost', sans-serif" },
+];
+
+const PROPOSAL_KINDS: Array<{ id: Proposal['kind']; label: string }> = [
+  { id: 'idea', label: 'Idea' },
+  { id: 'mejora', label: 'Mejora' },
+  { id: 'premio', label: 'Premio' },
+  { id: 'area', label: 'Área' },
+  { id: 'problema', label: 'Algo que falla' },
+];
+
+const ROADMAP: Array<{ id: string; title: string; desc: string }> = [
+  { id: 'tienda', title: 'Tienda y accesorios', desc: 'Laurel, capa, pedestal: comprados con oro.' },
+  { id: 'transiciones', title: 'La estatua cambia en vivo', desc: 'Las grietas aparecen y el oro se enciende frente a tus ojos.' },
+  { id: 'avisos', title: 'Avisos de peligro', desc: 'Un toque cuando la estatua está por agrietarse.' },
+  { id: 'semanal', title: 'Resumen semanal', desc: 'Cómo fue tu semana, área por área.' },
+  { id: 'sync', title: 'Cuentas y sincronización', desc: 'Tus datos en todos tus dispositivos.' },
+  { id: 'comunidad', title: 'Comunidad', desc: 'Amigos, rachas compartidas, desafíos.' },
 ];
 
 function ReminderRow({ label, hint, on, onToggle, children }: { label: string; hint: string; on: boolean; onToggle: () => void; children?: React.ReactNode }) {
@@ -68,6 +86,25 @@ export function Settings() {
   const [newQuote, setNewQuote] = useState('');
   const [newReward, setNewReward] = useState('');
   const [newCost, setNewCost] = useState(20);
+  const [propKind, setPropKind] = useState<Proposal['kind']>('idea');
+  const [propText, setPropText] = useState('');
+  const sendProposal = async () => {
+    const text = propText.trim();
+    if (!text) return;
+    const p: Proposal = { id: uid(), kind: propKind, text, date: new Date().toISOString().slice(0, 10) };
+    dispatch({ type: 'SETTINGS', patch: { community: { ...s.community, proposals: [p, ...s.community.proposals].slice(0, 50) } } });
+    setPropText('');
+    const body = `Propuesta para My Life (${PROPOSAL_KINDS.find((k) => k.id === p.kind)?.label}):\n${text}\n\nMe interesa de lo que viene: ${s.community.interests.map((i) => ROADMAP.find((r) => r.id === i)?.title).filter(Boolean).join(', ') || 'nada marcado'}`;
+    try {
+      if (navigator.share) await navigator.share({ title: 'Propuesta para My Life', text: body });
+      else {
+        await navigator.clipboard.writeText(body);
+        alert('Copiada. Pegala donde quieras mandarla: WhatsApp, mail, donde sea.');
+      }
+    } catch {
+      /* cancelado */
+    }
+  };
   const [newAuthor, setNewAuthor] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const sorted = state.areas.slice().sort((a, b) => a.order - b.order);
@@ -413,6 +450,48 @@ export function Settings() {
         </div>
       </div>
 
+      <SectionTitle>Ayudanos a ayudarte</SectionTitle>
+      <div className="card space-y-4 p-4">
+        <p className="text-sm text-muted">My Life se arma con quienes lo usan. Contanos qué mejorarías, qué premio te gustaría tener, qué área falta o qué no te cierra.</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          {PROPOSAL_KINDS.map((k) => (
+            <button key={k.id} onClick={() => setPropKind(k.id)} className={`chip px-3 py-1.5 text-xs ${propKind === k.id ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`} aria-pressed={propKind === k.id}>{k.label}</button>
+          ))}
+        </div>
+        <textarea className="input" rows={3} value={propText} onChange={(e) => setPropText(e.target.value)} placeholder="Contanos con tus palabras" />
+        <button className="btn-primary w-full" disabled={!propText.trim()} onClick={sendProposal}>Enviar propuesta</button>
+        {s.community.proposals.length > 0 && (
+          <ul className="space-y-1 border-t border-line pt-3 text-sm">
+            {s.community.proposals.slice(0, 5).map((p) => (
+              <li key={p.id} className="flex items-start gap-2">
+                <span className="chip shrink-0 bg-surface-2 text-muted">{PROPOSAL_KINDS.find((k) => k.id === p.kind)?.label}</span>
+                <span className="flex-1 text-ink/80">{p.text}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div>
+          <label className="label">Lo que viene</label>
+          <p className="mb-2 text-xs text-muted">Marcá lo que te interesa. Lo que más gente pida, va primero.</p>
+          <ul className="divide-y divide-line rounded-xl border border-line">
+            {ROADMAP.map((r) => {
+              const on = s.community.interests.includes(r.id);
+              return (
+                <li key={r.id} className="flex items-center gap-3 px-3 py-2.5">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold">{r.title}</span>
+                    <span className="block text-xs text-muted">{r.desc}</span>
+                  </span>
+                  <button onClick={() => dispatch({ type: 'SETTINGS', patch: { community: { ...s.community, interests: on ? s.community.interests.filter((x) => x !== r.id) : [...s.community.interests, r.id] } } })} className={`chip shrink-0 px-3 py-1.5 text-xs ${on ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`} aria-pressed={on}>
+                    {on ? 'Me interesa' : 'Me interesa'}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+
       <SectionTitle>Recorrido</SectionTitle>
       <div className="card p-4">
         <p className="mb-3 text-xs text-muted">El paso a paso de la primera vez, por si querés volver a verlo.</p>
@@ -451,14 +530,18 @@ export function Settings() {
       <p className="mt-8 text-center text-xs text-faint">My Life v0.4 · Tu vida, en un solo lugar.</p>
 
       <Sheet open={areaSheet !== null} onClose={() => setAreaSheet(null)} title={areaSheet === 'new' ? 'Nueva área' : 'Editar área'}>
+        {areaSheet === 'new' ? (
+          <AreaPicker existing={state.areas} nextOrder={state.areas.length} onPick={(a) => { dispatch({ type: 'AREA_UPSERT', area: a }); setAreaSheet(null); }} />
+        ) : (
         <AreaForm
-          initial={areaSheet && areaSheet !== 'new' ? areaSheet : undefined}
+          initial={areaSheet ?? undefined}
           nextOrder={state.areas.length}
           onSave={(a) => { dispatch({ type: 'AREA_UPSERT', area: a }); setAreaSheet(null); }}
-          onDelete={areaSheet && areaSheet !== 'new' ? () => {
+          onDelete={areaSheet ? () => {
             if (confirm(`¿Eliminar "${areaSheet.name}" con sus metas y hábitos?`)) { dispatch({ type: 'AREA_DELETE', id: areaSheet.id }); setAreaSheet(null); }
           } : undefined}
         />
+        )}
       </Sheet>
     </div>
   );

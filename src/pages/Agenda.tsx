@@ -113,7 +113,7 @@ export function Agenda({ initialDate }: { initialDate?: string }) {
                       </>
                     )}
                   </div>
-                  <div className="w-1 shrink-0 rounded-full" style={{ backgroundColor: area?.color ?? 'var(--c-accent)' }} />
+                  <div className="w-1 shrink-0 rounded-full" style={{ backgroundColor: 'var(--c-accent)' }} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{ev.title}</p>
                     <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
@@ -133,7 +133,7 @@ export function Agenda({ initialDate }: { initialDate?: string }) {
             return (
               <li key={t.id} className={`card flex items-center gap-3 p-3 ${t.done ? 'opacity-50' : ''}`}>
                 <div className="eyebrow w-14 shrink-0 text-center">Tarea</div>
-                <Checkbox checked={t.done} onChange={() => dispatch({ type: 'TASK_TOGGLE', id: t.id })} color={area?.color ?? 'var(--c-muted)'} label={t.title} />
+                <Checkbox checked={t.done} onChange={() => dispatch({ type: 'TASK_TOGGLE', id: t.id })} label={t.title} />
                 <div className="min-w-0 flex-1">
                   <p className={`truncate font-medium ${t.done ? 'line-through' : ''}`}>{t.title}</p>
                   {area && <p className="flex items-center justify-center gap-1 text-xs text-muted"><AreaIcon icon={area.icon} image={area.image} color={area.color} size="xs" /> {area.name}</p>}

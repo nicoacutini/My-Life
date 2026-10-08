@@ -1,6 +1,6 @@
 import { ChevronRight, LayoutGrid, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { AreaForm } from '../components/forms';
+import { AreaPicker } from '../components/AreaPicker';
 import { AreaIcon, Empty, PageHeader, ProgressBar, Sheet } from '../components/ui';
 import { todayISO, weekDates } from '../lib/dates';
 import { weekProgress } from '../lib/habits';
@@ -44,14 +44,14 @@ export function Areas() {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between">
                       <span className="truncate font-bold">{a.name}</span>
-                      {score !== undefined && <span className="ml-2 text-sm font-bold" style={{ color: a.color }}>{score}/10</span>}
+                      {score !== undefined && <span className="ml-2 text-sm font-bold text-accent">{score}/10</span>}
                     </span>
                     <span className="mt-0.5 block text-xs text-muted">
                       {goals.length} meta{goals.length !== 1 && 's'} · {habits.length} hábito{habits.length !== 1 && 's'} · {tasks.length} tarea{tasks.length !== 1 && 's'}
                     </span>
                     {habits.length > 0 && (
                       <span className="mt-2 block">
-                        <ProgressBar value={pct} color={a.color} />
+                        <ProgressBar value={pct} />
                       </span>
                     )}
                   </span>
@@ -64,7 +64,7 @@ export function Areas() {
       )}
 
       <Sheet open={open} onClose={() => setOpen(false)} title="Nueva área">
-        <AreaForm nextOrder={state.areas.length} onSave={(a) => { dispatch({ type: 'AREA_UPSERT', area: a }); setOpen(false); }} />
+        <AreaPicker existing={state.areas} nextOrder={state.areas.length} onPick={(a) => { dispatch({ type: 'AREA_UPSERT', area: a }); setOpen(false); }} />
       </Sheet>
     </div>
   );

@@ -33,7 +33,7 @@ export function WheelChart({ areas, scores, previous, size = 300 }: Props) {
       <polygon points={poly(scores)} fill="var(--c-accent)" fillOpacity={0.16} stroke="var(--c-accent)" strokeWidth={2} strokeLinejoin="round" />
       {areas.map((a, i) => {
         const [x, y] = pt(i, ((scores[a.id] ?? 0) / 10) * R);
-        return <circle key={a.id} cx={x} cy={y} r={4} fill={a.color} stroke="var(--c-surface)" strokeWidth={1.5} />;
+        return <circle key={a.id} cx={x} cy={y} r={4} fill="var(--c-accent)" stroke="var(--c-surface)" strokeWidth={1.5} />;
       })}
       {areas.map((a, i) => {
         const [x, y] = pt(i, R + 20);

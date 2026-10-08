@@ -99,7 +99,6 @@ export function Today() {
           ) : (
             <ul className="card divide-y divide-line">
               {todayEvents.map((ev) => {
-                const area = areaById(ev.areaId);
                 const mins = minutesUntil(ev, now);
                 const soon = mins !== null && mins > 0 && mins <= 60;
                 const past = mins !== null && mins < -60;
@@ -107,7 +106,7 @@ export function Today() {
                   <li key={ev.id}>
                     <button className={`flex w-full items-center gap-3 px-4 py-2.5 ${past ? 'opacity-50' : ''}`} onClick={() => navigate({ page: 'agenda', date: today })}>
                       <span className="w-12 shrink-0 text-sm font-semibold tabular-nums">{ev.allDay ? 'Día' : ev.start}</span>
-                      <span className="h-6 w-1 shrink-0 rounded-full" style={{ backgroundColor: area?.color ?? 'var(--c-accent)' }} />
+                      <span className="h-6 w-1 shrink-0 rounded-full" style={{ backgroundColor: 'var(--c-accent)' }} />
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">{ev.title}</span>
                       {soon && <span className="chip shrink-0 bg-warn-soft text-warn">en {mins} min</span>}
                     </button>
@@ -137,7 +136,7 @@ export function Today() {
             const late = t.dueDate && daysUntil(t.dueDate) < 0;
             return (
               <li key={t.id} className="rise flex items-center gap-3 px-3 py-2.5" style={{ '--i': i } as React.CSSProperties}>
-                <Checkbox checked={t.done} onChange={() => dispatch({ type: 'TASK_TOGGLE', id: t.id })} color={area?.color ?? 'var(--c-muted)'} label={t.title} />
+                <Checkbox checked={t.done} onChange={() => dispatch({ type: 'TASK_TOGGLE', id: t.id })} label={t.title} />
                 <button className="min-w-0 flex-1" onClick={() => setTaskSheet(t)}>
                   <p className="truncate text-[15px] font-medium">{t.title}</p>
                   <p className="text-xs text-muted">
@@ -201,7 +200,7 @@ export function Today() {
                       const wp = weekProgress(h, week);
                       return (
                         <li key={h.id} className="flex items-center gap-3 px-3 py-2">
-                          <Checkbox checked={done} onChange={() => dispatch({ type: 'HABIT_TOGGLE', id: h.id, date: today })} color={g.area.color} label={h.title} />
+                          <Checkbox checked={done} onChange={() => dispatch({ type: 'HABIT_TOGGLE', id: h.id, date: today })} label={h.title} />
                           <span className={`min-w-0 flex-1 truncate text-[15px] ${done ? 'text-muted line-through decoration-faint' : ''}`}>{h.title}</span>
                           {h.frequency.type === 'perWeek' && <span className="text-[11px] tabular-nums text-faint">{wp.done}/{wp.target} sem</span>}
                           {s > 1 && <span className="flex items-center gap-0.5 text-[11px] font-semibold text-warn"><Flame size={12} /> {s}</span>}
@@ -218,17 +217,20 @@ export function Today() {
 
       <SectionTitle>Diario rápido</SectionTitle>
       <div className="card space-y-3 p-4">
-        <div className="flex justify-between">
-          {(['😞', '😕', '😐', '🙂', '😄'] as const).map((e, i) => {
+        <p className="eyebrow">¿Cómo te sentís hoy?</p>
+        <div className="flex items-end justify-between gap-1">
+          {MOODS.map((label, i) => {
             const v = (i + 1) as 1 | 2 | 3 | 4 | 5;
+            const on = mood === v;
             return (
-              <button key={e} onClick={() => setMood(v)} className={`h-11 w-11 rounded-xl text-2xl transition ${mood === v ? 'bg-accent-soft ring-2 ring-accent' : 'bg-surface-2 grayscale-[35%] hover:grayscale-0'}`} aria-label={`Ánimo ${v}`}>
-                {e}
+              <button key={label} onClick={() => setMood(on ? undefined : v)} className="flex flex-1 flex-col items-center gap-1.5 py-1" aria-pressed={on} aria-label={label}>
+                <span className={`block rounded-full transition-all ${on ? 'bg-accent' : 'bg-line'}`} style={{ width: 8 + i * 3, height: 8 + i * 3 }} />
+                <span className={`text-[10px] font-semibold uppercase tracking-[0.1em] ${on ? 'text-accent' : 'text-faint'}`}>{label}</span>
               </button>
             );
           })}
         </div>
-        <textarea className="input" rows={2} placeholder="¿Cómo estás hoy? ¿Qué pasó?" value={note} onChange={(e) => setNote(e.target.value)} />
+        <textarea className="input" rows={2} placeholder="Una línea sobre tu día" value={note} onChange={(e) => setNote(e.target.value)} />
         <button
           className="btn-primary w-full"
           disabled={!note.trim() && !mood}
@@ -243,8 +245,8 @@ export function Today() {
         {journalToday.length > 0 && (
           <ul className="space-y-1 border-t border-line pt-3 text-sm">
             {journalToday.map((j) => (
-              <li key={j.id} className="flex gap-2">
-                <span>{j.mood ? ['😞', '😕', '😐', '🙂', '😄'][j.mood - 1] : '·'}</span>
+              <li key={j.id} className="flex items-baseline gap-2">
+                {j.mood && <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.1em] text-accent">{MOODS[j.mood - 1]}</span>}
                 <span className="flex-1 text-ink/80">{j.text || 'Sin texto'}</span>
               </li>
             ))}
@@ -266,6 +268,7 @@ export function Today() {
 }
 
 const COLLAPSED_KEY = 'my-life:today-collapsed';
+const MOODS = ['Pesado', 'Flojo', 'Neutro', 'Bien', 'Pleno'] as const;
 const prio = (p: Task['priority']) => ({ low: 0, med: 1, high: 2 })[p];
 
 /** Una línea que resume el día: "Tenés 2 reuniones, 3 hábitos pendientes y 1 tarea vencida." */

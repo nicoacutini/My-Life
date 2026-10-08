@@ -248,6 +248,13 @@ export interface HeroState {
 
 export type Address = 'm' | 'f';
 
+export interface Proposal {
+  id: ID;
+  kind: 'idea' | 'mejora' | 'premio' | 'area' | 'problema';
+  text: string;
+  date: string;
+}
+
 export interface Settings {
   name: string;
   /** Cómo te nombramos: él o ella. Para los textos con género. */
@@ -269,6 +276,8 @@ export interface Settings {
   reminders: Reminders;
   google: GoogleConnection;
   hero: HeroSettings;
+  /** Ayudanos a ayudarte: propuestas y lo que te interesa de lo que viene. */
+  community: { proposals: Proposal[]; interests: string[] };
 }
 
 export interface AppState {
