@@ -7,7 +7,7 @@ const KEY = 'life-os:v1';
 export const DEFAULT_MODULES: ModuleFlags = { calendar: true, quotes: true, wellbeing: false, finance: false, focus: true, hero: true };
 
 export function defaultHeroSettings(): HeroSettings {
-  return { nickname: '', mandatoryAreaIds: [], rewards: [], likes: [], suggestions: true };
+  return { figure: 'him', nickname: '', mandatoryAreaIds: [], rewards: [], likes: [], suggestions: true };
 }
 
 export function defaultSettings(): Settings {

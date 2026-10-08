@@ -5,12 +5,12 @@ import { AreaForm } from '../components/forms';
 import { GoogleConnect } from '../components/GoogleConnect';
 import { ensurePermission, showNotification } from '../lib/reminders';
 import { AreaIcon, SectionTitle, Sheet, Toggle } from '../components/ui';
-import { areaArt } from '../lib/art';
+import { areaArt, heroArt } from '../lib/art';
 import { TEMPLATES } from '../data/templates';
 import { uid } from '../lib/id';
 import { clearState, exportJSON, parseImport } from '../lib/storage';
 import { makeInitialState, useStore } from '../store';
-import type { Area, FontBody, FontDisplay, ModuleFlags, Reminders, Theme } from '../types';
+import type { Area, FontBody, FontDisplay, HeroFigure, ModuleFlags, Reminders, Theme } from '../types';
 
 const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string }> = [
   { key: 'hero', icon: Sparkles, title: 'Tu personaje' },
@@ -186,6 +186,22 @@ export function Settings() {
         <>
           <SectionTitle>Tu personaje</SectionTitle>
           <div className="card space-y-4 p-4">
+            <div>
+              <label className="label">Tu estatua</label>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    ['him', 'Él'],
+                    ['her', 'Ella'],
+                  ] as Array<[HeroFigure, string]>
+                ).map(([f, l]) => (
+                  <button key={f} onClick={() => dispatch({ type: 'HERO_SETTINGS', patch: { figure: f } })} className={`${s.hero.figure === f ? 'border-accent bg-accent-soft/50' : 'border-line'} rounded-xl border p-2`} aria-pressed={s.hero.figure === f}>
+                    <img src={heroArt(f, 'plain', false)} alt="" className="mx-auto h-28 w-auto rounded-lg object-cover" />
+                    <span className="mt-1 block text-sm font-semibold">{l}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
             <div>
               <label className="label">Apodo (opcional)</label>
               <input className="input" value={s.hero.nickname} onChange={(e) => dispatch({ type: 'HERO_SETTINGS', patch: { nickname: e.target.value } })} placeholder="Ej: el Incansable" />

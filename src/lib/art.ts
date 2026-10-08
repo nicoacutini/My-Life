@@ -5,8 +5,8 @@ export const TORSO = '/art/torso.jpg';
 export const TORSO_SQUARE = '/art/torso-square.jpg';
 
 /** Estados de la estatua. De noche se usa la versión sobre estudio negro. */
-export function heroArt(look: string, dark: boolean): string {
-  return `/art/hero/${look}${dark ? '-night' : ''}.jpg`;
+export function heroArt(figure: 'him' | 'her', look: string, dark: boolean): string {
+  return `/art/hero/${figure}/${look}${dark ? '-night' : ''}.jpg`;
 }
 
 export const AREA_ART: Array<{ key: string; name: string; src: string }> = [

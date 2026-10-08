@@ -202,7 +202,11 @@ export interface Reward {
   tag?: string;
 }
 
+export type HeroFigure = 'him' | 'her';
+
 export interface HeroSettings {
+  /** La figura de la estatua: él o ella. */
+  figure: HeroFigure;
   nickname: string;
   /** Áreas obligatorias: si un día no cumplís ninguna misión de esa área, tu estatua se agrieta. */
   mandatoryAreaIds: ID[];

@@ -1,11 +1,11 @@
 import { CalendarDays, Leaf, MessageSquareQuote, Sparkles, Timer, Wallet, type LucideIcon } from 'lucide-react';
 import { AreaIcon } from '../components/ui';
-import { TORSO, areaArt } from '../lib/art';
+import { TORSO, areaArt, heroArt } from '../lib/art';
 import { useState } from 'react';
 import { TEMPLATES } from '../data/templates';
 import { DEFAULT_MODULES } from '../lib/storage';
 import { useStore } from '../store';
-import type { ModuleFlags } from '../types';
+import type { HeroFigure, ModuleFlags } from '../types';
 
 const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string; desc: string }> = [
   { key: 'hero', icon: Sparkles, title: 'Tu personaje', desc: 'Una estatua con vida: oro si cumplís, grietas si no, premios si sostenés.' },
@@ -20,6 +20,7 @@ export function Onboarding() {
   const { dispatch } = useStore();
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
+  const [figure, setFigure] = useState<HeroFigure>('him');
   const [templateId, setTemplateId] = useState('equilibrio');
   const [enabled, setEnabled] = useState<string[] | null>(null);
   const [withSuggestions, setWithSuggestions] = useState(true);
@@ -32,6 +33,7 @@ export function Onboarding() {
   const finish = () => {
     dispatch({ type: 'APPLY_TEMPLATE', templateId, enabledKeys: keys, withSuggestions });
     dispatch({ type: 'SETTINGS', patch: { name: name.trim(), onboarded: true, modules } });
+    dispatch({ type: 'HERO_SETTINGS', patch: { figure } });
     window.location.hash = '#/today';
   };
 
@@ -53,6 +55,23 @@ export function Onboarding() {
             <div className="mt-8 w-full">
               <label className="label">¿Cómo te llamás?</label>
               <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Tu nombre" autoFocus />
+            </div>
+            <div className="mt-5 w-full">
+              <label className="label">Tu estatua</label>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    ['him', 'Él'],
+                    ['her', 'Ella'],
+                  ] as Array<[HeroFigure, string]>
+                ).map(([f, l]) => (
+                  <button key={f} type="button" onClick={() => setFigure(f)} className={`${figure === f ? 'border-accent bg-accent-soft/50' : 'border-line'} card p-2`} aria-pressed={figure === f}>
+                    <img src={heroArt(f, 'plain', false)} alt="" className="mx-auto h-24 w-auto rounded-lg object-cover" />
+                    <span className="mt-1 block text-sm font-semibold">{l}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1 text-xs text-muted">Tu personaje: una estatua con tu nombre que gana oro cuando cumplís y se agrieta cuando no.</p>
             </div>
             <div className="flex-1" />
             <button className="btn-primary mt-8 w-full py-3" onClick={() => setStep(1)}>

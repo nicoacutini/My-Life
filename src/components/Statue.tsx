@@ -5,7 +5,8 @@ import type { HeroLook } from '../lib/hero';
 
 /** La estatua: flota, respira y se inclina con el celular (o con el mouse). */
 export function Statue({ look, size = 'lg', onTap }: { look: HeroLook; size?: 'sm' | 'lg'; onTap?: () => void }) {
-  const { isDark } = useStore();
+  const { isDark, state } = useStore();
+  const figure = state.settings.hero.figure;
   const ref = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [pop, setPop] = useState(false);
@@ -48,7 +49,7 @@ export function Statue({ look, size = 'lg', onTap }: { look: HeroLook; size?: 's
         className={`statue-float relative h-full w-full ${pop ? 'statue-pop' : ''}`}
         style={{ transform: `rotateY(${tilt.x}deg) rotateX(${-tilt.y}deg)`, transition: 'transform 300ms ease-out', transformStyle: 'preserve-3d' }}
       >
-        <img key={look + (isDark ? 'n' : 'd')} src={heroArt(look, isDark)} alt="" className="statue-img fade-in h-full w-full object-contain" draggable={false} />
+        <img key={figure + look + (isDark ? 'n' : 'd')} src={heroArt(figure, look, isDark)} alt="" className="statue-img fade-in h-full w-full object-contain" draggable={false} />
       </div>
       <div className="statue-shadow absolute inset-x-[22%] -bottom-2 h-3 rounded-full" aria-hidden="true" />
     </div>
