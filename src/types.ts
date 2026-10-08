@@ -246,8 +246,12 @@ export interface HeroState {
   log: HeroEvent[];
 }
 
+export type Address = 'm' | 'f';
+
 export interface Settings {
   name: string;
+  /** Cómo te nombramos: él o ella. Para los textos con género. */
+  address: Address;
   templateId?: string;
   theme: Theme;
   fontDisplay: FontDisplay;

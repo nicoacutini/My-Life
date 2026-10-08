@@ -10,7 +10,7 @@ export function HeroCard() {
   const hero = state.hero;
   if (!hero) return null;
   const { done, total, pendingMandatory } = todaySummary(state);
-  const name = state.settings.name || 'Tu estatua';
+  const name = state.settings.name || 'Artista';
   const nick = state.settings.hero.nickname;
   const dead = hero.status === 'dead';
   const line = dead

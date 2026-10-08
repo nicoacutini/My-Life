@@ -14,6 +14,7 @@ export function defaultHeroSettings(): HeroSettings {
 export function defaultSettings(): Settings {
   return {
     name: '',
+    address: 'm',
     theme: 'system',
     fontDisplay: 'cormorant',
     fontBody: 'figtree',

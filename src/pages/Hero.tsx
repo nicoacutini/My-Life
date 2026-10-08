@@ -17,7 +17,7 @@ export function Hero() {
   if (!hero) return null;
   const look = heroLook(hero);
   const dead = hero.status === 'dead';
-  const name = state.settings.name || 'Tu estatua';
+  const name = state.settings.name || 'Artista';
   const level = levelFor(hero.xp);
   const { into, need } = xpIntoLevel(hero.xp);
   const { missions, statuses, done, total } = todaySummary(state);
@@ -43,7 +43,7 @@ export function Hero() {
             {hs.nickname && <span className="block text-base text-muted">«{hs.nickname}»</span>}
           </>
         }
-        subtitle={LOOK_LABEL[look]}
+        subtitle={`${state.settings.address === 'f' ? 'La Artista' : 'El Artista'} de tu vida · ${LOOK_LABEL[look]}`}
         actions={
           <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => navigate({ page: 'settings' })}>
             <SettingsIcon size={14} /> Ajustar personaje

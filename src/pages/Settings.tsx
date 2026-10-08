@@ -112,6 +112,13 @@ export function Settings() {
           <input className="input" value={s.name} onChange={(e) => dispatch({ type: 'SETTINGS', patch: { name: e.target.value } })} />
         </div>
         <div>
+          <label className="label">Cómo te nombramos</label>
+          <div className="grid grid-cols-2 gap-2">
+            <button onClick={() => dispatch({ type: 'SETTINGS', patch: { address: 'm' } })} className={s.address === 'm' ? 'btn-primary' : 'btn-ghost'}>Él</button>
+            <button onClick={() => dispatch({ type: 'SETTINGS', patch: { address: 'f' } })} className={s.address === 'f' ? 'btn-primary' : 'btn-ghost'}>Ella</button>
+          </div>
+        </div>
+        <div>
           <label className="label">Tema</label>
           <div className="grid grid-cols-4 gap-2">
             {(
@@ -187,12 +194,12 @@ export function Settings() {
           <SectionTitle>Tu personaje</SectionTitle>
           <div className="card space-y-4 p-4">
             <div>
-              <label className="label">Tu estatua</label>
+              <label className="label">Energía de tu estatua</label>
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
-                    ['him', 'Él'],
-                    ['her', 'Ella'],
+                    ['him', 'Masculina'],
+                    ['her', 'Femenina'],
                   ] as Array<[HeroFigure, string]>
                 ).map(([f, l]) => (
                   <button key={f} onClick={() => dispatch({ type: 'HERO_SETTINGS', patch: { figure: f } })} className={`${s.hero.figure === f ? 'border-accent bg-accent-soft/50' : 'border-line'} rounded-xl border p-2`} aria-pressed={s.hero.figure === f}>
