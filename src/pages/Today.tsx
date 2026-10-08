@@ -1,4 +1,4 @@
-import { CalendarDays, CheckCircle2, ChevronDown, Flame, Plus, Sprout, Target } from 'lucide-react';
+import { CalendarDays, CheckCircle2, ChevronDown, Flame, Pencil, Plus, Sprout, Target, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { QuoteCard } from '../components/QuoteCard';
 import { WellbeingRow } from '../components/WellbeingRow';
@@ -11,7 +11,7 @@ import { isDueOn, streak, weekProgress } from '../lib/habits';
 import { uid } from '../lib/id';
 import { navigate } from '../lib/router';
 import { useStore } from '../store';
-import type { Task } from '../types';
+import type { JournalEntry, Task } from '../types';
 
 export function Today() {
   const { state, dispatch, areas, areaById, modules } = useStore();
@@ -20,6 +20,7 @@ export function Today() {
   const [taskSheet, setTaskSheet] = useState<Task | 'new' | null>(null);
   const [note, setNote] = useState('');
   const [mood, setMood] = useState<1 | 2 | 3 | 4 | 5 | undefined>();
+  const [editing, setEditing] = useState<JournalEntry | null>(null);
   const [collapsedAreas, setCollapsedAreas] = useState<Set<string>>(() => {
     try {
       return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]') as string[]);
@@ -231,23 +232,34 @@ export function Today() {
           })}
         </div>
         <textarea className="input" rows={2} placeholder="Una línea sobre tu día" value={note} onChange={(e) => setNote(e.target.value)} />
-        <button
-          className="btn-primary w-full"
-          disabled={!note.trim() && !mood}
-          onClick={() => {
-            dispatch({ type: 'JOURNAL_ADD', entry: { id: uid(), date: today, kind: 'note', mood, text: note.trim(), createdAt: new Date().toISOString() } });
-            setNote('');
-            setMood(undefined);
-          }}
-        >
-          Guardar
-        </button>
+        <div className="flex gap-2">
+          {editing && (
+            <button className="btn-ghost" onClick={() => { setEditing(null); setNote(''); setMood(undefined); }}>
+              Cancelar
+            </button>
+          )}
+          <button
+            className="btn-primary flex-1"
+            disabled={!note.trim() && !mood}
+            onClick={() => {
+              if (editing) dispatch({ type: 'JOURNAL_UPDATE', entry: { ...editing, mood, text: note.trim() } });
+              else dispatch({ type: 'JOURNAL_ADD', entry: { id: uid(), date: today, kind: 'note', mood, text: note.trim(), createdAt: new Date().toISOString() } });
+              setEditing(null);
+              setNote('');
+              setMood(undefined);
+            }}
+          >
+            {editing ? 'Guardar cambios' : 'Guardar'}
+          </button>
+        </div>
         {journalToday.length > 0 && (
           <ul className="space-y-1 border-t border-line pt-3 text-sm">
             {journalToday.map((j) => (
-              <li key={j.id} className="flex items-baseline gap-2">
+              <li key={j.id} className={`flex items-center gap-2 rounded-lg px-1 py-0.5 ${editing?.id === j.id ? 'bg-accent-soft/50' : ''}`}>
                 {j.mood && <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.1em] text-accent">{MOODS[j.mood - 1]}</span>}
                 <span className="flex-1 text-ink/80">{j.text || 'Sin texto'}</span>
+                <button className="p-1 text-muted hover:text-accent" onClick={() => { setEditing(j); setNote(j.text); setMood(j.mood); }} aria-label="Editar nota"><Pencil size={14} /></button>
+                <button className="p-1 text-muted hover:text-danger" onClick={() => { if (confirm('¿Borrar esta nota?')) { dispatch({ type: 'JOURNAL_DELETE', id: j.id }); if (editing?.id === j.id) { setEditing(null); setNote(''); setMood(undefined); } } }} aria-label="Borrar nota"><Trash2 size={14} /></button>
               </li>
             ))}
           </ul>

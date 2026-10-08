@@ -45,6 +45,7 @@ type Action =
   | { type: 'CHECKIN_ADD'; checkIn: CheckIn }
   | { type: 'JOURNAL_ADD'; entry: JournalEntry }
   | { type: 'JOURNAL_DELETE'; id: string }
+  | { type: 'JOURNAL_UPDATE'; entry: JournalEntry }
   | { type: 'MODULES'; patch: Partial<ModuleFlags> }
   | { type: 'EVENT_UPSERT'; event: CalendarEvent }
   | { type: 'EVENT_DELETE'; id: string }
@@ -187,6 +188,8 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, checkIns: [...state.checkIns.filter((c) => c.date !== action.checkIn.date), action.checkIn] };
     case 'JOURNAL_ADD':
       return { ...state, journal: [...state.journal, action.entry] };
+    case 'JOURNAL_UPDATE':
+      return { ...state, journal: upsert(state.journal, action.entry) };
     case 'JOURNAL_DELETE':
       return { ...state, journal: state.journal.filter((j) => j.id !== action.id) };
     case 'MODULES':
