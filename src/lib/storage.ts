@@ -27,7 +27,7 @@ export function defaultSettings(): Settings {
     finance: { currency: '$' },
     customQuotes: [],
     themeSchedule: { dayStart: 7, nightStart: 20 },
-    reminders: { morning: false, morningTime: '08:00', events: false, eventsMinutes: 15, weeklyReview: false },
+    reminders: { morning: false, morningTime: '08:00', events: false, eventsMinutes: 15, weeklyReview: false, evening: false, eveningTime: '20:00' },
     google: { clientId: '', connected: false },
     hero: defaultHeroSettings(),
     community: { proposals: [], interests: [] },

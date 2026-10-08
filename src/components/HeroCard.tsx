@@ -13,17 +13,21 @@ export function HeroCard() {
   const name = state.settings.name || 'Artista';
   const nick = state.settings.hero.nickname;
   const dead = hero.status === 'dead';
+  const late = new Date().getHours() >= 18;
+  const danger = !dead && ((late && pendingMandatory.length > 0) || hero.hp < 35);
   const line = dead
     ? `Rota. Misión de regreso: ${hero.revival?.progress ?? 0}/${hero.revival?.required ?? 7} días perfectos.`
     : pendingMandatory.length
-      ? `Te falta cumplir algo en ${pendingMandatory.map((s) => s.area.name).join(' y ')}.`
+      ? `${late ? 'En riesgo: ' : ''}te falta cumplir algo en ${pendingMandatory.map((s) => s.area.name).join(' y ')}${late ? ' antes de que cierre el día' : ''}.`
+      : hero.hp < 35
+        ? 'Agrietada. Un día completo le devuelve vida.'
       : total === 0
         ? 'Sin misiones hoy. Agregá hábitos o tareas para que gane oro.'
         : done === total
           ? 'Todo cumplido. Hoy gana oro y vida.'
           : `${done} de ${total} misiones. Seguí así.`;
   return (
-    <button data-tour="hero" className="card mt-4 flex w-full items-center gap-3 p-3 transition-colors hover:bg-surface-2/60" onClick={() => navigate({ page: 'hero' })}>
+    <button data-tour="hero" className={`card mt-4 flex w-full items-center gap-3 p-3 transition-colors hover:bg-surface-2/60 ${danger ? 'border-warn/60' : ''}`} onClick={() => navigate({ page: 'hero' })}>
       <Statue look={heroLook(hero)} size="sm" />
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">

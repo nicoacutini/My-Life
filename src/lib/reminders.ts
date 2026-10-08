@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import type { AppState } from '../types';
 import { eventsOn, minutesOf } from './calendar';
 import { dayOfWeek, todayISO } from './dates';
+import { todaySummary } from './hero';
 
 const FIRED_KEY = 'my-life:reminders-fired';
 
@@ -60,7 +61,7 @@ export function buildMorningBody(state: AppState): string {
 
 export function useReminders(state: AppState) {
   const r = state.settings.reminders;
-  const enabled = r.morning || r.events || r.weeklyReview;
+  const enabled = r.morning || r.events || r.weeklyReview || r.evening;
   useEffect(() => {
     if (!enabled) return;
     const tick = () => {
@@ -83,6 +84,13 @@ export function useReminders(state: AppState) {
             showNotification(ev.title, diff > 0 ? `Empieza en ${diff} min${ev.location ? ` · ${ev.location}` : ''}` : 'Está empezando ahora', key);
           }
         });
+      }
+      if (r.evening && state.settings.modules.hero && mins >= minutesOf(r.eveningTime) && mins < minutesOf(r.eveningTime) + 120 && !f[`${today}:evening`]) {
+        const { pendingMandatory } = todaySummary(state);
+        if (pendingMandatory.length) {
+          markFired(`${today}:evening`);
+          showNotification('Tu estatua está en riesgo', `Te falta cumplir algo en ${pendingMandatory.map((s) => s.area.name).join(' y ')} antes de que cierre el día.`, 'evening');
+        }
       }
       if (r.weeklyReview && dayOfWeek(today) === 0 && mins >= 18 * 60 && mins < 22 * 60 && !f[`${today}:review`]) {
         const done = state.journal.some((j) => j.kind === 'review' && j.date === today);

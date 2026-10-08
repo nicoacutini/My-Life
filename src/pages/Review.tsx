@@ -37,7 +37,12 @@ export function Review() {
   const weekTx = state.transactions.filter((t) => week.includes(t.date));
   const weekBalance = weekTx.reduce((a, t) => a + (t.type === 'income' ? t.amount : -t.amount), 0);
   const weekExpense = weekTx.filter((t) => t.type === 'expense').reduce((a, t) => a + t.amount, 0);
+  const heroWeek = (state.hero?.log ?? []).filter((e) => week.includes(e.date));
+  const heroGold = heroWeek.reduce((a, e) => a + e.goldDelta, 0);
+  const heroHp = heroWeek.reduce((a, e) => a + e.hpDelta, 0);
+  const perfectDays = heroWeek.filter((e) => e.total > 0 && e.done === e.total).length;
   const extras: Array<{ value: string; label: string }> = [
+    ...(modules.hero && state.hero ? [{ value: `+${heroGold}`, label: 'Oro' }, { value: `${perfectDays}`, label: 'Días completos' }, { value: `${heroHp > 0 ? '+' : ''}${heroHp}`, label: 'Vida' }] : []),
     ...(modules.focus ? [{ value: `${focusMin}′`, label: 'Enfoque' }] : []),
     ...(modules.wellbeing ? [{ value: avgWater !== undefined ? `${avgWater.toFixed(1)} 💧` : '–', label: 'Agua/día' }, { value: avgSleep !== undefined ? `${avgSleep.toFixed(1)}h` : '–', label: 'Sueño/día' }] : []),
     ...(modules.finance ? [{ value: formatMoney(weekExpense, state.settings.finance.currency, true), label: 'Gastado' }, { value: formatMoney(weekBalance, state.settings.finance.currency, true), label: 'Balance' }] : []),

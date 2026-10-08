@@ -391,6 +391,11 @@ export function Settings() {
             </select>
           </ReminderRow>
         )}
+        {modules.hero && (
+          <ReminderRow label="Antes de que cierre el día" hint="Si queda una obligatoria sin cumplir" on={s.reminders.evening} onToggle={() => setReminder({ evening: !s.reminders.evening })}>
+            <input type="time" className="input w-28 py-1.5 text-sm" value={s.reminders.eveningTime} onChange={(e) => setReminder({ eveningTime: e.target.value })} />
+          </ReminderRow>
+        )}
         <ReminderRow label="Revisión semanal" hint="Domingos a la tarde, si todavía no la hiciste" on={s.reminders.weeklyReview} onToggle={() => setReminder({ weeklyReview: !s.reminders.weeklyReview })} />
         <div className="px-4 py-3">
           <button className="btn-ghost w-full text-xs" onClick={async () => { if (await ensurePermission()) showNotification('My Life', 'Así se ven los recordatorios.', 'test'); else alert('El navegador no permite notificaciones. Revisá los permisos del sitio.'); }}>

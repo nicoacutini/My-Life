@@ -173,6 +173,9 @@ export interface Reminders {
   events: boolean;
   eventsMinutes: number;
   weeklyReview: boolean;
+  /** Aviso de la tarde si queda algo obligatorio sin cumplir. */
+  evening: boolean;
+  eveningTime: string; // HH:MM
 }
 
 export interface GoogleConnection {

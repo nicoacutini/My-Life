@@ -10,14 +10,15 @@ Es una PWA (Progressive Web App): se abre desde el navegador, se instala en el c
 
 | Pantalla | Para qué sirve |
 | --- | --- |
-| **Hoy** | Hábitos del día con racha, tareas vencidas o próximas, diario rápido con estado de ánimo. |
+| **Hoy** | Tu personaje, hábitos del día con racha, tareas vencidas o próximas, diario rápido con estado de ánimo (editable). |
+| **Personaje** | Una estatua de mármol con tu nombre (energía masculina o femenina) que gana oro con lo que cumplís y se agrieta con lo que dejás. Misiones por área, áreas obligatorias, vida, nivel, premios propios y sugeridos, premio sorpresa por rachas, misión de regreso si se rompe. Seis estados visuales, de día y de noche. |
 | **Áreas** | Tus áreas de vida con puntaje actual, progreso semanal de hábitos y contadores. |
 | **Detalle de área** | Metas (con hitos y fecha), hábitos (con historial de 7 días), tareas y notas de esa área. |
 | **Rueda** | Rueda de la vida: puntuás cada área del 1 al 10, ves la evolución contra el check-in anterior. |
 | **Agenda** | Reuniones, turnos y recordatorios con hora, repetición (diaria, lunes a viernes, semanal) y vista semanal. Los eventos del día también aparecen en Hoy. |
 | **Progreso** | Rueda de la vida y revisión semanal (hábitos, tareas, ánimo, y las métricas de los módulos activos). |
 | **Más** | Finanzas, Modo enfoque, módulos que podés sumar y Ajustes. |
-| **Ajustes** | Perfil, tema, módulos, editor de áreas (crear, renombrar, ícono, color, orden, activar/desactivar), plantillas, frases propias, exportar/importar JSON. |
+| **Ajustes** | Perfil, tema, tipografía, módulos, personaje (energía, apodo, obligatorias, premios, gustos), áreas desde el catálogo o propias, plantillas, frases propias, recordatorios, Ayudanos a ayudarte (propuestas y lo que viene), recorrido guiado, exportar/importar JSON. |
 
 ## Módulos opcionales
 
@@ -30,6 +31,7 @@ Se eligen en el onboarding y se prenden o apagan desde Ajustes. Nada es obligato
 | 🌿 **Bienestar** | Una fila en Hoy con agua, sueño y energía. Promedios en la revisión semanal. |
 | 💸 **Finanzas** | Gastos e ingresos, categorías editables con presupuesto mensual, balance del mes. |
 | 🎯 **Modo enfoque** | Pomodoro ligado a una tarea, sobrevive a cambios de pantalla y recargas, registra los bloques terminados. |
+| 🗿 **Tu personaje** | El juego: cierre diario automático, resumen de lo que pasó mientras no estabas, aviso de la tarde si queda una obligatoria sin cumplir. Reglas en `src/lib/hero.ts`. |
 
 ## Uso diario
 
@@ -92,8 +94,9 @@ src/
 
 ## Roadmap
 
-1. **Sincronización**: cuenta + Supabase para tener los datos en varios dispositivos.
-2. **Recordatorios garantizados** con la app cerrada (Web Push con servidor, o nativos con Capacitor).
-3. **App nativa**: envolver con Capacitor para publicar en Play Store / App Store reutilizando este mismo código.
-4. **Métricas propias por área** (peso, ahorro, horas de estudio) con gráficos.
-5. **Asistente**: sugerir hábitos y metas según la rueda de la vida y las revisiones.
+1. **Tienda y accesorios** para la estatua, comprados con oro.
+2. **Sincronización**: cuenta + Supabase para tener los datos en varios dispositivos, y bandeja real para las propuestas de la comunidad.
+3. **Recordatorios garantizados** con la app cerrada (Web Push con servidor, o nativos con Capacitor).
+4. **App nativa**: envolver con Capacitor para publicar en Play Store / App Store reutilizando este mismo código.
+5. **Métricas propias por área** (peso, ahorro, horas de estudio) con gráficos.
+6. **Asistente**: sugerir hábitos y metas según la rueda de la vida y las revisiones.
