@@ -20,6 +20,7 @@ export function defaultSettings(): Settings {
     fontBody: 'figtree',
     weekStartsOn: 1,
     onboarded: false,
+    tourDone: false,
     modules: { ...DEFAULT_MODULES },
     focus: { workMin: 25, breakMin: 5 },
     wellbeing: { waterGoal: 8, sleepGoal: 8 },

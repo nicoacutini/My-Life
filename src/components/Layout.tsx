@@ -40,6 +40,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
             return (
               <button
                 key={key}
+                data-tour={`nav-${key}`}
                 onClick={() => navigate(to)}
                 className={`relative flex flex-col items-center gap-1 px-3 py-2 text-[11px] font-medium transition-colors ${isActive ? 'text-accent' : 'text-muted'}`}
                 aria-current={isActive ? 'page' : undefined}

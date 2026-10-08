@@ -2,7 +2,7 @@ import type { Template } from '../types';
 
 // Catálogo base de áreas. Las plantillas combinan estas piezas; el usuario después
 // puede agregar, renombrar, recolorear, desactivar o reordenar lo que quiera.
-type AreaDef = Template['areas'][number];
+export type AreaDef = Template['areas'][number];
 
 const A: Record<string, AreaDef> = {
   saludFisica: {
@@ -124,6 +124,9 @@ const A: Record<string, AreaDef> = {
     habits: [{ title: 'Tiempo 1 a 1 con cada hijo/a', frequency: { type: 'perWeek', times: 3 } }],
   },
 };
+
+/** Todas las áreas disponibles para armar el juego, en orden sugerido. */
+export const AREA_CATALOG: AreaDef[] = [A.saludFisica, A.saludMental, A.finanzas, A.relaciones, A.crecimiento, A.ocio, A.hogar, A.proposito, A.carrera, A.estudio, A.negocio, A.familia];
 
 export const TEMPLATES: Template[] = [
   {

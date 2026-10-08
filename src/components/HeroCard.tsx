@@ -23,7 +23,7 @@ export function HeroCard() {
           ? 'Todo cumplido. Hoy gana oro y vida.'
           : `${done} de ${total} misiones. Seguí así.`;
   return (
-    <button className="card mt-4 flex w-full items-center gap-3 p-3 transition-colors hover:bg-surface-2/60" onClick={() => navigate({ page: 'hero' })}>
+    <button data-tour="hero" className="card mt-4 flex w-full items-center gap-3 p-3 transition-colors hover:bg-surface-2/60" onClick={() => navigate({ page: 'hero' })}>
       <Statue look={heroLook(hero)} size="sm" />
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">

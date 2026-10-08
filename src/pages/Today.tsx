@@ -157,6 +157,7 @@ export function Today() {
         </ul>
       )}
 
+      <div data-tour="habits">
       <SectionTitle
         action={
           habitsToday.length > 0 ? (
@@ -175,6 +176,7 @@ export function Today() {
       >
         Hábitos
       </SectionTitle>
+      </div>
       {habitsToday.length === 0 ? (
         <Empty icon={Sprout} title="Sin hábitos para hoy" hint="Agregá hábitos desde cada área." />
       ) : (

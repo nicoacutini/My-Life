@@ -8,6 +8,7 @@ import { AreaIcon, SectionTitle, Sheet, Toggle } from '../components/ui';
 import { areaArt, heroArt } from '../lib/art';
 import { TEMPLATES } from '../data/templates';
 import { uid } from '../lib/id';
+import { navigate } from '../lib/router';
 import { clearState, exportJSON, parseImport } from '../lib/storage';
 import { makeInitialState, useStore } from '../store';
 import type { Area, FontBody, FontDisplay, HeroFigure, ModuleFlags, Reminders, Theme } from '../types';
@@ -410,6 +411,12 @@ export function Settings() {
             </button>
           ))}
         </div>
+      </div>
+
+      <SectionTitle>Recorrido</SectionTitle>
+      <div className="card p-4">
+        <p className="mb-3 text-xs text-muted">El paso a paso de la primera vez, por si querés volver a verlo.</p>
+        <button className="btn-ghost w-full" onClick={() => { dispatch({ type: 'SETTINGS', patch: { tourDone: false } }); navigate({ page: 'today' }); }}>Ver el recorrido de nuevo</button>
       </div>
 
       <SectionTitle>Datos</SectionTitle>

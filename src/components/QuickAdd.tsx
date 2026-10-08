@@ -30,6 +30,7 @@ export function QuickAdd() {
   return (
     <>
       <button
+        data-tour="quickadd"
         onClick={() => (open ? close() : setOpen(true))}
         className="fixed bottom-[calc(4.75rem+var(--safe-bottom))] right-4 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-accent text-accent-ink shadow-[0_6px_20px_rgba(0,0,0,0.18)] transition-transform active:scale-95 sm:right-[calc(50%-13rem)]"
         aria-label={open ? 'Cerrar' : 'Agregar'}

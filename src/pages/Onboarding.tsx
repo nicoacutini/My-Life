@@ -1,11 +1,13 @@
-import { CalendarDays, Leaf, MessageSquareQuote, Sparkles, Timer, Wallet, type LucideIcon } from 'lucide-react';
-import { AreaIcon } from '../components/ui';
+import { CalendarDays, Leaf, MessageSquareQuote, Plus, Shield, Sparkles, Timer, Wallet, type LucideIcon } from 'lucide-react';
+import { AreaForm } from '../components/forms';
+import { AreaIcon, Sheet } from '../components/ui';
 import { TORSO, areaArt, heroArt } from '../lib/art';
 import { useState } from 'react';
-import { TEMPLATES } from '../data/templates';
+import { AREA_CATALOG, TEMPLATES } from '../data/templates';
+import { uid } from '../lib/id';
 import { DEFAULT_MODULES } from '../lib/storage';
 import { useStore } from '../store';
-import type { HeroFigure, ModuleFlags } from '../types';
+import type { Area, HeroFigure, ModuleFlags } from '../types';
 
 const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string; desc: string }> = [
   { key: 'hero', icon: Sparkles, title: 'Tu personaje', desc: 'La escultura que tallás con lo que cumplís: oro si cumplís, grietas si no, premios si sostenés.' },
@@ -22,16 +24,32 @@ export function Onboarding() {
   const [name, setName] = useState('');
   const [figure, setFigure] = useState<HeroFigure | null>(null);
   const [templateId, setTemplateId] = useState('equilibrio');
-  const [enabled, setEnabled] = useState<string[] | null>(null);
+  const tplKeys = (id: string) => TEMPLATES.find((t) => t.id === id)!.areas.filter((a) => !a.optional).map((a) => a.key);
+  const [picked, setPicked] = useState<string[]>(() => tplKeys('equilibrio'));
+  const [mandatory, setMandatory] = useState<string[]>([]);
+  const [custom, setCustom] = useState<Area[]>([]);
+  const [customSheet, setCustomSheet] = useState(false);
   const [withSuggestions, setWithSuggestions] = useState(true);
   const [mods, setMods] = useState<ModuleFlags | null>(null);
-  const tpl = TEMPLATES.find((t) => t.id === templateId)!;
-  const keys = enabled ?? tpl.areas.filter((a) => !a.optional).map((a) => a.key);
+  const keys = picked;
+  const togglePick = (key: string) => {
+    setPicked(keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]);
+    if (keys.includes(key)) setMandatory(mandatory.filter((k) => k !== key));
+  };
+  const toggleMandatory = (key: string) => setMandatory(mandatory.includes(key) ? mandatory.filter((k) => k !== key) : [...mandatory, key]);
   // Propuesta según las áreas elegidas: si seguís Finanzas, sugerimos el módulo; si seguís Salud, Bienestar.
   const modules: ModuleFlags = mods ?? { ...DEFAULT_MODULES, finance: keys.includes('finanzas'), wellbeing: keys.includes('salud') };
 
   const finish = () => {
-    dispatch({ type: 'APPLY_TEMPLATE', templateId, enabledKeys: keys, withSuggestions });
+    const picks = [
+      ...AREA_CATALOG.filter((a) => keys.includes(a.key)).map((a) => ({
+        key: a.key,
+        mandatory: mandatory.includes(a.key),
+        area: { id: uid(), name: a.name, icon: a.icon, image: a.image ?? areaArt(a.key), color: a.color, description: a.description, order: 0, enabled: true, tag: a.key.split('-')[0] } as Area,
+      })),
+      ...custom.map((a) => ({ mandatory: mandatory.includes(a.id), area: a })),
+    ];
+    dispatch({ type: 'SETUP_GAME', templateId, picks, withSuggestions });
     const chosen: HeroFigure = figure ?? 'him';
     dispatch({ type: 'SETTINGS', patch: { name: name.trim(), address: chosen === 'her' ? 'f' : 'm', onboarded: true, modules } });
     dispatch({ type: 'HERO_SETTINGS', patch: { figure: chosen } });
@@ -105,7 +123,6 @@ export function Onboarding() {
               </button>
             ))}
           </div>
-          <p className="mt-3 text-xs text-muted">Después podés cambiarla desde Ajustes.</p>
           <div className="flex-1" />
           <div className="mt-6 flex gap-2">
             <button className="btn-ghost" onClick={() => setStep(1)}>Atrás</button>
@@ -117,12 +134,12 @@ export function Onboarding() {
       {step === 3 && (
         <div className="flex flex-1 flex-col">
           <h1 className="text-3xl">Elegí un punto de partida</h1>
-          <p className="mt-1 text-sm text-muted">Después podés cambiar todo desde Ajustes.</p>
+          <p className="mt-1 text-sm text-muted">Un conjunto de áreas para arrancar.</p>
           <div className="mt-5 space-y-2">
             {TEMPLATES.map((t) => (
               <button
                 key={t.id}
-                onClick={() => { setTemplateId(t.id); setEnabled(null); }}
+                onClick={() => { setTemplateId(t.id); setPicked(tplKeys(t.id)); setMandatory([]); }}
                 className={`card w-full p-4 transition-colors ${templateId === t.id ? 'border-accent bg-accent-soft/40' : ''}`}
               >
                 <div className="font-semibold">{t.name}</div>
@@ -142,45 +159,60 @@ export function Onboarding() {
 
       {step === 4 && (
         <div className="flex flex-1 flex-col">
-          <h1 className="text-3xl">Ajustá tus áreas</h1>
-          <p className="mt-1 text-sm text-muted">Desactivá las que no apliquen. Podés agregar más después.</p>
+          <h1 className="text-3xl">Armá tu juego</h1>
+          <p className="mt-1 text-sm text-muted">Elegí las áreas que vas a jugar. Marcá como obligatorias las que no se negocian: si un día no cumplís nada en una de ellas, tu estatua pierde vida.</p>
           <div className="mt-5 space-y-2">
-            {tpl.areas.map((a) => {
+            {[...AREA_CATALOG.map((a) => ({ key: a.key, name: a.name, description: a.description, icon: a.icon, image: a.image ?? areaArt(a.key), color: a.color })), ...custom.map((a) => ({ key: a.id, name: a.name, description: a.description ?? 'Área propia', icon: a.icon, image: a.image, color: a.color }))].map((a) => {
               const on = keys.includes(a.key);
+              const must = mandatory.includes(a.key);
               return (
-                <button
-                  key={a.key}
-                  onClick={() => setEnabled(on ? keys.filter((k) => k !== a.key) : [...keys, a.key])}
-                  className={`card flex w-full items-center gap-3 p-3 transition ${on ? '' : 'opacity-40'}`}
-                >
-                  <AreaIcon icon={a.icon} image={a.image ?? areaArt(a.key)} color={a.color} size="md" />
-                  <span className="flex-1">
-                    <span className="block font-semibold">{a.name}{a.optional && <span className="chip ml-1 bg-surface-2 align-middle text-muted">Opcional</span>}</span>
-                    <span className="block text-xs text-muted">{a.description}</span>
-                  </span>
-                  <span className={`toggle ${on ? 'toggle-on' : ''}`}><span className={`toggle-knob ${on ? 'translate-x-4' : ''}`} /></span>
-                </button>
+                <div key={a.key} className={`card transition ${on ? '' : 'opacity-50'}`}>
+                  <button onClick={() => togglePick(a.key)} className="flex w-full items-center gap-3 p-3" aria-pressed={on}>
+                    <AreaIcon icon={a.icon} image={a.image} color={a.color} size="md" />
+                    <span className="flex-1">
+                      <span className="block font-semibold">{a.name}</span>
+                      <span className="block text-xs text-muted">{a.description}</span>
+                    </span>
+                    <span className={`toggle ${on ? 'toggle-on' : ''}`}><span className={`toggle-knob ${on ? 'translate-x-4' : ''}`} /></span>
+                  </button>
+                  {on && (
+                    <div className="border-t border-line px-3 py-2">
+                      <button onClick={() => toggleMandatory(a.key)} className={`chip px-3 py-1 ${must ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`} aria-pressed={must}>
+                        <Shield size={11} /> {must ? 'Obligatoria' : 'Marcar obligatoria'}
+                      </button>
+                    </div>
+                  )}
+                </div>
               );
             })}
-            {tpl.areas.length === 0 && <p className="card p-4 text-sm text-muted">Vas a crear tus áreas desde Ajustes.</p>}
           </div>
-          {tpl.areas.length > 0 && (
-            <label className="mt-4 flex items-center gap-3 text-sm">
-              <input type="checkbox" checked={withSuggestions} onChange={(e) => setWithSuggestions(e.target.checked)} className="h-5 w-5" />
-              Incluir hábitos y metas sugeridas para cada área
-            </label>
-          )}
+          <button className="btn-ghost mt-3 w-full" onClick={() => setCustomSheet(true)}><Plus size={14} /> Agregar un área propia</button>
+          <label className="mt-4 flex items-center justify-center gap-3 text-sm">
+            <input type="checkbox" checked={withSuggestions} onChange={(e) => setWithSuggestions(e.target.checked)} className="h-5 w-5" />
+            Incluir hábitos y metas sugeridas
+          </label>
+          <p className="mt-2 text-xs text-muted">{keys.length} área{keys.length !== 1 ? 's' : ''} · {mandatory.length} obligatoria{mandatory.length !== 1 ? 's' : ''}</p>
           <div className="mt-6 flex gap-2">
             <button className="btn-ghost" onClick={() => setStep(3)}>Atrás</button>
-            <button className="btn-primary flex-1 py-3" onClick={() => setStep(5)}>Continuar</button>
+            <button className="btn-primary flex-1 py-3" onClick={() => setStep(5)} disabled={keys.length === 0}>Continuar</button>
           </div>
+          <Sheet open={customSheet} onClose={() => setCustomSheet(false)} title="Área propia">
+            <AreaForm
+              nextOrder={keys.length}
+              onSave={(area) => {
+                setCustom([...custom, area]);
+                setPicked([...keys, area.id]);
+                setCustomSheet(false);
+              }}
+            />
+          </Sheet>
         </div>
       )}
 
       {step === 5 && (
         <div className="flex flex-1 flex-col">
           <h1 className="text-3xl">¿Qué más querés tener a mano?</h1>
-          <p className="mt-1 text-sm text-muted">Nada es obligatorio. Todo se puede prender o apagar después.</p>
+          <p className="mt-1 text-sm text-muted">Nada es obligatorio.</p>
           <div className="mt-5 space-y-2">
             {MODULE_INFO.map((m) => {
               const on = modules[m.key];

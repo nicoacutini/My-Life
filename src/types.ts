@@ -258,6 +258,8 @@ export interface Settings {
   fontBody: FontBody;
   weekStartsOn: 0 | 1;
   onboarded: boolean;
+  /** Recorrido guiado de la primera vez ya visto. */
+  tourDone: boolean;
   modules: ModuleFlags;
   focus: { workMin: number; breakMin: number };
   wellbeing: { waterGoal: number; sleepGoal: number };

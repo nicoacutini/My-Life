@@ -1,4 +1,5 @@
 import { Layout } from './components/Layout';
+import { Tour } from './components/Tour';
 import { useRoute } from './lib/router';
 import { Agenda } from './pages/Agenda';
 import { AreaDetail } from './pages/AreaDetail';
@@ -15,7 +16,7 @@ import { useReminders } from './lib/reminders';
 import { useStore } from './store';
 
 export default function App() {
-  const { state } = useStore();
+  const { state, dispatch } = useStore();
   const route = useRoute();
   useReminders(state);
 
@@ -24,6 +25,7 @@ export default function App() {
   return (
     <Layout route={route}>
       {route.page === 'today' && <Today />}
+      {route.page === 'today' && !state.settings.tourDone && <Tour onDone={() => dispatch({ type: 'SETTINGS', patch: { tourDone: true } })} />}
       {route.page === 'agenda' && <Agenda initialDate={route.date} />}
       {route.page === 'areas' && <Areas />}
       {route.page === 'area' && <AreaDetail key={route.id} id={route.id} />}

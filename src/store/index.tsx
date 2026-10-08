@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
 import type { Area, AppState, CalendarEvent, CheckIn, FinanceCategory, FocusSession, Goal, Habit, HeroSettings, JournalEntry, ModuleFlags, Quote, Reward, Settings, Task, Transaction, WellbeingDay } from '../types';
 import { closePendingDays, newHero } from '../lib/hero';
-import { TEMPLATES } from '../data/templates';
+import { AREA_CATALOG, TEMPLATES } from '../data/templates';
 import { areaArt } from '../lib/art';
 import { uid } from '../lib/id';
 import { todayISO } from '../lib/dates';
@@ -29,6 +29,7 @@ type Action =
   | { type: 'REPLACE'; state: AppState }
   | { type: 'SETTINGS'; patch: Partial<Settings> }
   | { type: 'APPLY_TEMPLATE'; templateId: string; enabledKeys?: string[]; withSuggestions: boolean }
+  | { type: 'SETUP_GAME'; templateId: string; picks: Array<{ key?: string; area: Area; mandatory: boolean }>; withSuggestions: boolean }
   | { type: 'AREA_UPSERT'; area: Area }
   | { type: 'AREA_DELETE'; id: string }
   | { type: 'AREA_MOVE'; id: string; dir: -1 | 1 }
@@ -96,6 +97,35 @@ function reducer(state: AppState, action: Action): AppState {
         }
       });
       return { ...state, settings: { ...state.settings, templateId: tpl.id }, areas, habits, goals, tasks: [], checkIns: [], journal: [], events: [], focusSessions: [] };
+    }
+    case 'SETUP_GAME': {
+      // Armar el juego: áreas elegidas del catálogo o propias, con las obligatorias marcadas.
+      const now = new Date().toISOString();
+      const habits: Habit[] = [];
+      const goals: Goal[] = [];
+      const areas: Area[] = action.picks.map((p, i) => ({ ...p.area, order: i, enabled: true }));
+      if (action.withSuggestions) {
+        action.picks.forEach((p) => {
+          const def = p.key ? AREA_CATALOG.find((a) => a.key === p.key) : undefined;
+          if (!def) return;
+          const first = def.habits?.[0];
+          if (first && habits.length < 5) habits.push({ id: uid(), areaId: p.area.id, title: first.title, frequency: first.frequency, log: {}, createdAt: now });
+          def.goals?.forEach((g) => goals.push({ id: uid(), areaId: p.area.id, title: g, status: 'active', milestones: [], createdAt: now }));
+        });
+      }
+      const mandatoryAreaIds = action.picks.filter((p) => p.mandatory).map((p) => p.area.id);
+      return {
+        ...state,
+        settings: { ...state.settings, templateId: action.templateId, hero: { ...state.settings.hero, mandatoryAreaIds } },
+        areas,
+        habits,
+        goals,
+        tasks: [],
+        checkIns: [],
+        journal: [],
+        events: [],
+        focusSessions: [],
+      };
     }
     case 'AREA_UPSERT':
       return { ...state, areas: upsert(state.areas, action.area) };
