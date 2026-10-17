@@ -332,3 +332,6 @@ input[type='checkbox'] { accent-color: var(--c-accent); }
 @keyframes dust-rise { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 15% { opacity: 0.9; } 100% { transform: translateY(-260px) translateX(12px) scale(1); opacity: 0; } }
 .acc-name { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4), 0 -1px 1px rgba(60, 40, 0, 0.35); }
 @media (prefers-reduced-motion: reduce) { .acc-dust span, .statue-glow-strong { animation: none !important; } }
+
+/* Imagen que se funde con el fondo (sin cortes contra el degradé del estudio) */
+.fade-bottom { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 98%); mask-image: linear-gradient(180deg, #000 55%, transparent 98%); }

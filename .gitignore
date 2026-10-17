@@ -3,3 +3,7 @@ dist/
 dev-dist/
 *.log
 dist-artifact
+dist-cloudtest
+.env
+.env.local
+.env.*.local

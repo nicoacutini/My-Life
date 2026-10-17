@@ -274,8 +274,8 @@ interface Store {
 
 const Ctx = createContext<Store | null>(null);
 
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, () => loadState() ?? makeInitialState());
+export function StoreProvider({ children, initial }: { children: ReactNode; initial?: AppState }) {
+  const [state, dispatch] = useReducer(reducer, undefined, () => initial ?? loadState() ?? makeInitialState());
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {

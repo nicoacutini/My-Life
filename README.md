@@ -64,6 +64,26 @@ Cada una trae hábitos y metas sugeridas (opcionales) en `src/data/templates.ts`
 
 Dirección "calma editorial": fondo papel cálido, títulos en **Fraunces** (serif) y texto en **Figtree**, un único acento verde salvia y neutros con matiz cálido. Los emojis quedan solo como ícono de cada área (son una elección personal); todo lo demás usa íconos de línea. Modo claro y oscuro definidos por tokens en `src/index.css` (`--c-bg`, `--c-surface`, `--c-ink`, `--c-accent`, etc.): para cambiar la paleta alcanza con editar ese bloque. Las fuentes están autoalojadas en `public/fonts` (licencia OFL), así la app funciona offline y sin depender de Google. Las animaciones respetan `prefers-reduced-motion`.
 
+## Cuentas (login)
+
+Cada persona entra con su email y contraseña, y su progreso queda en su cuenta: empieza de cero, se sincroniza entre sus dispositivos y no se mezcla con el de nadie. Al cerrar sesión no queda nada en el dispositivo.
+
+- **Cómo funciona**: Supabase (login + Postgres). Cada cuenta tiene una fila en `user_state` con todo su progreso. Las políticas de seguridad de la base hacen que cada persona solo pueda leer y escribir lo suyo.
+- **Sincronización**: los cambios se guardan en el dispositivo al instante y suben a la cuenta un segundo después. Sin conexión sigue funcionando y sube todo al volver. Al volver a la app, trae lo que se haya hecho en otro dispositivo.
+- **Progreso de antes de las cuentas**: si el dispositivo tenía datos sin cuenta, al crear la cuenta se ofrece pasarlos o empezar de cero.
+- **Ayudanos a ayudarte**: con cuenta, las propuestas llegan a la tabla `proposals` (Supabase → Table Editor).
+- **Borrar la cuenta**: desde Ajustes → Datos. Borra el acceso y el progreso.
+
+Puesta en marcha (una sola vez):
+
+1. Crear un proyecto en [supabase.com](https://supabase.com) (plan gratis).
+2. SQL Editor → pegar `supabase/schema.sql` → Run.
+3. Authentication → URL Configuration: Site URL `https://my-life-dusky.vercel.app` y en Redirect URLs agregar `https://my-life-*.vercel.app/**` y `http://localhost:3020/**`.
+4. Authentication → Sign In / Providers → Email: para la beta conviene desactivar "Confirm email" (el mail gratis de Supabase permite muy pocos envíos por hora). Para producción, configurar un SMTP propio (por ejemplo Resend) y volver a activarlo.
+5. Copiar la URL del proyecto y la clave pública (anon o publishable) en Vercel → Settings → Environment Variables como `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`, y volver a desplegar. Para desarrollo local, copiarlas en un `.env` (ver `.env.example`).
+
+Sin esas dos variables la app funciona como antes, sin login y con todo en el dispositivo.
+
 ## Correr el proyecto
 
 ```bash
@@ -88,13 +108,13 @@ src/
   pages/            Onboarding, Today, Agenda, Areas, AreaDetail, Progress (Wheel + Review), More, Finance, Focus, Settings
 ```
 
-- **Sin backend**: todo vive en `localStorage` bajo la clave `my-life:v1`. Los reducers son funciones puras, por lo que migrar a una base de datos o a sincronización en la nube es cambiar `lib/storage.ts` y el provider.
-- **Sin dependencias pesadas**: React 19, Tailwind 4, lucide-react y vite-plugin-pwa. Nada más.
+- **Backend mínimo**: sin cuentas, todo vive en `localStorage` (`my-life:v1`). Con cuentas, cada usuario tiene su copia local (`my-life:v1:u:<id>`) y su fila en Supabase; la puerta de entrada y la sincronización están en `components/Account.tsx` y `lib/cloud.ts`. Los reducers son funciones puras y no saben nada de la nube.
+- **Sin dependencias pesadas**: React 19, Tailwind 4, lucide-react, vite-plugin-pwa y, para las cuentas, solo las piezas de login y base de datos de Supabase.
 - **Mobile first**: ancho máximo de 448 px, navegación inferior, safe areas de iOS, tema claro/oscuro/sistema.
 
 ## Roadmap
 
-1. **Sincronización**: cuenta + Supabase para tener los datos en varios dispositivos, y bandeja real para las propuestas de la comunidad.
+1. **Entrar con Google y Apple**, además de email y contraseña.
 2. **Recordatorios garantizados** con la app cerrada (Web Push con servidor, o nativos con Capacitor).
 3. **App nativa**: envolver con Capacitor para publicar en Play Store / App Store reutilizando este mismo código.
 4. **Métricas propias por área** (peso, ahorro, horas de estudio) con gráficos.

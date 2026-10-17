@@ -2,8 +2,16 @@ import { DEFAULT_CATEGORIES } from '../data/finance';
 import type { AppState, HeroSettings, ModuleFlags, Settings } from '../types';
 import { uid } from './id';
 
-const KEY = 'my-life:v1';
+const BASE_KEY = 'my-life:v1';
 const LEGACY_KEY = 'life-os:v1';
+// Con cuentas, cada usuario tiene su propia copia local: así nadie arranca con los datos de otro.
+let KEY = BASE_KEY;
+let scoped = false;
+
+export function setStorageScope(userId: string | null): void {
+  KEY = userId ? `${BASE_KEY}:u:${userId}` : BASE_KEY;
+  scoped = !!userId;
+}
 
 export const DEFAULT_MODULES: ModuleFlags = { calendar: true, quotes: true, wellbeing: false, finance: false, focus: true, hero: true };
 
@@ -80,7 +88,7 @@ export function migrate(raw: unknown): AppState | null {
 export function loadState(): AppState | null {
   try {
     // Migración del nombre anterior: si no hay datos nuevos, se leen los viejos y se guardan con la clave nueva.
-    const raw = localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY);
+    const raw = localStorage.getItem(KEY) ?? (scoped ? null : localStorage.getItem(LEGACY_KEY));
     if (!raw) return null;
     const state = migrate(JSON.parse(raw));
     if (state && !localStorage.getItem(KEY)) localStorage.setItem(KEY, raw);
@@ -101,6 +109,25 @@ export function saveState(state: AppState): void {
 export function clearState(): void {
   try {
     localStorage.removeItem(KEY);
+    if (!scoped) localStorage.removeItem(LEGACY_KEY);
+  } catch {
+    /* noop */
+  }
+}
+
+/** Datos guardados en este dispositivo antes de tener cuenta (para ofrecer pasarlos a la cuenta). */
+export function loadDeviceState(): AppState | null {
+  try {
+    const raw = localStorage.getItem(BASE_KEY) ?? localStorage.getItem(LEGACY_KEY);
+    return raw ? migrate(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearDeviceState(): void {
+  try {
+    localStorage.removeItem(BASE_KEY);
     localStorage.removeItem(LEGACY_KEY);
   } catch {
     /* noop */

@@ -61,8 +61,7 @@ export function Onboarding() {
       {step === 0 ? (
         <div className="flex flex-1 flex-col">
           <div className="relative -mt-[var(--safe-top)] aspect-[4/3] w-full overflow-hidden">
-            <img src={TORSO} alt="" className="h-full w-full object-cover object-center" fetchPriority="high" />
-            <div className="absolute inset-x-0 bottom-0 h-1/2" style={{ background: 'linear-gradient(180deg, transparent, var(--c-bg))' }} />
+            <img src={TORSO} alt="" className="fade-bottom h-full w-full object-cover object-center" fetchPriority="high" />
           </div>
           <div className="flex flex-1 flex-col items-center px-6 pb-8">
             <p className="eyebrow">My Life</p>

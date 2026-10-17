@@ -1,9 +1,11 @@
-import { CalendarDays, ChevronDown, ChevronUp, Download, Leaf, MessageSquareQuote, Pencil, Plus, Shield, Sparkles, Timer, Trash2, Upload, Wallet, type LucideIcon } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, CloudOff, KeyRound, LogOut, ChevronUp, Download, Leaf, MessageSquareQuote, Pencil, Plus, Shield, Sparkles, Timer, Trash2, Upload, Wallet, type LucideIcon } from 'lucide-react';
 import { LIKE_TAGS, suggestedRewards } from '../lib/hero';
 import { useRef, useState } from 'react';
 import { AreaForm } from '../components/forms';
 import { AreaPicker } from '../components/AreaPicker';
 import { useConfirm } from '../components/Confirm';
+import { useAccount } from '../components/Account';
+import { sendProposalToCloud } from '../lib/cloud';
 import { GoogleConnect } from '../components/GoogleConnect';
 import { ensurePermission, showNotification } from '../lib/reminders';
 import { AreaIcon, SectionTitle, Sheet, Toggle } from '../components/ui';
@@ -84,6 +86,8 @@ function NumberField({ label, value, min, max, step = 1, onChange, suffix }: { l
 export function Settings() {
   const { state, dispatch, modules } = useStore();
   const { ask, notify } = useConfirm();
+  const account = useAccount();
+  const [newPass, setNewPass] = useState<string | null>(null);
   const [areaSheet, setAreaSheet] = useState<Area | 'new' | null>(null);
   const [newQuote, setNewQuote] = useState('');
   const [newReward, setNewReward] = useState('');
@@ -96,6 +100,15 @@ export function Settings() {
     const p: Proposal = { id: uid(), kind: propKind, text, date: new Date().toISOString().slice(0, 10) };
     dispatch({ type: 'SETTINGS', patch: { community: { ...s.community, proposals: [p, ...s.community.proposals].slice(0, 50) } } });
     setPropText('');
+    if (account) {
+      try {
+        await sendProposalToCloud(p, s.community.interests);
+        notify('Gracias. La recibimos y la vamos a leer.');
+        return;
+      } catch {
+        /* sin conexión: se comparte como antes */
+      }
+    }
     const body = `Propuesta para My Life (${PROPOSAL_KINDS.find((k) => k.id === p.kind)?.label}):\n${text}\n\nMe interesa de lo que viene: ${s.community.interests.map((i) => ROADMAP.find((r) => r.id === i)?.title).filter(Boolean).join(', ') || 'nada marcado'}`;
     try {
       if (navigator.share) await navigator.share({ title: 'Propuesta para My Life', text: body });
@@ -144,6 +157,45 @@ export function Settings() {
   return (
     <div>
       <h1 className="text-2xl">Ajustes</h1>
+
+      {account && (
+        <>
+          <SectionTitle>Cuenta</SectionTitle>
+          <div className="card space-y-3 p-4">
+            <div>
+              <p className="text-sm font-medium">{account.email}</p>
+              <p className={`mt-1 inline-flex items-center gap-1 text-xs ${account.status === 'offline' ? 'text-warn' : 'text-muted'}`}>
+                {account.status === 'offline' ? <CloudOff size={12} /> : <Check size={12} />}
+                {account.status === 'offline' ? 'Sin conexión. Se guarda en tu cuenta cuando vuelva.' : account.status === 'saving' ? 'Guardando en tu cuenta…' : 'Todo guardado en tu cuenta.'}
+              </p>
+            </div>
+            {newPass === null ? (
+              <div className="grid grid-cols-2 gap-2">
+                <button className="btn-ghost" onClick={() => setNewPass('')}><KeyRound size={16} /> Contraseña</button>
+                <button className="btn-ghost" onClick={() => void account.signOut()}><LogOut size={16} /> Cerrar sesión</button>
+              </div>
+            ) : (
+              <form
+                className="space-y-2"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (newPass.length < 8) return notify('La contraseña tiene que tener al menos 8 caracteres.');
+                  const err = await account.changePassword(newPass);
+                  if (err) return notify(err);
+                  setNewPass(null);
+                  notify('Listo, tu contraseña cambió.');
+                }}
+              >
+                <input className="input" type="password" autoComplete="new-password" value={newPass} onChange={(e) => setNewPass(e.target.value)} placeholder="Nueva contraseña, mínimo 8" aria-label="Nueva contraseña" autoFocus />
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" className="btn-ghost" onClick={() => setNewPass(null)}>Cancelar</button>
+                  <button type="submit" className="btn-primary">Guardar</button>
+                </div>
+              </form>
+            )}
+          </div>
+        </>
+      )}
 
       <SectionTitle>Perfil</SectionTitle>
       <div className="card space-y-3 p-4">
@@ -507,7 +559,9 @@ export function Settings() {
 
       <SectionTitle>Datos</SectionTitle>
       <div className="card space-y-2 p-4">
-        <p className="text-xs text-muted">Tus datos viven solo en este dispositivo. Exportá un respaldo para moverlos o guardarlos.</p>
+        <p className="text-xs text-muted">
+          {account ? 'Tus datos se guardan en tu cuenta y te siguen a cualquier dispositivo. También podés bajar un respaldo.' : 'Tus datos viven solo en este dispositivo. Exportá un respaldo para moverlos o guardarlos.'}
+        </p>
         <div className="grid grid-cols-2 gap-2">
           <button className="btn-ghost" onClick={doExport}><Download size={16} /> Exportar</button>
           <button className="btn-ghost" onClick={() => fileRef.current?.click()}><Upload size={16} /> Importar</button>
@@ -516,7 +570,7 @@ export function Settings() {
         <button
           className="btn-danger w-full"
           onClick={async () => {
-            if (await ask('¿Borrar TODO y volver a empezar? No se puede deshacer.', { ok: 'Borrar todo', danger: true })) {
+            if (await ask(account ? '¿Borrar TODO y volver a empezar? Se borra también de tu cuenta y no se puede deshacer.' : '¿Borrar TODO y volver a empezar? No se puede deshacer.', { ok: 'Borrar todo', danger: true })) {
               clearState();
               dispatch({ type: 'REPLACE', state: makeInitialState() });
               window.location.hash = '';
@@ -525,6 +579,21 @@ export function Settings() {
         >
           Reiniciar todo
         </button>
+        {account && (
+          <button
+            className="w-full pt-2 text-xs text-muted underline-offset-4 hover:underline"
+            onClick={async () => {
+              if (!(await ask('¿Borrar tu cuenta? Se borra tu progreso, tu personaje y tu acceso. No se puede deshacer.', { ok: 'Borrar mi cuenta', danger: true }))) return;
+              try {
+                await account.deleteAccount();
+              } catch {
+                notify('No pudimos borrar la cuenta. Revisá la conexión y probá de nuevo.');
+              }
+            }}
+          >
+            Borrar mi cuenta
+          </button>
+        )}
       </div>
 
       <SectionTitle>Instalar en el celular</SectionTitle>
@@ -534,7 +603,7 @@ export function Settings() {
         <p className="mt-2 text-xs text-muted">Funciona sin conexión una vez instalada.</p>
       </div>
 
-      <p className="mt-8 text-center text-xs text-faint">My Life v0.4 · Tu vida, en un solo lugar.</p>
+      <p className="mt-8 text-center text-xs text-faint">My Life v0.5 · Tu vida, en un solo lugar.</p>
 
       <Sheet open={areaSheet !== null} onClose={() => setAreaSheet(null)} title={areaSheet === 'new' ? 'Nueva área' : 'Editar área'}>
         {areaSheet === 'new' ? (
