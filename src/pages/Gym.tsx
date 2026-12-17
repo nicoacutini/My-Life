@@ -345,6 +345,7 @@ function TodayTab() {
 function DayRow({ day, onEdit, index, total }: { day: RoutineDay; onEdit: () => void; index: number; total: number }) {
   const { dispatch } = useStore();
   const [open, setOpen] = useState(false);
+  const cover = day.exercises.find((e) => e.ref && hasArt(e.ref));
   return (
     <>
       <div className="flex items-center gap-3 p-3">
@@ -354,10 +355,14 @@ function DayRow({ day, onEdit, index, total }: { day: RoutineDay; onEdit: () => 
             <button className="p-0.5 text-faint disabled:opacity-30" disabled={index === total - 1} onClick={() => dispatch({ type: 'GYM_DAY_MOVE', id: day.id, dir: 1 })} aria-label="Bajar"><ChevronDown size={14} /></button>
           </div>
         )}
-        <button className="min-w-0 flex-1 text-left" onClick={() => setOpen(!open)} aria-expanded={open}>
-          {day.weekday !== undefined && <span className="eyebrow block">{WEEKDAY_LONG[day.weekday]}</span>}
-          <span className="block truncate font-semibold">{day.name}{day.provisional ? ' · provisional' : ''}</span>
-          <span className="block truncate text-xs text-muted">{day.exercises.map((e) => e.name).join(' · ') || 'Sin ejercicios'}</span>
+        <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => setOpen(!open)} aria-expanded={open}>
+          {cover && <ExerciseImage refKey={cover.ref} className="h-12 w-[72px] shrink-0 rounded-lg" />}
+          <span className="min-w-0 flex-1">
+            {day.weekday !== undefined && <span className="eyebrow block">{WEEKDAY_LONG[day.weekday]}</span>}
+            <span className="block truncate font-semibold">{day.name}{day.provisional ? ' · provisional' : ''}</span>
+            <span className="block truncate text-xs text-muted">{day.exercises.length ? `${day.exercises.length} ${day.exercises.length === 1 ? 'ejercicio' : 'ejercicios'} · ${day.exercises.map((e) => e.name).join(' · ')}` : 'Sin ejercicios'}</span>
+          </span>
+          <ChevronDown size={15} className={`shrink-0 text-faint transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
         <button className="rounded-full p-2 text-muted hover:text-accent" onClick={onEdit} aria-label={`Editar ${day.name}`}><Pencil size={15} /></button>
       </div>

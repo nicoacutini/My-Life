@@ -490,7 +490,7 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <button className="btn-ghost py-2 text-xs" onClick={() => addSet(e.exId, true)}><Flame size={13} /> Aproximación</button>
                   <button className="btn-ghost py-2 text-xs" onClick={() => addSet(e.exId)}><Plus size={13} /> Serie extra</button>
-                  <button className="btn-ghost py-2 text-xs" onClick={() => setSwap(e)}><Repeat2 size={13} /> Cambiar por hoy</button>
+                  <button className="btn-ghost py-2 text-xs" onClick={() => setSwap(e)}><Repeat2 size={13} /> Sustituir</button>
                   <button className="btn-ghost py-2 text-xs" onClick={() => patchEntry(e.exId, { status: skipped ? undefined : 'skipped' })}><SkipForward size={13} /> {skipped ? 'Retomar' : 'Saltear hoy'}</button>
                 </div>
                 {pe && !pe.hold && (
