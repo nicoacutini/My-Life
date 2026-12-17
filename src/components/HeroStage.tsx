@@ -30,13 +30,15 @@ export function HeroStage() {
   return (
     <section data-tour="hero" className="relative -mx-4 mt-1 flex flex-col items-center">
       {state.settings.hero.figure === 'him' ? <Statue3D look={look} className="h-[min(64vw,270px)] w-full max-w-md" fallback={fallback} onTap={open} /> : <div className="mt-2">{fallback}</div>}
-      <button className="glass relative z-10 -mt-5 flex items-center gap-4 rounded-full py-2 pl-5 pr-3 text-xs" onClick={open} aria-label="Ver tu personaje">
-        <span className="inline-flex items-center gap-1"><Heart size={13} className={dead ? 'text-danger' : hero.hp < 35 ? 'text-warn' : 'text-accent'} /> <span className="tabular-nums font-semibold">{hero.hp}</span></span>
-        <span className="inline-flex items-center gap-1"><Sparkles size={13} className="text-accent" /> Nv <span className="font-semibold">{levelFor(hero.xp)}</span></span>
-        <span className="inline-flex items-center gap-1"><Coins size={13} className="text-accent" /> <span className="tabular-nums font-semibold">{hero.gold}</span></span>
-        <ChevronRight size={15} className="text-faint" />
+      <button className="glass relative z-10 -mt-5 flex flex-col items-center rounded-[1.4rem] px-5 py-2 text-xs" onClick={open} aria-label="Ver tu personaje">
+        <span className="flex items-center gap-4">
+          <span className="inline-flex items-center gap-1"><Heart size={13} className={dead ? 'text-danger' : hero.hp < 35 ? 'text-warn' : 'text-accent'} /> <span className="tabular-nums font-semibold">{hero.hp}</span></span>
+          <span className="inline-flex items-center gap-1"><Sparkles size={13} className="text-accent" /> Nv <span className="font-semibold">{levelFor(hero.xp)}</span></span>
+          <span className="inline-flex items-center gap-1"><Coins size={13} className="text-accent" /> <span className="tabular-nums font-semibold">{hero.gold}</span></span>
+          <ChevronRight size={15} className="-mr-2 text-faint" />
+        </span>
+        <span className={`mt-0.5 text-[11px] ${pendingMandatory.length || dead ? 'text-warn' : 'text-muted'}`}>{line}</span>
       </button>
-      <p className={`on-scene mt-2 text-xs ${pendingMandatory.length || dead ? 'text-warn' : 'text-muted'}`}>{line}</p>
     </section>
   );
 }
