@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { exerciseByKey } from '../../data/exercises';
 import { EXERCISE_INFO } from '../../data/exerciseInfo';
 import { burst, haptic } from '../../lib/celebrate';
-import { bestsBefore, effective, entriesOf, exerciseHistory, fmtClock, fmtRest, kindOf, parseTarget, recordsOf, sideLabel } from '../../lib/gym';
+import { bestsBefore, effective, entriesOf, exerciseHistory, fmtClock, fmtRest, kindOf, olympicBar, parseTarget, platesPerSide, recordsOf, sideLabel } from '../../lib/gym';
 import { uid } from '../../lib/id';
 import { useWakeLock } from '../../lib/wakeLock';
 import { chime, setSoundEnabled } from '../../lib/sound';
@@ -379,6 +379,18 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
                     </div>
                   );
                 })}
+                {olympicBar(e.ref) && (() => {
+                  // Discos por lado para la próxima serie con peso (barra olímpica de 20 kg).
+                  const s = sets.find((x) => !x.done && x.weight) ?? sets.filter((x) => x.weight).slice(-1)[0];
+                  const p = s?.weight ? platesPerSide(s.weight) : null;
+                  if (!p) return null;
+                  return (
+                    <p className="mt-2 text-center text-xs text-muted">
+                      {p.plates.length ? `${String(s!.weight).replace('.', ',')} kg = barra de 20 + ${p.plates.map((x) => String(x).replace('.', ',')).join(' + ')} por lado` : `${String(s!.weight).replace('.', ',')} kg = solo la barra`}
+                      {p.rest ? ` (faltan ${String(p.rest).replace('.', ',')} kg)` : ''}
+                    </p>
+                  );
+                })()}
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <button className="btn-ghost py-2 text-xs" onClick={() => addSet(e.exId, true)}><Flame size={13} /> Aproximación</button>
                   <button className="btn-ghost py-2 text-xs" onClick={() => addSet(e.exId)}><Plus size={13} /> Serie extra</button>

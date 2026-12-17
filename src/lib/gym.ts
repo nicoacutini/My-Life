@@ -281,3 +281,27 @@ export function workoutRecords(gym: GymState, w: Workout): Array<{ name: string;
   }
   return out;
 }
+
+/* ---------- Discos por lado ---------- */
+
+const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
+
+/** ¿Se carga con discos en una barra olímpica de 20 kg? */
+export function olympicBar(ref?: string): boolean {
+  const eq = ref ? EXERCISE_INFO[ref]?.equipment ?? '' : '';
+  return /^Barra( y|$)/.test(eq);
+}
+
+/** Discos por lado para llegar a un peso total con barra de 20 kg (lo más cercano por debajo). */
+export function platesPerSide(total: number, bar = 20): { plates: number[]; rest: number } | null {
+  if (!total || total < bar) return null;
+  let side = (total - bar) / 2;
+  const plates: number[] = [];
+  for (const p of PLATES) {
+    while (side >= p - 1e-9) {
+      plates.push(p);
+      side -= p;
+    }
+  }
+  return { plates, rest: Math.round(side * 2 * 100) / 100 };
+}
