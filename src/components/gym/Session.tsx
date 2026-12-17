@@ -15,7 +15,7 @@ import { Sheet } from '../ui';
 import { ExerciseImage } from './ExerciseImage';
 import { ExercisePicker } from './DayForm';
 
-type Rest = { until: number; min: number; max?: number; label: string };
+type Rest = { until: number; min: number; max?: number; label: string; next?: string };
 
 export function Session({ workout, day, onFinished }: { workout: Workout; day?: RoutineDay; onFinished?: (id: string) => void }) {
   const { state, dispatch } = useStore();
@@ -78,11 +78,23 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
     return entries.find((e) => e.exId !== exId && planEx(e.exId)?.superset === ss && counted(e));
   };
 
-  const startRest = (min: number, max: number | undefined, label: string) => {
+  const startRest = (min: number, max: number | undefined, label: string, next?: string) => {
     if (!min) return;
     restFired.current = false;
-    setRest({ until: Date.now() + min * 1000, min, max, label });
+    setRest({ until: Date.now() + min * 1000, min, max, label, next });
   };
+
+  // Al pasar solo al siguiente ejercicio, la pantalla baja hasta él.
+  const scrollTo = useRef<string | null>(null);
+  const autoOpen = (exId: string | null) => {
+    scrollTo.current = exId;
+    setOpen(exId);
+  };
+  useEffect(() => {
+    if (!open || scrollTo.current !== open) return;
+    scrollTo.current = null;
+    requestAnimationFrame(() => document.getElementById(`ex-${open}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }, [open]);
 
   const toggleSet = (e: WorkoutEntry, i: number, el: HTMLElement, extra?: Partial<WorkoutSet>) => {
     const sets = workout.sets[e.exId] ?? [];
@@ -108,22 +120,40 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
       const pDone = pSets[effIdx]?.done;
       if (!pDone) {
         // Primera mitad de la superserie: sin descanso, directo al otro ejercicio.
-        setOpen(partner.exId);
+        autoOpen(partner.exId);
         setHint(`Superserie: ahora ${partner.name}`);
         setTimeout(() => setHint(null), 2600);
         return;
       }
+      // Par completo: descanso y vuelta al primero de la superserie, si quedan series.
       const r = plan?.rest?.superset ?? [60, 90];
-      startRest(r[0], r[1], 'Descanso de superserie');
-    } else {
-      startRest(pe?.rest ?? (kindOf(e) === 'time' ? 60 : 90), pe?.restMax, 'Descanso');
+      const pair = [e, partner].sort((a, b) => entries.indexOf(a) - entries.indexOf(b));
+      const left = pair.filter((x) => (workout.sets[x.exId] ?? []).filter((y, j) => !y.warmup && !(x.exId === e.exId && j === i)).some((y) => !y.done));
+      if (left.length) {
+        autoOpen(left[0].exId);
+        startRest(r[0], r[1], 'Descanso de superserie', `Sigue: ${left[0].name}, serie ${effIdx + 2}`);
+      } else {
+        const next = nextExercise([e.exId, partner.exId]);
+        autoOpen(next?.exId ?? null);
+        startRest(r[0], r[1], 'Descanso de superserie', next ? `Sigue: ${next.name}` : 'Último ejercicio terminado');
+      }
+      return;
     }
     const remaining = sets.filter((x, j) => j !== i && !x.warmup && !x.done);
-    if (!remaining.length && !partner) {
-      const next = entries.find((x) => x.exId !== e.exId && counted(x) && !(workout.sets[x.exId] ?? []).filter((y) => !y.warmup).every((y) => y.done));
-      setOpen(next?.exId ?? null);
+    let nextLabel: string | undefined;
+    if (!remaining.length) {
+      const next = nextExercise([e.exId]);
+      autoOpen(next?.exId ?? null);
+      nextLabel = next ? `Sigue: ${next.name}` : 'Último ejercicio terminado';
+    } else {
+      const nx = sets.find((x, j) => j > i && !x.warmup && !x.done) ?? remaining[0];
+      nextLabel = `Sigue: serie ${effIdx + 2}${nx.weight ? ` · ${String(nx.weight).replace('.', ',')} kg` : ''}`;
     }
+    startRest(pe?.rest ?? (kindOf(e) === 'time' ? 60 : 90), pe?.restMax, 'Descanso', nextLabel);
   };
+
+  const nextExercise = (skip: string[]) =>
+    entries.find((x) => !skip.includes(x.exId) && counted(x) && !(workout.sets[x.exId] ?? []).filter((y) => !y.warmup).every((y) => y.done));
 
   const addSet = (exId: string, warmup = false) => {
     const sets = workout.sets[exId] ?? [];
@@ -258,6 +288,7 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
             <span className="flex flex-col leading-tight">
               <span className="text-[11px] text-muted">{rest.label}{rest.max ? ` · ${rest.min}–${rest.max} s` : ''}</span>
               <span className="text-lg font-semibold tabular-nums">{fmtClock(restLeft)}</span>
+              {rest.next && <span className="max-w-[9.5rem] truncate text-[11px] text-muted">{rest.next}</span>}
             </span>
             <button className="chip bg-surface-2 px-3 py-1 text-muted" onClick={() => setRest({ ...rest, until: rest.until + 30000 })}>+30 s</button>
             <button className="rounded-full p-1.5 text-muted" onClick={() => setRest(null)} aria-label="Saltar descanso"><X size={16} /></button>
@@ -307,7 +338,7 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
     };
     let effN = 0;
     return (
-      <div className={`card overflow-hidden transition-opacity ${(exDone || skipped) && !isOpen ? 'opacity-60' : ''} ${hold ? 'opacity-70' : ''}`}>
+      <div id={`ex-${e.exId}`} className={`card scroll-mt-4 overflow-hidden transition-opacity ${(exDone || skipped) && !isOpen ? 'opacity-60' : ''} ${hold ? 'opacity-70' : ''}`}>
         <button className="flex w-full items-center gap-3 p-3 text-left" onClick={() => setOpen(isOpen ? null : e.exId)} aria-expanded={isOpen}>
           <ExerciseImage refKey={e.ref} className="h-12 w-[72px] shrink-0 rounded-lg" />
           <span className="min-w-0 flex-1">

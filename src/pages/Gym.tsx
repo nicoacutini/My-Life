@@ -1,5 +1,5 @@
 import { CalendarCheck, Check, ChevronDown, ChevronUp, ClipboardPaste, Download, Dumbbell, FileJson, Pencil, Play, Plus, ShieldAlert, Target } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useConfirm } from '../components/Confirm';
 import { DayForm, PasteForm } from '../components/gym/DayForm';
 import { ExerciseDetail } from '../components/gym/ExerciseDetail';
@@ -15,6 +15,7 @@ import { Empty, PageHeader, SectionTitle, Sheet } from '../components/ui';
 import { dayOfWeek, todayISO } from '../lib/dates';
 import { activeWorkout, dayFor, fmtRest, sideLabel, weekCompliance, WEEKDAY_LONG } from '../lib/gym';
 import { newWorkout } from '../lib/gymBasics';
+import { exerciseArt, hasArt } from '../lib/art';
 import { exportTraining } from '../lib/trainingImport';
 import { haptic } from '../lib/celebrate';
 import { uid } from '../lib/id';
@@ -29,8 +30,26 @@ const TABS: Array<[Exclude<GymTab, 'ejercicio'>, string]> = [
   ['biblioteca', 'Biblioteca'],
 ];
 
+// En el gimnasio suele no haber señal: la primera vez que se abre la Rutina se bajan las imágenes
+// de los ejercicios del plan, y el service worker las guarda para usarlas sin conexión.
+let warmed = '';
+function useWarmArt(refs: string[]) {
+  useEffect(() => {
+    const key = refs.join(',');
+    if (!refs.length || warmed === key) return;
+    warmed = key;
+    const run = () => {
+      refs.filter(hasArt).forEach((r) => exerciseArt(r).frames.forEach((u) => fetch(u, { priority: 'low' } as RequestInit).catch(() => {})));
+    };
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
+    if (ric) ric(run);
+    else setTimeout(run, 1500);
+  }, [refs]);
+}
+
 export function Gym({ tab, id }: { tab: GymTab; id?: string }) {
   const { state } = useStore();
+  useWarmArt(Array.from(new Set(state.gym.days.flatMap((d) => d.exercises.map((e) => e.ref).filter((r): r is string => !!r)))));
   const [summary, setSummary] = useState<string | null>(null);
   const current = activeWorkout(state.gym.workouts);
   if (tab === 'ejercicio' && id) return <ExerciseDetail id={id} />;
