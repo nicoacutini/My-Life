@@ -159,5 +159,6 @@ src/
 4. **Entrar con Google y Apple**, además de email y contraseña.
 5. **Recordatorios garantizados** con la app cerrada (Web Push con servidor, o nativos con Capacitor).
 6. **App nativa**: envolver con Capacitor para publicar en Play Store / App Store reutilizando este mismo código.
-7. **Métricas propias por área** (peso, ahorro, horas de estudio) con gráficos.
-8. **Asistente**: sugerir hábitos, metas y ajustes de la rutina según el historial.
+7. **Métricas propias por área** (ahorro, horas de estudio) con gráficos; el peso y la cintura ya están en la Rutina.
+8. **Tri-series y circuitos**: hoy las superseries son de a dos ejercicios.
+9. **Asistente**: sugerir hábitos, metas y ajustes de la rutina según el historial.
