@@ -33,3 +33,16 @@ export function areaArt(key?: string): string | undefined {
   const base = key.split('-')[0];
   return AREA_ART.find((a) => a.key === base)?.src;
 }
+
+/** Medallones en 3D (Blender): gira y flota en loop. Solo las áreas que ya tienen render. */
+const AREA_LOOPS = new Set(['salud']);
+export function areaLoop(image?: string): { webm: string; mp4: string } | undefined {
+  const key = image?.match(/\/art\/areas\/([a-z]+)\.jpg$/)?.[1];
+  if (!key || !AREA_LOOPS.has(key)) return undefined;
+  return { webm: `${B}/art/areas3d/${key}.webm`, mp4: `${B}/art/areas3d/${key}.mp4` };
+}
+
+/** Foto del ejercicio: cuadro 0 (inicio) o 1 (fin del movimiento). */
+export function exerciseImg(key: string, frame: 0 | 1): string {
+  return `${B}/art/gym/${key}-${frame}.jpg`;
+}

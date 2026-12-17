@@ -4,6 +4,7 @@ import { AreaForm, GoalForm, HabitForm, TaskForm } from '../components/forms';
 import { AreaIcon, Checkbox, Empty, ProgressBar, Sheet } from '../components/ui';
 import { daysUntil, formatShort, lastNDays, todayISO, WEEKDAY_SHORT, dayOfWeek } from '../lib/dates';
 import { describeFrequency, isDueOn, streak } from '../lib/habits';
+import { areaLoop } from '../lib/art';
 import { navigate } from '../lib/router';
 import { useConfirm } from '../components/Confirm';
 import { useStore } from '../store';
@@ -51,7 +52,7 @@ export function AreaDetail({ id }: { id: string }) {
       </div>
       <div className="card mt-3 p-4">
         <div className="flex flex-col items-center gap-2">
-          <AreaIcon icon={area.icon} image={area.image} color={area.color} size="xl" />
+          <AreaIcon icon={area.icon} image={area.image} color={area.color} size={area.image ? '2xl' : 'xl'} float loop={areaLoop(area.image)} />
           <div>
             <h1 className="text-2xl">{area.name}</h1>
             {area.description && <p className="text-sm text-muted">{area.description}</p>}

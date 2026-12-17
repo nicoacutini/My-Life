@@ -1,55 +1,32 @@
-import { CalendarDays, Leaf, MessageSquareQuote, Plus, Shield, Sparkles, Timer, Wallet, type LucideIcon } from 'lucide-react';
-import { AreaForm } from '../components/forms';
-import { AreaIcon, Sheet } from '../components/ui';
+import { AreaIcon } from '../components/ui';
 import { TORSO, areaArt, heroArt } from '../lib/art';
 import { useState } from 'react';
-import { AREA_CATALOG, TEMPLATES } from '../data/templates';
+import { AREA_CATALOG } from '../data/templates';
 import { uid } from '../lib/id';
 import { DEFAULT_MODULES } from '../lib/storage';
 import { useStore } from '../store';
 import type { Area, HeroFigure, ModuleFlags } from '../types';
-
-const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string; desc: string }> = [
-  { key: 'hero', icon: Sparkles, title: 'Tu personaje', desc: 'La escultura que tallás con lo que cumplís: oro si cumplís, grietas si no, premios si sostenés.' },
-  { key: 'calendar', icon: CalendarDays, title: 'Agenda', desc: 'Reuniones, turnos y recordatorios con hora.' },
-  { key: 'focus', icon: Timer, title: 'Modo enfoque', desc: 'Bloques de trabajo sin distracciones (Pomodoro).' },
-  { key: 'quotes', icon: MessageSquareQuote, title: 'Frase del día', desc: 'Una frase corta, elegida según lo que estés trabajando.' },
-  { key: 'wellbeing', icon: Leaf, title: 'Bienestar', desc: 'Agua, sueño y energía en una fila, sin vueltas.' },
-  { key: 'finance', icon: Wallet, title: 'Finanzas', desc: 'Gastos, ingresos y presupuesto del mes.' },
-];
 
 export function Onboarding() {
   const { dispatch } = useStore();
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const [figure, setFigure] = useState<HeroFigure | null>(null);
-  const [templateId, setTemplateId] = useState('equilibrio');
-  const tplKeys = (id: string) => TEMPLATES.find((t) => t.id === id)!.areas.filter((a) => !a.optional).map((a) => a.key);
-  const [picked, setPicked] = useState<string[]>(() => tplKeys('equilibrio'));
-  const [mandatory, setMandatory] = useState<string[]>([]);
-  const [custom, setCustom] = useState<Area[]>([]);
-  const [customSheet, setCustomSheet] = useState(false);
-  const [withSuggestions, setWithSuggestions] = useState(true);
-  const [mods, setMods] = useState<ModuleFlags | null>(null);
+  const [picked, setPicked] = useState<string[]>(['salud', 'mente', 'carrera']);
   const keys = picked;
-  const togglePick = (key: string) => {
-    setPicked(keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]);
-    if (keys.includes(key)) setMandatory(mandatory.filter((k) => k !== key));
-  };
-  const toggleMandatory = (key: string) => setMandatory(mandatory.includes(key) ? mandatory.filter((k) => k !== key) : [...mandatory, key]);
-  // Propuesta según las áreas elegidas: si seguís Finanzas, sugerimos el módulo; si seguís Salud, Bienestar.
-  const modules: ModuleFlags = mods ?? { ...DEFAULT_MODULES, finance: keys.includes('finanzas'), wellbeing: keys.includes('salud') };
+  const togglePick = (key: string) => setPicked(keys.includes(key) ? keys.filter((k) => k !== key) : [...keys, key]);
+  // Lo básico: personaje y frase del día. Lo demás se suma después desde Más.
+  const modules: ModuleFlags = { ...DEFAULT_MODULES, calendar: false, focus: false, wellbeing: false, finance: false, quotes: true, hero: true, gym: keys.includes('salud') };
 
   const finish = () => {
     const picks = [
       ...AREA_CATALOG.filter((a) => keys.includes(a.key)).map((a) => ({
         key: a.key,
-        mandatory: mandatory.includes(a.key),
+        mandatory: false,
         area: { id: uid(), name: a.name, icon: a.icon, image: a.image ?? areaArt(a.key), color: a.color, description: a.description, order: 0, enabled: true, tag: a.key.split('-')[0] } as Area,
       })),
-      ...custom.map((a) => ({ mandatory: mandatory.includes(a.id), area: a })),
     ];
-    dispatch({ type: 'SETUP_GAME', templateId, picks, withSuggestions });
+    dispatch({ type: 'SETUP_GAME', templateId: 'equilibrio', picks, withSuggestions: true });
     const chosen: HeroFigure = figure ?? 'him';
     dispatch({ type: 'SETTINGS', patch: { name: name.trim(), address: chosen === 'her' ? 'f' : 'm', onboarded: true, modules } });
     dispatch({ type: 'HERO_SETTINGS', patch: { figure: chosen } });
@@ -100,7 +77,7 @@ export function Onboarding() {
       ) : (
       <div className="flex flex-1 flex-col px-5 pb-8 pt-[calc(2rem+var(--safe-top))]">
       <div className="mb-6 flex gap-1">
-        {[2, 3, 4, 5].map((i) => (
+        {[2, 3].map((i) => (
           <div key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-accent' : 'bg-line'}`} />
         ))}
       </div>
@@ -132,104 +109,30 @@ export function Onboarding() {
 
       {step === 3 && (
         <div className="flex flex-1 flex-col">
-          <h1 className="text-3xl">Elegí un punto de partida</h1>
-          <p className="mt-1 text-sm text-muted">Un conjunto de áreas para arrancar.</p>
-          <div className="mt-5 space-y-2">
-            {TEMPLATES.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => { setTemplateId(t.id); setPicked(tplKeys(t.id)); setMandatory([]); }}
-                className={`card w-full p-4 transition-colors ${templateId === t.id ? 'border-accent bg-accent-soft/40' : ''}`}
-              >
-                <div className="font-semibold">{t.name}</div>
-                <div className="text-sm text-muted">{t.tagline}</div>
-                <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-                  {t.areas.filter((a) => !a.optional).map((a) => <AreaIcon key={a.key} icon={a.icon} image={a.image ?? areaArt(a.key)} color={a.color} size="sm" />)}
-                </div>
-              </button>
-            ))}
-          </div>
-          <div className="mt-6 flex gap-2">
-            <button className="btn-ghost" onClick={() => setStep(2)}>Atrás</button>
-            <button className="btn-primary flex-1 py-3" onClick={() => setStep(4)}>Continuar</button>
-          </div>
-        </div>
-      )}
-
-      {step === 4 && (
-        <div className="flex flex-1 flex-col">
-          <h1 className="text-3xl">Armá tu juego</h1>
-          <p className="mt-1 text-sm text-muted">Elegí las áreas que vas a jugar. Marcá como obligatorias las que no se negocian: si un día no cumplís nada en una de ellas, tu estatua pierde vida.</p>
-          <div className="mt-5 space-y-2">
-            {[...AREA_CATALOG.map((a) => ({ key: a.key, name: a.name, description: a.description, icon: a.icon, image: a.image ?? areaArt(a.key), color: a.color })), ...custom.map((a) => ({ key: a.id, name: a.name, description: a.description ?? 'Área propia', icon: a.icon, image: a.image, color: a.color }))].map((a) => {
+          <h1 className="text-3xl">¿Por dónde empezás?</h1>
+          <p className="mt-1 text-sm text-muted">Elegí las áreas que vas a trabajar primero. Tres alcanzan; después sumás las que quieras.</p>
+          <ul className="mt-6 grid grid-cols-3 gap-x-2 gap-y-4">
+            {AREA_CATALOG.map((a, i) => {
               const on = keys.includes(a.key);
-              const must = mandatory.includes(a.key);
               return (
-                <div key={a.key} className={`card transition ${on ? '' : 'opacity-50'}`}>
-                  <button onClick={() => togglePick(a.key)} className="flex w-full items-center gap-3 p-3" aria-pressed={on}>
-                    <AreaIcon icon={a.icon} image={a.image} color={a.color} size="md" />
-                    <span className="flex-1">
-                      <span className="block font-semibold">{a.name}</span>
-                      <span className="block text-xs text-muted">{a.description}</span>
+                <li key={a.key}>
+                  <button type="button" onClick={() => togglePick(a.key)} className="flex w-full flex-col items-center gap-1.5" aria-pressed={on}>
+                    <span className={`rounded-full p-0.5 transition ${on ? 'ring-2 ring-accent' : 'opacity-45 grayscale'}`}>
+                      <AreaIcon icon={a.icon} image={a.image ?? areaArt(a.key)} color={a.color} size="xl" float={on} i={i} />
                     </span>
-                    <span className={`toggle ${on ? 'toggle-on' : ''}`}><span className={`toggle-knob ${on ? 'translate-x-4' : ''}`} /></span>
+                    <span className={`text-center text-xs font-semibold leading-tight ${on ? 'text-ink' : 'text-muted'}`}>{a.name}</span>
                   </button>
-                  {on && (
-                    <div className="border-t border-line px-3 py-2">
-                      <button onClick={() => toggleMandatory(a.key)} className={`chip px-3 py-1 ${must ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted'}`} aria-pressed={must}>
-                        <Shield size={11} /> {must ? 'Obligatoria' : 'Marcar obligatoria'}
-                      </button>
-                    </div>
-                  )}
-                </div>
+                </li>
               );
             })}
-          </div>
-          <button className="btn-ghost mt-3 w-full" onClick={() => setCustomSheet(true)}><Plus size={14} /> Agregar un área propia</button>
-          <label className="mt-4 flex items-center justify-center gap-3 text-sm">
-            <input type="checkbox" checked={withSuggestions} onChange={(e) => setWithSuggestions(e.target.checked)} className="h-5 w-5" />
-            Incluir hábitos y metas sugeridas
-          </label>
-          <p className="mt-2 text-xs text-muted">{keys.length} área{keys.length !== 1 ? 's' : ''} · {mandatory.length} obligatoria{mandatory.length !== 1 ? 's' : ''}</p>
-          <div className="mt-6 flex gap-2">
-            <button className="btn-ghost" onClick={() => setStep(3)}>Atrás</button>
-            <button className="btn-primary flex-1 py-3" onClick={() => setStep(5)} disabled={keys.length === 0}>Continuar</button>
-          </div>
-          <Sheet open={customSheet} onClose={() => setCustomSheet(false)} title="Área propia">
-            <AreaForm
-              nextOrder={keys.length}
-              onSave={(area) => {
-                setCustom([...custom, area]);
-                setPicked([...keys, area.id]);
-                setCustomSheet(false);
-              }}
-            />
-          </Sheet>
-        </div>
-      )}
-
-      {step === 5 && (
-        <div className="flex flex-1 flex-col">
-          <h1 className="text-3xl">¿Qué más querés tener a mano?</h1>
-          <p className="mt-1 text-sm text-muted">Nada es obligatorio.</p>
-          <div className="mt-5 space-y-2">
-            {MODULE_INFO.map((m) => {
-              const on = modules[m.key];
-              return (
-                <button key={m.key} onClick={() => setMods({ ...modules, [m.key]: !on })} className={`card flex w-full items-center gap-3 p-3 transition ${on ? '' : 'opacity-50'}`}>
-                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${on ? 'bg-accent-soft text-accent' : 'bg-surface-2 text-muted'}`}><m.icon size={18} strokeWidth={1.8} /></span>
-                  <span className="flex-1">
-                    <span className="block font-semibold">{m.title}</span>
-                    <span className="block text-xs text-muted">{m.desc}</span>
-                  </span>
-                  <span className={`toggle ${on ? 'toggle-on' : ''}`}><span className={`toggle-knob ${on ? 'translate-x-4' : ''}`} /></span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-6 flex gap-2">
-            <button className="btn-ghost" onClick={() => setStep(4)}>Atrás</button>
-            <button className="btn-primary flex-1 py-3" onClick={finish}>Listo, vamos</button>
+          </ul>
+          <div className="flex-1" />
+          <p className="mt-6 text-center text-xs text-muted">Agenda, finanzas, rutina de gimnasio y más se activan cuando quieras, desde Más.</p>
+          <div className="mt-4 flex gap-2">
+            <button className="btn-ghost" onClick={() => setStep(2)}>Atrás</button>
+            <button className="btn-primary flex-1 py-3" onClick={finish} disabled={keys.length === 0}>
+              {keys.length === 0 ? 'Elegí al menos una' : 'Listo, vamos'}
+            </button>
           </div>
         </div>
       )}

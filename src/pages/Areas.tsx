@@ -40,7 +40,7 @@ export function Areas() {
             return (
               <li key={a.id} className="rise" style={{ '--i': i } as React.CSSProperties}>
                 <button className="card flex w-full items-center gap-3 p-4 transition-colors hover:bg-surface-2/60" onClick={() => navigate({ page: 'area', id: a.id })}>
-                  <AreaIcon icon={a.icon} image={a.image} color={a.color} size="lg" />
+                  <AreaIcon icon={a.icon} image={a.image} color={a.color} size="lg" float i={i} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between">
                       <span className="truncate font-bold">{a.name}</span>

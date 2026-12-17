@@ -1,5 +1,6 @@
 import { X, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
+import { burst } from '../lib/celebrate';
 
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   useEffect(() => {
@@ -71,10 +72,11 @@ export function Checkbox({ checked, onChange, color = 'var(--c-accent)', label }
   const [pop, setPop] = useState(false);
   return (
     <button
-      onClick={() => {
+      onClick={(e) => {
         if (!checked) {
           setPop(true);
           setTimeout(() => setPop(false), 300);
+          burst(e.currentTarget);
         }
         onChange();
       }}
@@ -101,16 +103,23 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: () => v
 }
 
 /** Ícono de área: medallón de mármol si el área tiene imagen; si no, el emoji sobre su color. */
-export function AreaIcon({ icon, image, size = 'md' }: { icon: string; image?: string; color?: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' }) {
-  const dim = { xs: 'h-5 w-5', sm: 'h-8 w-8', md: 'h-10 w-10', lg: 'h-12 w-12', xl: 'h-20 w-20' }[size];
+export function AreaIcon({ icon, image, size = 'md', float, loop, i }: { icon: string; image?: string; color?: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'; float?: boolean; loop?: { webm: string; mp4: string }; i?: number }) {
+  const dim = { xs: 'h-5 w-5', sm: 'h-8 w-8', md: 'h-10 w-10', lg: 'h-12 w-12', xl: 'h-20 w-20', '2xl': 'h-36 w-36' }[size];
   if (image) {
     return (
-      <span className={`med ${dim}`} aria-hidden="true">
-        <img src={image} alt="" loading="lazy" decoding="async" />
+      <span className={`med ${dim} ${float ? 'med-float' : ''}`} style={i !== undefined ? ({ '--i': i } as React.CSSProperties) : undefined} aria-hidden="true">
+        {loop ? (
+          <video autoPlay muted loop playsInline poster={image} preload="metadata">
+            <source src={loop.webm} type="video/webm" />
+            <source src={loop.mp4} type="video/mp4" />
+          </video>
+        ) : (
+          <img src={image} alt="" loading="lazy" decoding="async" />
+        )}
       </span>
     );
   }
-  const cls = { xs: 'text-[11px] rounded-md', sm: 'text-base rounded-lg', md: 'text-xl rounded-xl', lg: 'text-2xl rounded-2xl', xl: 'text-4xl rounded-full' }[size];
+  const cls = { xs: 'text-[11px] rounded-md', sm: 'text-base rounded-lg', md: 'text-xl rounded-xl', lg: 'text-2xl rounded-2xl', xl: 'text-4xl rounded-full', '2xl': 'text-6xl rounded-full' }[size];
   return (
     <span className={`flex shrink-0 items-center justify-center ${dim} ${cls}`} style={{ backgroundColor: 'var(--c-accent-soft)' }}>
       {icon}

@@ -1,4 +1,4 @@
-import { CalendarDays, Check, ChevronDown, CloudOff, KeyRound, LogOut, ChevronUp, Download, Leaf, MessageSquareQuote, Pencil, Plus, Shield, Sparkles, Timer, Trash2, Upload, Wallet, type LucideIcon } from 'lucide-react';
+import { CalendarDays, Check, ChevronDown, ChevronUp, CloudOff, Download, Dumbbell, KeyRound, Leaf, LogOut, MessageSquareQuote, Pencil, Plus, Shield, Sparkles, Timer, Trash2, Upload, Wallet, type LucideIcon } from 'lucide-react';
 import { LIKE_TAGS, suggestedRewards } from '../lib/hero';
 import { useRef, useState } from 'react';
 import { AreaForm } from '../components/forms';
@@ -24,6 +24,7 @@ const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: stri
   { key: 'quotes', icon: MessageSquareQuote, title: 'Frase del día' },
   { key: 'wellbeing', icon: Leaf, title: 'Bienestar (agua, sueño, energía)' },
   { key: 'finance', icon: Wallet, title: 'Finanzas' },
+  { key: 'gym', icon: Dumbbell, title: 'Rutina de gimnasio' },
 ];
 
 const FONTS: Array<{ id: FontDisplay; name: string; family: string; desc: string; adjust?: number; tracking?: string; weight?: number }> = [

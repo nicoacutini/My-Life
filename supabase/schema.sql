@@ -25,6 +25,10 @@ create trigger user_state_touch
   for each row execute function public.touch_updated_at();
 
 alter table public.user_state enable row level security;
+-- Sin acceso anónimo: solo usuarios con sesión, y las políticas limitan a lo propio.
+revoke all on public.user_state from anon;
+grant select, insert, update, delete on public.user_state to authenticated;
+revoke all on function public.touch_updated_at() from public, anon, authenticated;
 
 drop policy if exists "user_state: leer lo propio" on public.user_state;
 create policy "user_state: leer lo propio" on public.user_state
@@ -55,6 +59,8 @@ create table if not exists public.proposals (
 );
 
 alter table public.proposals enable row level security;
+revoke all on public.proposals from anon;
+grant select, insert on public.proposals to authenticated;
 
 drop policy if exists "proposals: mandar" on public.proposals;
 create policy "proposals: mandar" on public.proposals

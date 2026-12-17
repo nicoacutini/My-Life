@@ -13,7 +13,7 @@ export function setStorageScope(userId: string | null): void {
   scoped = !!userId;
 }
 
-export const DEFAULT_MODULES: ModuleFlags = { calendar: true, quotes: true, wellbeing: false, finance: false, focus: true, hero: true };
+export const DEFAULT_MODULES: ModuleFlags = { calendar: true, quotes: true, wellbeing: false, finance: false, focus: true, hero: true, gym: false };
 
 export function defaultHeroSettings(): HeroSettings {
   return { figure: 'him', nickname: '', mandatoryAreaIds: [], rewards: [], likes: [], suggestions: true };
@@ -82,6 +82,7 @@ export function migrate(raw: unknown): AppState | null {
     wellbeing: d.wellbeing ?? {},
     focusSessions: d.focusSessions ?? [],
     hero: d.hero,
+    gym: { days: d.gym?.days ?? [], workouts: d.gym?.workouts ?? [], habitId: d.gym?.habitId },
   };
 }
 

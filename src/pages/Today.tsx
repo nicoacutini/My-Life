@@ -1,9 +1,11 @@
 import { CalendarDays, CheckCircle2, ChevronDown, Flame, Pencil, Plus, Sprout, Target, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { QuoteCard } from '../components/QuoteCard';
 import { WellbeingRow } from '../components/WellbeingRow';
 import { HeroCard } from '../components/HeroCard';
 import { HeroRecap } from '../components/HeroRecap';
+import { GymCard } from '../components/GymCard';
+import { DayComplete } from '../components/DayComplete';
 import { useConfirm } from '../components/Confirm';
 import { TaskForm } from '../components/forms';
 import { AreaIcon, Checkbox, Empty, SectionTitle, Sheet } from '../components/ui';
@@ -57,6 +59,13 @@ export function Today() {
   }, [state.habits, areas, today, week]);
 
   const doneToday = habitsToday.filter((h) => h.log[today]).length;
+  // Festejo: solo cuando el último hábito se cumple ahora (no al abrir la app con todo hecho).
+  const [party, setParty] = useState(false);
+  const prevDone = useRef(doneToday);
+  useEffect(() => {
+    if (habitsToday.length > 0 && doneToday === habitsToday.length && prevDone.current < habitsToday.length) setParty(true);
+    prevDone.current = doneToday;
+  }, [doneToday, habitsToday.length]);
   // Agrupados por área, en el orden de las áreas; dentro de cada grupo, pendientes primero.
   const habitGroups = areas
     .map((area) => ({ area, habits: habitsToday.filter((h) => h.areaId === area.id).sort((a, b) => Number(!!a.log[today]) - Number(!!b.log[today])) }))
@@ -85,6 +94,8 @@ export function Today() {
       {modules.quotes && <QuoteCard date={today} />}
       {modules.hero && <HeroCard />}
       {modules.hero && <HeroRecap />}
+      {modules.gym && <GymCard />}
+      {party && <DayComplete name={state.settings.name} onClose={() => setParty(false)} />}
 
       {modules.wellbeing && <WellbeingRow date={today} />}
 

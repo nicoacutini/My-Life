@@ -22,7 +22,7 @@ Es una PWA (Progressive Web App): se abre desde el navegador, se instala en el c
 
 ## Módulos opcionales
 
-Se eligen en el onboarding y se prenden o apagan desde Ajustes. Nada es obligatorio.
+El onboarding es corto: nombre, energía de tu estatua y las áreas por donde empezás. Arranca con lo básico (personaje y frase del día, más la Rutina si elegiste Salud); el resto se activa cuando quieras desde **Más → Podés sumar** o desde Ajustes. Nada es obligatorio.
 
 | Módulo | Qué suma |
 | --- | --- |
@@ -31,6 +31,7 @@ Se eligen en el onboarding y se prenden o apagan desde Ajustes. Nada es obligato
 | 🌿 **Bienestar** | Una fila en Hoy con agua, sueño y energía. Promedios en la revisión semanal. |
 | 💸 **Finanzas** | Gastos e ingresos, categorías editables con presupuesto mensual, balance del mes. |
 | 🎯 **Modo enfoque** | Pomodoro ligado a una tarea, sobrevive a cambios de pantalla y recargas, registra los bloques terminados. |
+| 🏋️ **Rutina** | Tu rutina del gimnasio por días: ejercicios de un catálogo de 80 (con foto de inicio y fin del movimiento) o propios, series, repeticiones, peso y descanso. Entrenás serie por serie con el peso de la última vez precargado y un contador de descanso que vibra al terminar. Al terminar se cumple solo el hábito "Entrenar". Datos en `state.gym`, catálogo en `src/data/exercises.ts`. |
 | 🗿 **Tu personaje** | El juego: cierre diario automático, resumen de lo que pasó mientras no estabas, aviso de la tarde si queda una obligatoria sin cumplir. Reglas en `src/lib/hero.ts`. |
 
 ## Uso diario
@@ -62,7 +63,7 @@ Cada una trae hábitos y metas sugeridas (opcionales) en `src/data/templates.ts`
 
 ## Diseño
 
-Dirección "calma editorial": fondo papel cálido, títulos en **Fraunces** (serif) y texto en **Figtree**, un único acento verde salvia y neutros con matiz cálido. Los emojis quedan solo como ícono de cada área (son una elección personal); todo lo demás usa íconos de línea. Modo claro y oscuro definidos por tokens en `src/index.css` (`--c-bg`, `--c-surface`, `--c-ink`, `--c-accent`, etc.): para cambiar la paleta alcanza con editar ese bloque. Las fuentes están autoalojadas en `public/fonts` (licencia OFL), así la app funciona offline y sin depender de Google. Las animaciones respetan `prefers-reduced-motion`.
+Mármol de Carrara con vetas de oro (kintsugi) flotando en un estudio blanco infinito: títulos en **Cormorant Garamond**, texto en **Figtree**, oro como único acento. Cada área tiene su medallón esculpido; los que ya tienen versión 3D (Blender, ver `scripts/blender/`) giran y flotan en loop. Cumplir algo suelta chispas de oro con una vibración corta, y completar el día tiene su festejo. Íconos de línea para todo lo demás. Modo claro y oscuro definidos por tokens en `src/index.css` (`--c-bg`, `--c-surface`, `--c-ink`, `--c-accent`, etc.): para cambiar la paleta alcanza con editar ese bloque. Las fuentes están autoalojadas en `public/fonts` (licencia OFL), así la app funciona offline y sin depender de Google. Las animaciones respetan `prefers-reduced-motion`.
 
 ## Cuentas (login)
 

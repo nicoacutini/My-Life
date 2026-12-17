@@ -151,6 +151,53 @@ export interface FocusSession {
   completedAt: string;
 }
 
+/* ---------- Rutina ---------- */
+
+export interface RoutineExercise {
+  id: ID;
+  /** Clave del catálogo (imagen y consejo). Vacía si es un ejercicio propio. */
+  ref?: string;
+  name: string;
+  sets: number;
+  /** Repeticiones objetivo: "10", "8-12", "30 s". */
+  reps: string;
+  /** Peso sugerido en kg. */
+  weight?: number;
+  /** Descanso entre series, en segundos. */
+  rest?: number;
+  notes?: string;
+}
+
+export interface RoutineDay {
+  id: ID;
+  name: string;
+  exercises: RoutineExercise[];
+}
+
+export interface WorkoutSet {
+  reps?: number;
+  weight?: number;
+  done: boolean;
+}
+
+export interface Workout {
+  id: ID;
+  date: string;
+  dayId: ID;
+  dayName: string;
+  /** Series registradas, por id de ejercicio de la rutina. */
+  sets: Record<ID, WorkoutSet[]>;
+  startedAt: string;
+  finishedAt?: string;
+}
+
+export interface GymState {
+  days: RoutineDay[];
+  workouts: Workout[];
+  /** Hábito que se marca solo al terminar un entrenamiento. */
+  habitId?: ID;
+}
+
 /* ---------- Frases ---------- */
 
 export interface Quote {
@@ -192,6 +239,8 @@ export interface ModuleFlags {
   finance: boolean;
   focus: boolean;
   hero: boolean;
+  /** Rutina de gimnasio: días, ejercicios y registro de cada entrenamiento. */
+  gym: boolean;
 }
 
 /* ---------- Personaje ---------- */
@@ -301,6 +350,7 @@ export interface AppState {
   wellbeing: Record<string, WellbeingDay>;
   focusSessions: FocusSession[];
   hero?: HeroState;
+  gym: GymState;
 }
 
 /** Plantilla de configuración inicial. Sirve de punto de partida, luego se edita libremente. */

@@ -34,6 +34,15 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2}'],
+        // Fotos de ejercicios y videos 3D: se bajan cuando se usan y quedan guardados, no en la instalación.
+        globIgnores: ['**/art/gym/**', '**/art/areas3d/**'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/art/gym/') || url.pathname.startsWith('/art/areas3d/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'art-extra', expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 180 }, rangeRequests: true },
+          },
+        ],
       },
     }),
   ],
