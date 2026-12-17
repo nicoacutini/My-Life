@@ -78,6 +78,7 @@ type Action =
   | { type: 'GYM_STEPS_SET'; date: string; value: StepsDay }
   | { type: 'GYM_STEPS_GOAL'; goal: number }
   | { type: 'GYM_PLAN_PATCH'; patch: Partial<TrainingPlan> }
+  | { type: 'GYM_EXPORTED'; at: string }
   | { type: 'GYM_PHOTO_ADD'; photo: BodyPhoto }
   | { type: 'GYM_PHOTO_DELETE'; id: string };
 
@@ -285,6 +286,8 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, gym: { ...state.gym, workouts: state.gym.workouts.filter((w) => w.id !== action.id) } };
     case 'GYM_IMPORT':
       return applyTrainingImport(state, action.file).state;
+    case 'GYM_EXPORTED':
+      return { ...state, gym: { ...state.gym, lastExportAt: action.at } };
     case 'GYM_PLAN_PATCH':
       return { ...state, gym: { ...state.gym, plan: { id: 'plan', name: 'Mi plan', goals: [], rules: [], ...(state.gym.plan ?? {}), ...action.patch } } };
     case 'GYM_STEPS_GOAL': {

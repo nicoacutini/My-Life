@@ -91,6 +91,20 @@ function TodayTab() {
   const sorted = days.slice().sort((a, b) => (((a.weekday ?? 9) + 6) % 7) - (((b.weekday ?? 9) + 6) % 7));
   const wc = weekCompliance(state.gym, today, state.settings.weekStartsOn, today);
 
+  const doExport = () => {
+    const blob = new Blob([JSON.stringify(exportTraining(state), null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `my-life-entrenamiento-${today}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    dispatch({ type: 'GYM_EXPORTED', at: new Date().toISOString() });
+    notify('Plan e historial descargados. Ese archivo se puede volver a importar sin duplicar nada.');
+  };
+  // Sin cuenta, los datos viven solo en este teléfono: un aviso suave para guardar un respaldo.
+  const sinceExport = workouts.filter((w) => w.finishedAt && w.source !== 'import' && (!state.gym.lastExportAt || w.finishedAt > state.gym.lastExportAt)).length;
+
   const start = (day: RoutineDay) => {
     dispatch({ type: 'GYM_WORKOUT_SAVE', workout: newWorkout(day, today, uid()) });
     haptic(20);
@@ -163,6 +177,17 @@ function TodayTab() {
       </div>
 
       <StepsCard compact />
+
+      {sinceExport >= 3 && (
+        <div className="card mt-3 flex items-center gap-3 p-3 text-left">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warn-soft text-warn"><Download size={18} /></span>
+          <span className="min-w-0 flex-1 text-sm">
+            <span className="block font-semibold">Guardá un respaldo</span>
+            <span className="block text-xs text-muted">{sinceExport} entrenamientos nuevos viven solo en este teléfono.</span>
+          </span>
+          <button className="btn-ghost shrink-0 px-3 py-1.5 text-xs" onClick={doExport}>Exportar</button>
+        </div>
+      )}
 
       {wc.total > 0 && (
         <button className="card mt-3 flex w-full items-center gap-3 p-3 text-left" onClick={() => navigate({ page: 'gym', tab: 'progreso' })}>
@@ -239,19 +264,7 @@ function TodayTab() {
           </li>
         ))}
       </ul>
-      <button
-        className="btn-ghost mt-4 w-full py-2.5 text-xs"
-        onClick={() => {
-          const blob = new Blob([JSON.stringify(exportTraining(state), null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `my-life-entrenamiento-${today}.json`;
-          a.click();
-          URL.revokeObjectURL(url);
-          notify('Plan e historial descargados. Ese archivo se puede volver a importar sin duplicar nada.');
-        }}
-      >
+      <button className="btn-ghost mt-4 w-full py-2.5 text-xs" onClick={doExport}>
         <Download size={14} /> Exportar plan e historial (JSON)
       </button>
       {sheets()}

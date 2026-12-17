@@ -292,6 +292,8 @@ export interface GymState {
   stepsHabitId?: ID;
   /** Fotos de evolución: acá los datos; la imagen vive solo en el dispositivo (IndexedDB). */
   photos?: BodyPhoto[];
+  /** Última vez que se exportó el plan y el historial (para recordar el respaldo). */
+  lastExportAt?: string;
 }
 
 /* ---------- Frases ---------- */
