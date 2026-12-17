@@ -2,13 +2,15 @@ import { CircleAlert, Share2, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { haptic } from '../../lib/celebrate';
+import { heroArt } from '../../lib/art';
+import { heroLook } from '../../lib/hero';
 import { effective, entriesOf, fmtKg, pendingCount, workoutRecords, workoutVolume } from '../../lib/gym';
 import { navigate } from '../../lib/router';
 import { useStore } from '../../store';
 
 /** Cierre del entrenamiento: duración, series, volumen y récords. */
 export function WorkoutSummary({ id, onClose }: { id: string; onClose: () => void }) {
-  const { state } = useStore();
+  const { state, isDark } = useStore();
   const [copied, setCopied] = useState(false);
   const w = state.gym.workouts.find((x) => x.id === id);
   useEffect(() => {
@@ -31,6 +33,13 @@ export function WorkoutSummary({ id, onClose }: { id: string; onClose: () => voi
         ))}
       </div>
       <div className="day-done-card w-full max-w-sm px-6 text-center">
+        {state.settings.modules.hero && state.hero && (
+          // Tu estatua, con el brillo del trabajo hecho.
+          <div className="relative mx-auto mb-2 h-36 w-28" aria-hidden="true">
+            <div className="statue-glow-strong absolute inset-0" />
+            <img src={heroArt(state.settings.hero.figure, heroLook(state.hero), isDark)} alt="" className="statue-img relative h-full w-full object-contain" />
+          </div>
+        )}
         <p className="eyebrow">Entrenamiento completo</p>
         <h2 className="display mt-2 text-4xl leading-tight">{w.dayName}</h2>
         <div className="mx-auto mt-4 h-px w-12 bg-accent/70" />
