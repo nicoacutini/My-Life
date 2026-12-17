@@ -1,5 +1,6 @@
 import { exerciseByKey } from '../data/exercises';
 import { ILLUSTRATED_KEYS } from '../data/illustrated';
+import { ANIMATED_KEYS } from '../data/animated';
 
 // Arte de la marca: esculturas de mármol con vetas de oro, flotando en un estudio blanco infinito.
 // El torso es la imagen de marca; cada área tiene su propio fragmento como medallón.
@@ -50,15 +51,21 @@ export function areaLoop(image?: string): { webm: string; mp4: string; poster: s
 
 /** Ejercicios con ilustración propia (maniquí de mármol, Blender). El resto usa la foto de free-exercise-db. */
 export const ILLUSTRATED = new Set<string>(ILLUSTRATED_KEYS);
+export const ANIMATED = new Set<string>(ANIMATED_KEYS);
 
 export interface ExerciseArt {
   frames: [string, string];
+  /** Movimiento completo en loop (WebP animado, fondo transparente). */
+  loop?: string;
   kind: 'ilustracion' | 'foto';
   credit: string;
 }
 
 /** Imágenes de un ejercicio: inicio y fin del movimiento, con su fuente. */
 export function exerciseArt(key: string): ExerciseArt {
+  if (ANIMATED.has(key)) {
+    return { frames: [`${B}/art/ex3d/${key}-0.webp`, `${B}/art/ex3d/${key}-1.webp`], loop: `${B}/art/ex3d/${key}.webp`, kind: 'ilustracion', credit: 'Animación 3D original de My Life, hecha en Blender.' };
+  }
   if (ILLUSTRATED.has(key)) {
     return { frames: [`${B}/art/ex/${key}-0.jpg`, `${B}/art/ex/${key}-1.jpg`], kind: 'ilustracion', credit: 'Ilustración original de My Life, hecha en Blender.' };
   }
@@ -68,7 +75,7 @@ export function exerciseArt(key: string): ExerciseArt {
 /** ¿Hay imagen para este ejercicio? (ilustración propia o foto de la base libre). */
 export function hasArt(key: string): boolean {
   const def = exerciseByKey(key);
-  return ILLUSTRATED.has(key) || (!!def && !def.noImage && !def.own);
+  return ANIMATED.has(key) || ILLUSTRATED.has(key) || (!!def && !def.noImage && !def.own);
 }
 
 /** Foto del ejercicio: cuadro 0 (inicio) o 1 (fin del movimiento). */

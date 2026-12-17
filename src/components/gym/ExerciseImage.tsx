@@ -4,8 +4,11 @@ import { createPortal } from 'react-dom';
 import { exerciseByKey } from '../../data/exercises';
 import { exerciseArt, hasArt } from '../../lib/art';
 
-/** Imagen del ejercicio: alterna inicio y fin del movimiento. Con `zoom`, al tocarla se amplía. */
-export function ExerciseImage({ refKey, className = '', zoom = false, name }: { refKey?: string; className?: string; zoom?: boolean; name?: string }) {
+/**
+ * Imagen del ejercicio. Con animación 3D: el maniquí sin fondo, quieto en miniatura y en movimiento
+ * cuando se ve grande (`zoom` o `animate`). Si no, alterna inicio y fin. Con `zoom`, al tocarla se amplía.
+ */
+export function ExerciseImage({ refKey, className = '', zoom = false, animate, name }: { refKey?: string; className?: string; zoom?: boolean; animate?: boolean; name?: string }) {
   const [open, setOpen] = useState(false);
   const def = exerciseByKey(refKey);
   if (!def || def.noImage || !hasArt(def.key)) {
@@ -16,7 +19,11 @@ export function ExerciseImage({ refKey, className = '', zoom = false, name }: { 
     );
   }
   const art = exerciseArt(def.key);
-  const inner = (
+  const moving = (animate ?? zoom) && art.loop;
+  const box = art.loop ? 'ex3d' : 'ex-anim';
+  const inner = art.loop ? (
+    <img src={moving ? art.loop : art.frames[0]} alt="" loading="lazy" decoding="async" />
+  ) : (
     <>
       <img src={art.frames[0]} alt="" loading="lazy" decoding="async" />
       <img src={art.frames[1]} alt="" loading="lazy" decoding="async" />
@@ -24,14 +31,14 @@ export function ExerciseImage({ refKey, className = '', zoom = false, name }: { 
   );
   if (!zoom) {
     return (
-      <span className={`ex-anim block ${className}`} aria-hidden="true">
+      <span className={`${box} block ${className}`} aria-hidden="true">
         {inner}
       </span>
     );
   }
   return (
     <>
-      <button type="button" className={`ex-anim block ${className}`} onClick={(e) => { e.stopPropagation(); setOpen(true); }} aria-label={`Ampliar imagen de ${name ?? def.name}`}>
+      <button type="button" className={`${box} block ${className}`} onClick={(e) => { e.stopPropagation(); setOpen(true); }} aria-label={`Ampliar imagen de ${name ?? def.name}`}>
         {inner}
       </button>
       {open && <Lightbox refKey={def.key} title={name ?? def.name} onClose={() => setOpen(false)} />}
@@ -42,7 +49,9 @@ export function ExerciseImage({ refKey, className = '', zoom = false, name }: { 
 /** Visor a pantalla completa: inicio y fin, con zoom al tocar. */
 export function Lightbox({ refKey, title, onClose }: { refKey: string; title: string; onClose: () => void }) {
   const art = exerciseArt(refKey);
-  const [frame, setFrame] = useState<0 | 1>(0);
+  // Con animación: arranca mostrando el movimiento; Inicio y Fin quedan para mirar la postura quieta.
+  const [frame, setFrame] = useState<0 | 1 | 2>(art.loop ? 2 : 0);
+  const src = frame === 2 && art.loop ? art.loop : art.frames[frame === 2 ? 0 : frame];
   const [zoomed, setZoomed] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -67,8 +76,8 @@ export function Lightbox({ refKey, title, onClose }: { refKey: string; title: st
       </div>
       <div className="relative flex flex-1 items-center justify-center overflow-hidden" onClick={(e) => e.stopPropagation()}>
         <img
-          src={art.frames[frame]}
-          alt={`${title}: ${frame === 0 ? 'posición inicial' : 'posición final'}`}
+          src={src}
+          alt={`${title}: ${frame === 2 ? 'movimiento completo' : frame === 0 ? 'posición inicial' : 'posición final'}`}
           className="max-h-full max-w-full select-none transition-transform duration-300"
           style={zoomed ? { transform: 'scale(2.2)', transformOrigin: `${zoomed.x}% ${zoomed.y}%` } : undefined}
           onClick={(e) => {
@@ -81,8 +90,8 @@ export function Lightbox({ refKey, title, onClose }: { refKey: string; title: st
       </div>
       <div className="px-4 pb-[calc(1rem+var(--safe-bottom))] pt-3" onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto flex max-w-xs rounded-full bg-white/10 p-1">
-          {(['Inicio', 'Fin'] as const).map((l, i) => (
-            <button key={l} className={`flex-1 rounded-full py-2 text-sm font-semibold transition ${frame === i ? 'bg-white text-[#1c1a17]' : 'text-white/75'}`} onClick={() => { setFrame(i as 0 | 1); setZoomed(null); }} aria-pressed={frame === i}>
+          {(art.loop ? ([['Inicio', 0], ['Movimiento', 2], ['Fin', 1]] as const) : ([['Inicio', 0], ['Fin', 1]] as const)).map(([l, i]) => (
+            <button key={l} className={`flex-1 rounded-full py-2 text-sm font-semibold transition ${frame === i ? 'bg-white text-[#1c1a17]' : 'text-white/75'}`} onClick={() => { setFrame(i); setZoomed(null); }} aria-pressed={frame === i}>
               {l}
             </button>
           ))}

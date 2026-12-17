@@ -95,7 +95,7 @@ export function WorkoutEditor({ id }: { id: string }) {
           return (
             <li key={e.exId} className={`card p-3 ${e.status === 'replaced' ? 'opacity-60' : ''}`}>
               <div className="flex items-center gap-3">
-                <ExerciseImage refKey={e.ref} name={e.name} zoom className="h-12 w-[72px] shrink-0 rounded-lg" />
+                <ExerciseImage refKey={e.ref} name={e.name} zoom animate={false} className="h-12 w-[72px] shrink-0 rounded-lg" />
                 <button className="min-w-0 flex-1 text-left" onClick={() => navigate({ page: 'gym', tab: 'ejercicio', id: e.ref ?? `n:${e.name}` })}>
                   <span className="block truncate font-semibold">{e.name}</span>
                   <span className="mt-1 flex flex-wrap gap-1">

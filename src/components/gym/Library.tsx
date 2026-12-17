@@ -88,7 +88,7 @@ function Row({ e }: { e: RoutineExercise }) {
   const info = e.ref ? EXERCISE_INFO[e.ref] : undefined;
   return (
     <li className="card flex items-center gap-3 p-2.5">
-      <ExerciseImage refKey={e.ref} name={e.name} zoom className="h-14 w-[84px] shrink-0 rounded-lg" />
+      <ExerciseImage refKey={e.ref} name={e.name} zoom animate={false} className="h-14 w-[84px] shrink-0 rounded-lg" />
       <button className="min-w-0 flex-1 text-left" onClick={() => navigate({ page: 'gym', tab: 'ejercicio', id: e.ref ?? `n:${e.name}` })}>
         <span className="block truncate text-sm font-semibold">{e.name}</span>
         {info?.en && <span className="block truncate text-[11px] italic text-muted">{info.en}</span>}

@@ -33,23 +33,33 @@ const TABS: Array<[Exclude<GymTab, 'ejercicio'>, string]> = [
 // En el gimnasio suele no haber señal: la primera vez que se abre la Rutina se bajan las imágenes
 // de los ejercicios del plan, y el service worker las guarda para usarlas sin conexión.
 let warmed = '';
-function useWarmArt(refs: string[]) {
+function useWarmArt(refs: string[], todayRefs: string[] = []) {
   useEffect(() => {
-    const key = refs.join(',');
+    const key = refs.join(',') + '|' + todayRefs.join(',');
     if (!refs.length || warmed === key) return;
     warmed = key;
     const run = () => {
+      // Cuadros quietos de toda la rutina; el movimiento 3D (más pesado), solo de lo que toca hoy.
       refs.filter(hasArt).forEach((r) => exerciseArt(r).frames.forEach((u) => fetch(u, { priority: 'low' } as RequestInit).catch(() => {})));
+      todayRefs.filter(hasArt).forEach((r) => {
+        const loop = exerciseArt(r).loop;
+        if (loop) fetch(loop, { priority: 'low' } as RequestInit).catch(() => {});
+      });
     };
     const ric = (window as Window & { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
     if (ric) ric(run);
     else setTimeout(run, 1500);
-  }, [refs]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refs.join(','), todayRefs.join(',')]);
 }
 
 export function Gym({ tab, id }: { tab: GymTab; id?: string }) {
   const { state } = useStore();
-  useWarmArt(Array.from(new Set(state.gym.days.flatMap((d) => d.exercises.map((e) => e.ref).filter((r): r is string => !!r)))));
+  const todayDay = dayFor(state.gym.days, state.gym.workouts, todayISO());
+  useWarmArt(
+    Array.from(new Set(state.gym.days.flatMap((d) => d.exercises.map((e) => e.ref).filter((r): r is string => !!r)))),
+    (todayDay?.exercises ?? []).map((e) => e.ref).filter((r): r is string => !!r),
+  );
   const [summary, setSummary] = useState<string | null>(null);
   const current = activeWorkout(state.gym.workouts);
   if (tab === 'ejercicio' && id) return <ExerciseDetail id={id} />;
