@@ -520,3 +520,6 @@ button.card:active, a.card:active { transform: scale(0.982); }
 :root[data-font='cormorant'] main h1, :root:not([data-font]) main h1 {
   font-family: 'Cinzel', var(--fd); font-size-adjust: none; font-weight: 500; letter-spacing: 0.035em; line-height: 1.12;
 }
+
+/* Bienvenida: el título también como inscripción */
+.onb-title { font-family: 'Cinzel', var(--fd); font-size-adjust: none; font-weight: 500; letter-spacing: 0.03em; }

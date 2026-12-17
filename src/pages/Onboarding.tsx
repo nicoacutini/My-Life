@@ -1,4 +1,6 @@
 import { AreaIcon } from '../components/ui';
+import { Olympus } from '../components/Olympus';
+import { Statue3D } from '../components/Statue3D';
 import { TORSO, areaArt, heroArt } from '../lib/art';
 import { useState } from 'react';
 import { AREA_CATALOG } from '../data/templates';
@@ -35,24 +37,23 @@ export function Onboarding() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
+      <Olympus />
       {step === 0 ? (
-        <div className="flex flex-1 flex-col">
-          <div className="relative -mt-[var(--safe-top)] aspect-[4/3] w-full overflow-hidden">
-            <img src={TORSO} alt="" className="fade-bottom h-full w-full object-cover object-center" fetchPriority="high" />
+        <div className="flex flex-1 flex-col pt-[calc(1.5rem+var(--safe-top))]">
+          <div className="fade-in flex flex-col items-center px-6">
+            <p className="eyebrow on-scene">My Life</p>
+            <h1 className="onb-title on-scene mt-2 text-[2.1rem] leading-tight">Tu vida, en un solo lugar.</h1>
           </div>
-          <div className="flex flex-1 flex-col items-center px-6 pb-8">
-            <p className="eyebrow">My Life</p>
-            <h1 className="mt-2 text-4xl leading-tight">Tu vida, en un solo lugar.</h1>
-            <div className="mt-4 h-px w-12 bg-accent/60" />
-            <p className="mt-4 max-w-xs text-ink/80">
+          <Statue3D look="gold1" className="h-[min(72vw,310px)] w-full" fallback={<img src={TORSO} alt="" className="fade-bottom mx-auto h-[min(72vw,310px)] object-contain" />} />
+          <div className="glass rise mx-4 mb-[calc(1rem+var(--safe-bottom))] mt-auto flex flex-col items-center rounded-[1.8rem] px-5 pb-5 pt-4">
+            <p className="max-w-xs text-sm text-ink/80">
               Ordená las áreas que importan, ponéles metas, sostené hábitos y mirá cómo vas. Todo a tu manera.
             </p>
-            <div className="mt-8 w-full">
+            <div className="mt-4 w-full">
               <label className="label">¿Cómo te llamás?</label>
               <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Tu nombre" autoFocus />
             </div>
-            <div className="flex-1" />
-            <button className="btn-primary mt-8 w-full py-3" onClick={() => setStep(1)} disabled={!name.trim()}>
+            <button className="btn-primary mt-4 w-full py-3" onClick={() => setStep(1)} disabled={!name.trim()}>
               Empezar
             </button>
           </div>
@@ -60,15 +61,15 @@ export function Onboarding() {
       ) : step === 1 ? (
         <div className="flex flex-1 flex-col items-center justify-center px-7 pb-10 pt-[calc(2rem+var(--safe-top))]">
           <p className="eyebrow fade-in">My Life</p>
-          <h1 className="rise mt-6 text-5xl leading-none" style={{ '--i': 1 } as React.CSSProperties}>{name.trim()},</h1>
-          <p className="display rise mt-5 text-2xl leading-snug text-ink" style={{ '--i': 3 } as React.CSSProperties}>
+          <h1 className="onb-title on-scene rise mt-6 text-5xl leading-none" style={{ '--i': 1 } as React.CSSProperties}>{name.trim()},</h1>
+          <p className="display on-scene rise mt-5 text-2xl leading-snug text-ink" style={{ '--i': 3 } as React.CSSProperties}>
             Artista de tu vida.
           </p>
-          <p className="display rise mt-3 text-2xl leading-snug text-ink" style={{ '--i': 5 } as React.CSSProperties}>
+          <p className="display on-scene rise mt-3 text-2xl leading-snug text-ink" style={{ '--i': 5 } as React.CSSProperties}>
             Quien esculpe el arte que aportás al mundo.
           </p>
           <div className="rise mt-6 h-px w-12 bg-accent/60" style={{ '--i': 7 } as React.CSSProperties} />
-          <p className="display rise mt-6 text-3xl italic text-accent" style={{ '--i': 8 } as React.CSSProperties}>Emanás lo que sos.</p>
+          <p className="display on-scene rise mt-6 text-3xl italic text-[#7d5a1c] dark:text-accent" style={{ '--i': 8 } as React.CSSProperties}>Emanás lo que sos.</p>
           <div className="flex-1" />
           <button className="btn-primary rise mt-10 w-full py-3" style={{ '--i': 10 } as React.CSSProperties} onClick={() => setStep(2)}>
             Continuar
@@ -84,8 +85,8 @@ export function Onboarding() {
 
       {step === 2 && (
         <div className="flex flex-1 flex-col">
-          <h1 className="text-3xl">¿Desde qué energía vas a esculpir?</h1>
-          <p className="mt-1 text-sm text-muted">Elegí la estatua que vas a trabajar todos los días. Se talla con lo que cumplís y se agrieta con lo que dejás.</p>
+          <h1 className="onb-title on-scene text-[1.7rem]">¿Desde qué energía vas a esculpir?</h1>
+          <p className="on-scene mt-1 text-sm text-muted">Elegí la estatua que vas a trabajar todos los días. Se talla con lo que cumplís y se agrieta con lo que dejás.</p>
           <div className="mt-6 grid grid-cols-2 gap-3">
             {(
               [
@@ -109,8 +110,8 @@ export function Onboarding() {
 
       {step === 3 && (
         <div className="flex flex-1 flex-col">
-          <h1 className="text-3xl">¿Por dónde empezás?</h1>
-          <p className="mt-1 text-sm text-muted">Elegí las áreas que vas a trabajar primero. Tres alcanzan; después sumás las que quieras.</p>
+          <h1 className="onb-title on-scene text-[1.7rem]">¿Por dónde empezás?</h1>
+          <p className="on-scene mt-1 text-sm text-muted">Elegí las áreas que vas a trabajar primero. Tres alcanzan; después sumás las que quieras.</p>
           <ul className="mt-6 grid grid-cols-3 gap-x-2 gap-y-4">
             {AREA_CATALOG.map((a, i) => {
               const on = keys.includes(a.key);
@@ -121,14 +122,14 @@ export function Onboarding() {
                     <span className={`flex rounded-full p-0.5 transition ${on ? 'med-float ring-2 ring-accent' : 'opacity-45 grayscale'}`} style={{ '--i': i } as React.CSSProperties}>
                       <AreaIcon icon={a.icon} image={a.image ?? areaArt(a.key)} color={a.color} size="xl" />
                     </span>
-                    <span className={`text-center text-xs font-semibold leading-tight ${on ? 'text-ink' : 'text-muted'}`}>{a.name}</span>
+                    <span className={`on-scene text-center text-xs font-semibold leading-tight ${on ? 'text-ink' : 'text-muted'}`}>{a.name}</span>
                   </button>
                 </li>
               );
             })}
           </ul>
           <div className="flex-1" />
-          <p className="mt-6 text-center text-xs text-muted">Agenda, finanzas, rutina de gimnasio y más se activan cuando quieras, desde Más.</p>
+          <p className="on-scene mt-6 text-center text-xs text-muted">Agenda, finanzas, rutina de gimnasio y más se activan cuando quieras, desde Más.</p>
           <div className="mt-4 flex gap-2">
             <button className="btn-ghost" onClick={() => setStep(2)}>Atrás</button>
             <button className="btn-primary flex-1 py-3" onClick={finish} disabled={keys.length === 0}>
