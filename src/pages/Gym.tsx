@@ -13,12 +13,13 @@ import { StepsCard } from '../components/gym/Tracking';
 import { WorkoutSummary } from '../components/gym/Summary';
 import { Empty, PageHeader, SectionTitle, Sheet } from '../components/ui';
 import { dayOfWeek, todayISO } from '../lib/dates';
-import { activeWorkout, dayFor, fmtRest, kindOf, sideLabel, weekCompliance, WEEKDAY_LONG } from '../lib/gym';
+import { activeWorkout, dayFor, fmtRest, sideLabel, weekCompliance, WEEKDAY_LONG } from '../lib/gym';
+import { newWorkout } from '../lib/gymBasics';
 import { haptic } from '../lib/celebrate';
 import { uid } from '../lib/id';
 import { navigate, type GymTab } from '../lib/router';
 import { useStore } from '../store';
-import type { RoutineDay, Workout } from '../types';
+import type { RoutineDay } from '../types';
 
 const TABS: Array<[Exclude<GymTab, 'ejercicio'>, string]> = [
   ['hoy', 'Hoy'],
@@ -70,13 +71,7 @@ function TodayTab() {
   const wc = weekCompliance(state.gym, today, state.settings.weekStartsOn, today);
 
   const start = (day: RoutineDay) => {
-    const sets: Workout['sets'] = {};
-    // Series vacías: lo que hiciste la última vez aparece como sugerencia, nunca se carga solo.
-    day.exercises.forEach((ex) => {
-      sets[ex.id] = Array.from({ length: ex.sets }, () => ({ done: false }));
-    });
-    const entries = day.exercises.map((e) => ({ exId: e.id, ref: e.ref, name: e.name, kind: kindOf(e) }));
-    dispatch({ type: 'GYM_WORKOUT_SAVE', workout: { id: uid(), date: today, dayId: day.id, dayName: day.name, sets, entries, startedAt: new Date().toISOString(), source: 'app' } });
+    dispatch({ type: 'GYM_WORKOUT_SAVE', workout: newWorkout(day, today, uid()) });
     haptic(20);
     window.scrollTo({ top: 0 });
   };

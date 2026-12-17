@@ -59,6 +59,8 @@ export function Today() {
   }, [state.habits, areas, today, week]);
 
   const doneToday = habitsToday.filter((h) => h.log[today]).length;
+  const gymPlanned = state.gym.days.some((d) => d.weekday === new Date().getDay() && d.kind !== 'recovery');
+  const gymFirst = state.gym.workouts.some((w) => !w.finishedAt) || (gymPlanned && !state.gym.workouts.some((w) => w.finishedAt && w.date === today));
   // Festejo: solo cuando el último hábito se cumple ahora (no al abrir la app con todo hecho).
   const [party, setParty] = useState(false);
   const prevDone = useRef(doneToday);
@@ -92,9 +94,11 @@ export function Today() {
       </h1>
       <p className="mt-1.5 text-sm text-muted">{summary}</p>
       {modules.quotes && <QuoteCard date={today} />}
+      {/* El entrenamiento del día va primero cuando hay algo para hacer hoy. */}
+      {modules.gym && gymFirst && <GymCard />}
       {modules.hero && <HeroCard />}
       {modules.hero && <HeroRecap />}
-      {modules.gym && <GymCard />}
+      {modules.gym && !gymFirst && <GymCard />}
       {party && <DayComplete name={state.settings.name} onClose={() => setParty(false)} />}
 
       {modules.wellbeing && <WellbeingRow date={today} />}

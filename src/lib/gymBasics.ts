@@ -19,3 +19,21 @@ export function activeWorkout(workouts: Workout[]): Workout | undefined {
   return workouts.find((w) => !w.finishedAt);
 }
 
+
+/** Un entrenamiento nuevo para un día del plan: series vacías (nada se carga solo). */
+export function newWorkout(day: RoutineDay, date: string, id: string): Workout {
+  const sets: Workout['sets'] = {};
+  day.exercises.forEach((ex) => {
+    sets[ex.id] = Array.from({ length: ex.sets }, () => ({ done: false }));
+  });
+  return {
+    id,
+    date,
+    dayId: day.id,
+    dayName: day.name,
+    sets,
+    entries: day.exercises.map((e) => ({ exId: e.id, ref: e.ref, name: e.name, kind: e.kind })),
+    startedAt: new Date().toISOString(),
+    source: 'app',
+  };
+}
