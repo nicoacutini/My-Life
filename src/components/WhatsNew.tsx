@@ -1,14 +1,10 @@
-import { Gem, Landmark, LineChart, Sparkles, Timer } from 'lucide-react';
+import { Play, Sparkles } from 'lucide-react';
 import { Sheet } from './ui';
 
-export const APP_VERSION = '0.7';
+export const APP_VERSION = '0.8';
 
 const ITEMS = [
-  { icon: Landmark, title: 'Bienvenido al Olimpo', text: 'La app ahora vive en un templo de mármol renderizado en 3D: de día con el sol al fondo de la columnata, de noche con la luna y braseros de oro.' },
-  { icon: Sparkles, title: 'Tu estatua en 3D', text: 'En Hoy y en tu personaje: un busto de mármol real que girás con el dedo. Cuando avanzás le aparecen vetas de oro; si la descuidás, grietas.' },
-  { icon: Gem, title: 'Vidrio y oro', text: 'Tarjetas de vidrio esmerilado con profundidad, barras de oro líquido y hábitos que se cumplen como monedas.' },
-  { icon: Timer, title: 'En el gimnasio', text: 'El descanso muestra lo que hiciste la vez pasada; cardio y planchas por tiempo; 69 ejercicios ilustrados y fichas con instrucciones.' },
-  { icon: LineChart, title: 'Peso y cintura', text: 'En Rutina → Progreso, con la tendencia de las últimas semanas.' },
+  { icon: Play, title: 'Ejercicios en movimiento', text: '68 ejercicios ahora se mueven en 3D: el maniquí de mármol hace la repetición completa en la ficha y durante el entrenamiento. Tocá la imagen para ver inicio, movimiento y fin.' },
 ];
 
 /** Lo nuevo de esta versión: aparece una vez a quien ya usaba la app. */

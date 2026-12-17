@@ -4,6 +4,9 @@ import { createPortal } from 'react-dom';
 import { exerciseByKey } from '../../data/exercises';
 import { exerciseArt, hasArt } from '../../lib/art';
 
+/** Con "reducir movimiento" el maniquí queda quieto; el visor igual deja ver el movimiento a pedido. */
+const stillPref = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 /**
  * Imagen del ejercicio. Con animación 3D: el maniquí sin fondo, quieto en miniatura y en movimiento
  * cuando se ve grande (`zoom` o `animate`). Si no, alterna inicio y fin. Con `zoom`, al tocarla se amplía.
@@ -19,7 +22,7 @@ export function ExerciseImage({ refKey, className = '', zoom = false, animate, n
     );
   }
   const art = exerciseArt(def.key);
-  const moving = (animate ?? zoom) && art.loop;
+  const moving = (animate ?? zoom) && art.loop && !stillPref();
   const box = art.loop ? 'ex3d' : 'ex-anim';
   const inner = art.loop ? (
     <img src={moving ? art.loop : art.frames[0]} alt="" loading="lazy" decoding="async" />
@@ -50,7 +53,7 @@ export function ExerciseImage({ refKey, className = '', zoom = false, animate, n
 export function Lightbox({ refKey, title, onClose }: { refKey: string; title: string; onClose: () => void }) {
   const art = exerciseArt(refKey);
   // Con animación: arranca mostrando el movimiento; Inicio y Fin quedan para mirar la postura quieta.
-  const [frame, setFrame] = useState<0 | 1 | 2>(art.loop ? 2 : 0);
+  const [frame, setFrame] = useState<0 | 1 | 2>(art.loop && !stillPref() ? 2 : 0);
   const src = frame === 2 && art.loop ? art.loop : art.frames[frame === 2 ? 0 : frame];
   const [zoomed, setZoomed] = useState<{ x: number; y: number } | null>(null);
   useEffect(() => {

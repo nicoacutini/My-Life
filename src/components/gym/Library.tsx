@@ -2,7 +2,7 @@ import { ChevronDown, Search, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import { EXERCISE_GROUPS, EXERCISES, exerciseByKey, searchExercises, type ExerciseDef } from '../../data/exercises';
 import { EXERCISE_INFO } from '../../data/exerciseInfo';
-import { ILLUSTRATED } from '../../lib/art';
+import { ANIMATED, ILLUSTRATED } from '../../lib/art';
 import { fmtRest, sideLabel, WEEKDAY_LONG } from '../../lib/gym';
 import { navigate } from '../../lib/router';
 import { useStore } from '../../store';
@@ -76,7 +76,7 @@ export function Library() {
 
       <h2 className="mt-7 text-xl">Fuentes y licencias</h2>
       <div className="card mt-2 space-y-2 p-4 text-left text-sm">
-        <p><span className="font-semibold">Ilustraciones del maniquí de mármol</span> ({ILLUSTRATED.size}): originales de My Life, modeladas y renderizadas con Blender a partir de la descripción de cada variante. Sin fuentes de terceros.</p>
+        <p><span className="font-semibold">Maniquí de mármol</span> ({ILLUSTRATED.size} ejercicios, {ANIMATED.size} en movimiento): originales de My Life, modelados, animados y renderizados con Blender a partir de la descripción de cada variante. Sin fuentes de terceros.</p>
         <p><span className="font-semibold">Fotos en blanco y negro</span> (resto del catálogo): free-exercise-db, de Yuhonas y colaboradores, publicadas en dominio público con la licencia Unlicense. Se pasaron a blanco y negro cálido. <a className="text-accent underline-offset-2 hover:underline" href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noreferrer">github.com/yuhonas/free-exercise-db</a></p>
         <p><span className="font-semibold">Fichas</span>: las de tu rutina están escritas para la app; las demás toman nombre en inglés, músculos y equipamiento de free-exercise-db, traducidos.</p>
       </div>

@@ -85,6 +85,7 @@ Cada una trae hábitos y metas sugeridas (opcionales) en `src/data/templates.ts`
 | Imágenes | Fuente | Licencia |
 | --- | --- | --- |
 | Ilustraciones del maniquí de mármol (`public/art/ex/`), inicio y fin de cada ejercicio del plan y de los 25 más comunes del catálogo (69 en total) | Originales de My Life, hechas con Blender por código (`scripts/blender/maniqui/`: `render.py` arma y renderiza cada pose, `crop_art.py` recorta ajustado al contenido y `sync_art.py` registra cuáles tienen ilustración) | Propias del proyecto |
+| Animaciones 3D del maniquí (`public/art/ex3d/`): la repetición completa en loop (WebP animado con fondo transparente, 9 cuadros por segundo con pausa en cada extremo) más los cuadros fijos de inicio y fin, para 68 de los 69 ejercicios ilustrados (la recuperación con rodillo son dos posiciones distintas y sigue con su ilustración) | Originales de My Life, Blender por código (`scripts/blender/maniqui/anim.py` interpola entre las dos poses con el torso rígido, brazos y piernas por cinemática directa e inversa y el equipo pegado a quien lo sostiene; `sync_anim.py` registra cuáles tienen animación) | Propias del proyecto |
 | Fotos en blanco y negro del resto del catálogo (`public/art/gym/`) | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Yuhonas y colaboradores), pasadas a blanco y negro cálido | Dominio público (Unlicense) |
 | Medallones 3D de áreas (`public/art/areas3d/`) | Originales, Blender (`scripts/blender/`) | Propias del proyecto |
 

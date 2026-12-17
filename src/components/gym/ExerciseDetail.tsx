@@ -39,7 +39,7 @@ export function ExerciseDetail({ id }: { id: string }) {
       {def && !def.noImage && (
         <>
           <ExerciseImage refKey={def.key} name={name} zoom className="mt-4 aspect-[3/2] w-full rounded-2xl" />
-          <p className="mt-1.5 text-[11px] text-faint">{exerciseArt(def.key).credit} Tocá para ampliar.</p>
+          <p className="mt-1.5 text-[11px] text-muted">{exerciseArt(def.key).credit} Tocá para ampliar.</p>
         </>
       )}
 
