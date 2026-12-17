@@ -62,7 +62,7 @@ export function StepsCard({ date = todayISO(), compact = false }: { date?: strin
 
 /** Pasos de los últimos 14 días, con la meta como referencia. */
 export function StepsChart() {
-  const { state } = useStore();
+  const { state, dispatch } = useStore();
   const goal = state.gym.stepsGoal ?? 10000;
   const days = lastNDays(14);
   const steps = state.gym.steps ?? {};
@@ -70,6 +70,22 @@ export function StepsChart() {
   const logged = days.filter((d) => steps[d]).length;
   return (
     <div className="card p-3">
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <label className="text-xs text-muted" htmlFor="steps-goal">Meta diaria de pasos</label>
+        <input
+          id="steps-goal"
+          key={goal}
+          className="input w-28 px-2 py-1.5 tabular-nums"
+          inputMode="numeric"
+          defaultValue={goal}
+          onBlur={(e) => {
+            const n = Math.round(Number(e.target.value.replace(/\D/g, '')));
+            if (n >= 1000 && n <= 100000 && n !== goal) dispatch({ type: 'GYM_STEPS_GOAL', goal: n });
+            else e.target.value = String(goal);
+          }}
+          onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+        />
+      </div>
       <p className="text-sm"><span className="font-semibold">{met}</span> de 14 días con la meta cumplida <span className="text-muted">· {logged} con registro</span></p>
       <ColumnChart
         label="Pasos por día"

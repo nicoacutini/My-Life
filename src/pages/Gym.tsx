@@ -84,6 +84,7 @@ function TodayTab() {
   const [sheet, setSheet] = useState<'paste' | 'import' | null>(null);
   const [pick, setPick] = useState<string | undefined>();
   const [goalsOpen, setGoalsOpen] = useState(false);
+  const [editingPlan, setEditingPlan] = useState(false);
   const todays = dayFor(days, workouts, today);
   const chosen = days.find((d) => d.id === pick) ?? todays;
   const doneToday = workouts.find((w) => w.finishedAt && w.date === today && (!chosen || w.dayId === chosen.id));
@@ -186,7 +187,26 @@ function TodayTab() {
             </span>
             <ChevronDown size={16} className={`shrink-0 text-faint transition-transform ${goalsOpen ? 'rotate-180' : ''}`} />
           </button>
-          {goalsOpen && (
+          {goalsOpen && (editingPlan ? (
+            <form
+              className="space-y-3 border-t border-line p-4 text-left text-sm"
+              onSubmit={(ev) => {
+                ev.preventDefault();
+                const f = new FormData(ev.currentTarget);
+                const lines = (k: string) => String(f.get(k) ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
+                dispatch({ type: 'GYM_PLAN_PATCH', patch: { name: String(f.get('name') ?? '').trim() || plan.name, goals: lines('goals'), rules: lines('rules') } });
+                setEditingPlan(false);
+              }}
+            >
+              <label className="block"><span className="label">Nombre del bloque</span><input name="name" className="input text-left" defaultValue={plan.name} /></label>
+              <label className="block"><span className="label">Objetivos (uno por línea)</span><textarea name="goals" rows={5} className="input text-left" defaultValue={plan.goals.join('\n')} /></label>
+              <label className="block"><span className="label">Reglas (una por línea)</span><textarea name="rules" rows={4} className="input text-left" defaultValue={plan.rules.join('\n')} /></label>
+              <div className="flex gap-2">
+                <button type="button" className="btn-ghost flex-1" onClick={() => setEditingPlan(false)}>Cancelar</button>
+                <button className="btn-primary flex-1">Guardar</button>
+              </div>
+            </form>
+          ) : (
             <div className="space-y-3 border-t border-line p-4 text-left text-sm">
               <ul className="list-disc space-y-1 pl-5">{plan.goals.map((g) => <li key={g}>{g}</li>)}</ul>
               {plan.rules.length > 0 && (
@@ -195,8 +215,9 @@ function TodayTab() {
                   <ul className="list-disc space-y-1 pl-5 text-ink/85">{plan.rules.map((r) => <li key={r}>{r}</li>)}</ul>
                 </div>
               )}
+              <button className="btn-ghost w-full py-2 text-xs" onClick={() => setEditingPlan(true)}><Pencil size={13} /> Editar objetivos y reglas</button>
             </div>
-          )}
+          ))}
         </div>
       )}
 

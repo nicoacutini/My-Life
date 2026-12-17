@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
-import type { Area, AppState, BodyPhoto, CalendarEvent, CheckIn, FinanceCategory, FocusSession, Goal, Habit, HeroSettings, JournalEntry, ModuleFlags, Quote, Reward, RoutineDay, Settings, StepsDay, Task, Transaction, WellbeingDay, Workout } from '../types';
+import type { Area, AppState, BodyPhoto, CalendarEvent, CheckIn, FinanceCategory, FocusSession, Goal, Habit, HeroSettings, JournalEntry, ModuleFlags, Quote, Reward, RoutineDay, Settings, StepsDay, Task, TrainingPlan, Transaction, WellbeingDay, Workout } from '../types';
 import { applyTrainingImport, linkHabits, stepsMet, type TrainingFile } from '../lib/trainingImport';
 import { closePendingDays, newHero } from '../lib/hero';
 import { AREA_CATALOG, TEMPLATES } from '../data/templates';
@@ -77,6 +77,7 @@ type Action =
   | { type: 'GYM_IMPORT'; file: TrainingFile }
   | { type: 'GYM_STEPS_SET'; date: string; value: StepsDay }
   | { type: 'GYM_STEPS_GOAL'; goal: number }
+  | { type: 'GYM_PLAN_PATCH'; patch: Partial<TrainingPlan> }
   | { type: 'GYM_PHOTO_ADD'; photo: BodyPhoto }
   | { type: 'GYM_PHOTO_DELETE'; id: string };
 
@@ -284,8 +285,13 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, gym: { ...state.gym, workouts: state.gym.workouts.filter((w) => w.id !== action.id) } };
     case 'GYM_IMPORT':
       return applyTrainingImport(state, action.file).state;
-    case 'GYM_STEPS_GOAL':
-      return linkHabits({ ...state, gym: { ...state.gym, stepsGoal: action.goal } });
+    case 'GYM_PLAN_PATCH':
+      return { ...state, gym: { ...state.gym, plan: { id: 'plan', name: 'Mi plan', goals: [], rules: [], ...(state.gym.plan ?? {}), ...action.patch } } };
+    case 'GYM_STEPS_GOAL': {
+      // El hábito creado por la app lleva la meta en el nombre: se actualiza con ella.
+      const habits = state.habits.map((h) => (h.id === state.gym.stepsHabitId && /^[\d.]+ pasos$/.test(h.title) ? { ...h, title: `${action.goal.toLocaleString('es-AR')} pasos` } : h));
+      return linkHabits({ ...state, habits, gym: { ...state.gym, stepsGoal: action.goal } });
+    }
     case 'GYM_STEPS_SET': {
       const steps = { ...(state.gym.steps ?? {}) };
       if (action.value.steps === undefined && !action.value.goalMet) delete steps[action.date];
