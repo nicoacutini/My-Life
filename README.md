@@ -72,10 +72,12 @@ Cada una trae hábitos y metas sugeridas (opcionales) en `src/data/templates.ts`
 - **Peso y cintura** (Progreso): se anotan a mano por fecha; muestra la tendencia y el cambio en las últimas ~4 semanas. Entran en el respaldo (`body`) y al reimportar solo se suman fechas nuevas.
 - **Fotos de evolución**: se guardan solo en el dispositivo (IndexedDB, comprimidas a 1280 px). No se suben ni entran en el respaldo.
 - **Reglas del bloque**: los ejercicios excluidos del plan (por ejemplo, aislamiento del deltoides anterior) no aparecen al elegir ejercicios; los que están "en evaluación" quedan en el plan pero no cuentan para el cumplimiento.
+- **Hábito "Entrenar"**: se cumple solo al terminar un entrenamiento (y se desmarca si se borra el único de ese día). Las veces por semana siguen a la cantidad de días de fuerza, salvo que las hayas cambiado a mano.
+- **Días repetidos**: si dos días de la rutina caen el mismo día de la semana (por ejemplo, una rutina pegada y otra importada), la Rutina avisa cuál se usa hoy y lleva a editar el otro.
 
 - **En el gimnasio**: la pantalla no se apaga durante la sesión (Screen Wake Lock); al terminar el descanso suena una campanita suave (en iPhone una web no puede vibrar; respeta el modo silencio y se apaga desde la sesión); en los ejercicios con barra olímpica, la app calcula los discos por lado.
 - **Récords personales**: al superar tu mejor marca real (peso, repeticiones con el mismo peso, 1RM estimado o tiempo) se festeja en la serie; al terminar hay un resumen con duración, series efectivas, volumen y récords.
-- **Exportar** (Rutina → Hoy, al final): descarga plan, días, entrenamientos con sus series y pasos en el mismo formato que se importa. Sirve de respaldo y para pasarlo a otro teléfono sin duplicar.
+- **Exportar** (Rutina → Hoy, al final): descarga plan, días, entrenamientos con sus series, pasos, peso y cintura en el mismo formato que se importa. Sirve de respaldo y para pasarlo a otro teléfono sin duplicar.
 - **Hoy** muestra el entrenamiento del día con sus imágenes, un botón para empezar y los pasos. La Rutina tiene su pestaña en la barra de abajo. El recordatorio de la mañana dice qué toca entrenar y la revisión semanal suma entrenamientos, series y días con pasos.
 
 ### Imágenes de ejercicios: fuentes y licencias
