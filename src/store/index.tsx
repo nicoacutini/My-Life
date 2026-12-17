@@ -90,7 +90,8 @@ function upsert<T extends { id: string }>(list: T[], item: T): T[] {
   return next;
 }
 
-function reducer(state: AppState, action: Action): AppState {
+/** Exportado para las pruebas. */
+export function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'REPLACE':
       return action.state;
