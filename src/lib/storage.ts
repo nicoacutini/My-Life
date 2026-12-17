@@ -82,7 +82,7 @@ export function migrate(raw: unknown): AppState | null {
     wellbeing: d.wellbeing ?? {},
     focusSessions: d.focusSessions ?? [],
     hero: d.hero,
-    gym: { days: d.gym?.days ?? [], workouts: d.gym?.workouts ?? [], habitId: d.gym?.habitId },
+    gym: { ...(d.gym ?? {}), days: d.gym?.days ?? [], workouts: d.gym?.workouts ?? [] },
   };
 }
 

@@ -32,7 +32,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
   const active = ACTIVE[route.page];
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
-      <main key={route.page + ('id' in route ? route.id : '')} className="page flex-1 px-4 pb-32 pt-[calc(1.25rem+var(--safe-top))]">{children}</main>
+      <main key={route.page + ('id' in route ? route.id : '') + ('tab' in route ? route.tab : '')} className="page flex-1 px-4 pb-32 pt-[calc(1.25rem+var(--safe-top))]">{children}</main>
       <QuickAdd />
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-md justify-around px-2 pb-[var(--safe-bottom)]">

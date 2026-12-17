@@ -4,10 +4,12 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // ARTIFACT=1: build con rutas relativas y sin service worker, para publicarla como página de prueba.
+// BASE_PATH=/My-Life/: para publicarla en una subcarpeta (GitHub Pages).
 const isArtifact = process.env.ARTIFACT === '1';
+const base = isArtifact ? './' : process.env.BASE_PATH || '/';
 
 export default defineConfig({
-  base: isArtifact ? './' : '/',
+  base,
   build: { outDir: isArtifact ? 'dist-artifact' : 'dist' },
   plugins: [
     react(),
@@ -21,7 +23,8 @@ export default defineConfig({
         short_name: 'My Life',
         description: 'Organizá todas las áreas de tu vida en un solo lugar.',
         lang: 'es',
-        start_url: '/',
+        start_url: base,
+        scope: base,
         display: 'standalone',
         background_color: '#f4f3f0',
         theme_color: '#f4f3f0',
@@ -35,10 +38,10 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2}'],
         // Fotos de ejercicios y videos 3D: se bajan cuando se usan y quedan guardados, no en la instalación.
-        globIgnores: ['**/art/gym/**', '**/art/areas3d/**'],
+        globIgnores: ['**/art/gym/**', '**/art/ex/**', '**/art/areas3d/**'],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.startsWith('/art/gym/') || url.pathname.startsWith('/art/areas3d/'),
+            urlPattern: ({ url }) => /\/art\/(gym|ex|areas3d)\//.test(url.pathname),
             handler: 'CacheFirst',
             options: { cacheName: 'art-extra', expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 180 }, rangeRequests: true },
           },

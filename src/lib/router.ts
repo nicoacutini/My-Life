@@ -11,7 +11,9 @@ export type Route =
   | { page: 'focus'; taskId?: string }
   | { page: 'settings' }
   | { page: 'hero' }
-  | { page: 'gym' };
+  | { page: 'gym'; tab?: GymTab; id?: string };
+
+export type GymTab = 'hoy' | 'historial' | 'progreso' | 'biblioteca' | 'ejercicio';
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -36,8 +38,10 @@ export function parseHash(hash: string): Route {
       return { page: 'settings' };
     case 'hero':
       return { page: 'hero' };
-    case 'gym':
-      return { page: 'gym' };
+    case 'gym': {
+      const tab = (['historial', 'progreso', 'biblioteca', 'ejercicio'] as const).find((t) => t === parts[1]);
+      return { page: 'gym', tab: tab ?? 'hoy', id: parts[2] ? decodeURIComponent(parts[2]) : undefined };
+    }
     default:
       return { page: 'today' };
   }
@@ -53,6 +57,8 @@ export function toHash(r: Route): string {
       return `#/progress/${r.tab ?? 'wheel'}`;
     case 'focus':
       return r.taskId ? `#/focus/${r.taskId}` : '#/focus';
+    case 'gym':
+      return `#/gym${r.tab && r.tab !== 'hoy' ? `/${r.tab}` : ''}${r.id ? `/${encodeURIComponent(r.id)}` : ''}`;
     default:
       return `#/${r.page}`;
   }

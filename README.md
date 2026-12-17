@@ -31,7 +31,7 @@ El onboarding es corto: nombre, energía de tu estatua y las áreas por donde em
 | 🌿 **Bienestar** | Una fila en Hoy con agua, sueño y energía. Promedios en la revisión semanal. |
 | 💸 **Finanzas** | Gastos e ingresos, categorías editables con presupuesto mensual, balance del mes. |
 | 🎯 **Modo enfoque** | Pomodoro ligado a una tarea, sobrevive a cambios de pantalla y recargas, registra los bloques terminados. |
-| 🏋️ **Rutina** | Tu rutina del gimnasio por días: ejercicios de un catálogo de 80 (con foto de inicio y fin del movimiento) o propios, series, repeticiones, peso y descanso. Entrenás serie por serie con el peso de la última vez precargado y un contador de descanso que vibra al terminar. Al terminar se cumple solo el hábito "Entrenar". Datos en `state.gym`, catálogo en `src/data/exercises.ts`. |
+| 🏋️ **Rutina** | Plan semanal por días (o en rotación), con calentamiento, superseries, ejercicios unilaterales, por tiempo y "en evaluación". Sesión serie por serie con peso, repeticiones y RIR, temporizador de descanso automático (en superseries, después de ambos), temporizador para isométricos, series de aproximación que no cuentan, cambiar un ejercicio por hoy y lo de la última vez como sugerencia. Historial editable para completar lo pendiente, progresión por ejercicio, volumen por grupo muscular, cumplimiento semanal y mensual, pasos diarios y fotos de evolución. Ver **Rutina** abajo. |
 | 🗿 **Tu personaje** | El juego: cierre diario automático, resumen de lo que pasó mientras no estabas, aviso de la tarde si queda una obligatoria sin cumplir. Reglas en `src/lib/hero.ts`. |
 
 ## Uso diario
@@ -60,6 +60,35 @@ El onboarding es corto: nombre, energía de tu estatua y las áreas por donde em
 Salud física · Mente y emociones · Finanzas · Trabajo y carrera · Relaciones · Crecimiento personal · Ocio y diversión · Hogar y entorno · Propósito y espiritualidad · Estudios · Negocio · Familia.
 
 Cada una trae hábitos y metas sugeridas (opcionales) en `src/data/templates.ts`. Agregar un área nueva al catálogo es agregar un objeto ahí.
+
+## Rutina
+
+- **Importar un plan** (Rutina → Hoy → Importar plan): archivo JSON con formato `my-life/training` versión 1 (rutina semanal, calentamientos, objetivos, reglas, historial y pasos). Ver `src/lib/trainingImport.ts`.
+  - **Sin duplicados**: los días y entrenamientos tienen ids estables; además hay un solo entrenamiento por fecha y día de la rutina. Lo que ya está en la app no se pisa. Importar dos veces el mismo archivo no cambia nada.
+  - **Planificado y realizado separados**: la rutina (`gym.days`) es el plan; cada entrenamiento (`gym.workouts`) guarda su propia foto de los ejercicios de ese día con su estado: hecho, por confirmar, salteado o reemplazado.
+  - **No se inventa nada**: peso, repeticiones, series o pasos que no vienen en el archivo quedan vacíos y se marcan como pendientes. El historial muestra cuántos datos faltan y se completa desde cada entrenamiento.
+- **Series efectivas**: las de aproximación (marcadas "A") no cuentan para volumen, récords ni gráficos. El volumen por músculo suma 1 por músculo principal y 0,5 por secundario.
+- **Pasos**: meta diaria (10.000 por defecto), número exacto o "meta cumplida" si no se sabe el número. Una PWA no puede leer el contador del teléfono: se cargan a mano.
+- **Fotos de evolución**: se guardan solo en el dispositivo (IndexedDB, comprimidas a 1280 px). No se suben ni entran en el respaldo.
+- **Reglas del bloque**: los ejercicios excluidos del plan (por ejemplo, aislamiento del deltoides anterior) no aparecen al elegir ejercicios; los que están "en evaluación" quedan en el plan pero no cuentan para el cumplimiento.
+
+### Imágenes de ejercicios: fuentes y licencias
+
+| Imágenes | Fuente | Licencia |
+| --- | --- | --- |
+| Ilustraciones del maniquí de mármol (`public/art/ex/`), inicio y fin de cada ejercicio del plan | Originales de My Life, hechas con Blender por código (`scripts/blender/maniqui/`) | Propias del proyecto |
+| Fotos en blanco y negro del resto del catálogo (`public/art/gym/`) | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Yuhonas y colaboradores), pasadas a blanco y negro cálido | Dominio público (Unlicense) |
+| Medallones 3D de áreas (`public/art/areas3d/`) | Originales, Blender (`scripts/blender/`) | Propias del proyecto |
+
+Las fichas (nombre en inglés, músculos, equipamiento) del catálogo general salen de free-exercise-db, traducidas; las de los ejercicios del plan están escritas para la app (`src/data/exerciseInfo.ts`). La app muestra estas fuentes en Rutina → Biblioteca.
+
+## Publicar gratis en GitHub Pages
+
+El flujo `.github/workflows/pages.yml` compila la app con la ruta `/<nombre-del-repo>/` y la publica con cada cambio en `main`.
+
+1. En el plan gratis de GitHub, Pages funciona con repositorios **públicos** (o con GitHub Pro para privados; en ese caso, crear la variable `PAGES_PRIVATE=true`).
+2. Settings → Pages → Source: **GitHub Actions**.
+3. La app queda en `https://<usuario>.github.io/<repo>/`. Para las cuentas, sumar esa dirección en Supabase (Site URL y Redirect URLs) y cargar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` como variables del repositorio (Settings → Secrets and variables → Actions → Variables).
 
 ## Diseño
 

@@ -2,7 +2,7 @@
 // Imágenes: free-exercise-db (dominio público, github.com/yuhonas/free-exercise-db),
 // pasadas a blanco y negro cálido para que convivan con el mármol. Dos cuadros: inicio y fin del movimiento.
 
-export const EXERCISE_GROUPS = ['Pecho', 'Espalda', 'Piernas', 'Glúteos', 'Hombros', 'Bíceps', 'Tríceps', 'Core', 'Cardio'] as const;
+export const EXERCISE_GROUPS = ['Pecho', 'Espalda', 'Piernas', 'Glúteos', 'Hombros', 'Bíceps', 'Tríceps', 'Core', 'Calistenia', 'Movilidad', 'Cardio'] as const;
 export type ExerciseGroup = (typeof EXERCISE_GROUPS)[number];
 
 export interface ExerciseDef {
@@ -97,6 +97,28 @@ export const EXERCISES: ExerciseDef[] = [
   { key: 'soga', name: 'Saltar la soga', group: 'Cardio', cue: 'Saltos cortos, muñecas hacen el trabajo.' },
   { key: 'burpees', name: 'Burpees', group: 'Cardio', cue: 'Abajo, plancha, arriba y salto.', noImage: true },
   { key: 'kettlebell-swing', name: 'Swing con kettlebell', group: 'Cardio', cue: 'La cadera impulsa, los brazos acompañan.' },
+  // Del plan de entrenamiento (ilustraciones propias).
+  { key: 'cruce-poleas-ascendente', name: 'Cruce ascendente de poleas', group: 'Pecho', cue: 'De abajo hacia arriba, hasta la clavícula. Apretá el pecho arriba.' },
+  { key: 'triceps-polea-cuerda', name: 'Extensión de tríceps en polea alta con cuerda', group: 'Tríceps', cue: 'Codos pegados al cuerpo; abrí la cuerda al final.' },
+  { key: 'crunch-maquina', name: 'Crunch abdominal sentado en máquina', group: 'Core', cue: 'Enrollá la columna con el abdomen, no tires con los brazos.' },
+  { key: 'remo-maquina-pecho-apoyado', name: 'Remo en máquina con pecho apoyado', group: 'Espalda', cue: 'Pecho firme en el apoyo, llevá los codos atrás.' },
+  { key: 'pullover-mancuerna', name: 'Pullover con mancuerna', group: 'Espalda', cue: 'Brazos casi rectos, arco amplio por encima de la cabeza.' },
+  { key: 'pajaros-banco-inclinado', name: 'Vuelos posteriores con mancuernas en banco inclinado', group: 'Hombros', cue: 'Pecho apoyado, abrí los brazos hacia atrás sin subir los hombros.' },
+  { key: 'face-pull-suelo', name: 'Face pull sentado en el suelo con cuerda', group: 'Hombros', cue: 'Sentado en el piso, tirá la cuerda hacia los ojos con los codos altos.' },
+  { key: 'curl-martillo-cruzado', name: 'Curl martillo cruzado con mancuernas', group: 'Bíceps', cue: 'Palma hacia adentro, llevá la mancuerna hacia el hombro opuesto.' },
+  { key: 'woodchopper-polea', name: 'Rotaciones diagonales en polea (woodchopper)', group: 'Core', cue: 'Girá desde el torso en diagonal; los brazos solo acompañan.' },
+  { key: 'toques-talones', name: 'Toques de talones', group: 'Core', cue: 'Hombros despegados, tocá un talón y el otro con el costado.' },
+  { key: 'gemelos-smith-escalon', name: 'Elevación de talones en Smith sobre escalón', group: 'Piernas', cue: 'Bajá el talón por debajo del escalón y subí en punta de pie.' },
+  { key: 'lateral-polea-unilateral', name: 'Elevación lateral unilateral de pie en polea', group: 'Hombros', cue: 'Polea baja del lado contrario; subí hasta el hombro.' },
+  { key: 'dominadas-neutras', name: 'Dominadas con agarre neutro', group: 'Espalda', cue: 'Palmas enfrentadas; pecho hacia las manijas.' },
+  { key: 'curl-inclinado-mancuernas', name: 'Curl de bíceps con mancuernas en banco inclinado', group: 'Bíceps', cue: 'Brazos colgando detrás del torso; subí sin adelantar los codos.' },
+  { key: 'vertical-practica', name: 'Práctica técnica de vertical (handstand)', group: 'Calistenia', cue: 'Práctica técnica, sin llegar al dolor.' },
+  { key: 'l-sit', name: 'L-sit', group: 'Calistenia', cue: 'Hombros abajo, piernas estiradas al frente.' },
+  { key: 'pistol-asistida', name: 'Sentadilla pistol asistida', group: 'Calistenia', cue: 'Una pierna al frente; ayudate con un apoyo.' },
+  { key: 'hollow-hold', name: 'Hollow body hold', group: 'Calistenia', cue: 'Zona lumbar pegada al piso, cuerpo en forma de banana.' },
+  { key: 'movilidad', name: 'Movilidad y flexibilidad', group: 'Movilidad', cue: 'Movimientos amplios y controlados, sin dolor.' },
+  { key: 'caminata', name: 'Caminata', group: 'Cardio', cue: 'Ritmo cómodo; suma a los pasos del día.' },
+  { key: 'recuperacion', name: 'Recuperación muscular', group: 'Movilidad', cue: 'Descanso activo, sin esfuerzo.' },
 ];
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();

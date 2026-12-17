@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
-import type { Area, AppState, CalendarEvent, CheckIn, FinanceCategory, FocusSession, Goal, Habit, HeroSettings, JournalEntry, ModuleFlags, Quote, Reward, RoutineDay, Settings, Task, Transaction, WellbeingDay, Workout } from '../types';
+import type { Area, AppState, BodyPhoto, CalendarEvent, CheckIn, FinanceCategory, FocusSession, Goal, Habit, HeroSettings, JournalEntry, ModuleFlags, Quote, Reward, RoutineDay, Settings, StepsDay, Task, Transaction, WellbeingDay, Workout } from '../types';
+import { applyTrainingImport, linkHabits, stepsMet, type TrainingFile } from '../lib/trainingImport';
 import { closePendingDays, newHero } from '../lib/hero';
 import { AREA_CATALOG, TEMPLATES } from '../data/templates';
 import { areaArt } from '../lib/art';
@@ -72,28 +73,12 @@ type Action =
   | { type: 'GYM_DAY_MOVE'; id: string; dir: -1 | 1 }
   | { type: 'GYM_WORKOUT_SAVE'; workout: Workout }
   | { type: 'GYM_WORKOUT_FINISH'; id: string; finishedAt: string }
-  | { type: 'GYM_WORKOUT_DELETE'; id: string };
-
-/**
- * Con una rutina armada, existe el hábito "Entrenar" en Salud (o en la primera área):
- * tantas veces por semana como días tenga la rutina. Si la persona lo borró, no se vuelve a crear.
- */
-function withGymHabit(state: AppState): AppState {
-  const n = state.gym.days.length;
-  if (!n) return state;
-  const times = Math.min(7, n);
-  if (state.gym.habitId) {
-    return {
-      ...state,
-      habits: state.habits.map((h) => (h.id === state.gym.habitId && h.frequency.type === 'perWeek' ? { ...h, frequency: { type: 'perWeek', times } } : h)),
-    };
-  }
-  const enabled = state.areas.filter((a) => a.enabled).sort((a, b) => a.order - b.order);
-  const area = enabled.find((a) => a.tag === 'salud' || /salud|cuerpo|f[ií]sic/i.test(a.name)) ?? enabled[0];
-  if (!area) return state;
-  const habit: Habit = { id: uid(), areaId: area.id, title: 'Entrenar', frequency: { type: 'perWeek', times }, log: {}, createdAt: new Date().toISOString() };
-  return { ...state, habits: [...state.habits, habit], gym: { ...state.gym, habitId: habit.id } };
-}
+  | { type: 'GYM_WORKOUT_DELETE'; id: string }
+  | { type: 'GYM_IMPORT'; file: TrainingFile }
+  | { type: 'GYM_STEPS_SET'; date: string; value: StepsDay }
+  | { type: 'GYM_STEPS_GOAL'; goal: number }
+  | { type: 'GYM_PHOTO_ADD'; photo: BodyPhoto }
+  | { type: 'GYM_PHOTO_DELETE'; id: string };
 
 function upsert<T extends { id: string }>(list: T[], item: T): T[] {
   const i = list.findIndex((x) => x.id === item.id);
@@ -282,9 +267,9 @@ function reducer(state: AppState, action: Action): AppState {
     case 'HERO_RESET':
       return { ...state, hero: newHero() };
     case 'GYM_DAY_UPSERT':
-      return withGymHabit({ ...state, gym: { ...state.gym, days: upsert(state.gym.days, action.day) } });
+      return linkHabits({ ...state, gym: { ...state.gym, days: upsert(state.gym.days, action.day) } });
     case 'GYM_DAY_DELETE':
-      return withGymHabit({ ...state, gym: { ...state.gym, days: state.gym.days.filter((d) => d.id !== action.id) } });
+      return linkHabits({ ...state, gym: { ...state.gym, days: state.gym.days.filter((d) => d.id !== action.id) } });
     case 'GYM_DAY_MOVE': {
       const days = state.gym.days.slice();
       const i = days.findIndex((d) => d.id === action.id);
@@ -297,6 +282,29 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, gym: { ...state.gym, workouts: upsert(state.gym.workouts, action.workout) } };
     case 'GYM_WORKOUT_DELETE':
       return { ...state, gym: { ...state.gym, workouts: state.gym.workouts.filter((w) => w.id !== action.id) } };
+    case 'GYM_IMPORT':
+      return applyTrainingImport(state, action.file).state;
+    case 'GYM_STEPS_GOAL':
+      return linkHabits({ ...state, gym: { ...state.gym, stepsGoal: action.goal } });
+    case 'GYM_STEPS_SET': {
+      const steps = { ...(state.gym.steps ?? {}) };
+      if (action.value.steps === undefined && !action.value.goalMet) delete steps[action.date];
+      else steps[action.date] = action.value;
+      const met = stepsMet(action.value, state.gym.stepsGoal);
+      // El hábito de pasos sigue al registro de ese día.
+      const habits = state.habits.map((h) => {
+        if (h.id !== state.gym.stepsHabitId) return h;
+        const log = { ...h.log };
+        if (met) log[action.date] = true;
+        else delete log[action.date];
+        return { ...h, log };
+      });
+      return { ...state, habits, gym: { ...state.gym, steps } };
+    }
+    case 'GYM_PHOTO_ADD':
+      return { ...state, gym: { ...state.gym, photos: [...(state.gym.photos ?? []), action.photo] } };
+    case 'GYM_PHOTO_DELETE':
+      return { ...state, gym: { ...state.gym, photos: (state.gym.photos ?? []).filter((p) => p.id !== action.id) } };
     case 'GYM_WORKOUT_FINISH': {
       const w = state.gym.workouts.find((x) => x.id === action.id);
       if (!w) return state;

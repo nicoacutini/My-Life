@@ -18,6 +18,7 @@
   --c-faint: #b5afa4;
   --c-line: #e3dfd6;
   --c-accent: #a8853f;      /* oro */
+  --c-chart: #b07f22;       /* oro de gráficos: pasa croma y contraste sobre la tarjeta */
   --c-accent-2: #dcc38a;    /* oro claro, para hilos y brillos */
   --c-accent-ink: #ffffff;
   --c-accent-soft: #f3ecdc;
@@ -47,6 +48,7 @@
   --c-faint: #605b52;
   --c-line: #2e2b26;
   --c-accent: #c9a55c;
+  --c-chart: #c0912f;
   --c-accent-2: #eedcaa;
   --c-accent-ink: #1a1610;
   --c-accent-soft: #2d2719;

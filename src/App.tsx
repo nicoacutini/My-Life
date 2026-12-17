@@ -36,7 +36,7 @@ export default function App() {
       {route.page === 'focus' && <Focus taskId={route.taskId} />}
       {route.page === 'settings' && <Settings />}
       {route.page === 'hero' && <Hero />}
-      {route.page === 'gym' && <Gym />}
+      {route.page === 'gym' && <Gym tab={route.tab ?? 'hoy'} id={route.id} />}
     </Layout>
   );
 }

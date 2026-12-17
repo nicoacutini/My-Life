@@ -1,3 +1,5 @@
+import { EXERCISE_INFO } from '../data/exerciseInfo';
+
 // Arte de la marca: esculturas de mármol con vetas de oro, flotando en un estudio blanco infinito.
 // El torso es la imagen de marca; cada área tiene su propio fragmento como medallón.
 
@@ -43,7 +45,29 @@ export function areaLoop(image?: string): { webm: string; mp4: string; poster: s
   return { webm: `${base}.webm`, mp4: `${base}.mp4`, poster: `${base}.jpg` };
 }
 
+/** Ejercicios con ilustración propia (maniquí de mármol, Blender). El resto usa la foto de free-exercise-db. */
+export const ILLUSTRATED = new Set<string>([]);
+
+export interface ExerciseArt {
+  frames: [string, string];
+  kind: 'ilustracion' | 'foto';
+  credit: string;
+}
+
+/** Imágenes de un ejercicio: inicio y fin del movimiento, con su fuente. */
+export function exerciseArt(key: string): ExerciseArt {
+  if (ILLUSTRATED.has(key)) {
+    return { frames: [`${B}/art/ex/${key}-0.jpg`, `${B}/art/ex/${key}-1.jpg`], kind: 'ilustracion', credit: 'Ilustración original de My Life, hecha en Blender.' };
+  }
+  return { frames: [`${B}/art/gym/${key}-0.jpg`, `${B}/art/gym/${key}-1.jpg`], kind: 'foto', credit: 'Foto: free-exercise-db (dominio público, licencia Unlicense).' };
+}
+
+/** ¿Hay imagen para este ejercicio? (ilustración propia o foto de la base libre). */
+export function hasArt(key: string): boolean {
+  return ILLUSTRATED.has(key) || !!EXERCISE_INFO[key]?.photo;
+}
+
 /** Foto del ejercicio: cuadro 0 (inicio) o 1 (fin del movimiento). */
 export function exerciseImg(key: string, frame: 0 | 1): string {
-  return `${B}/art/gym/${key}-${frame}.jpg`;
+  return exerciseArt(key).frames[frame];
 }
