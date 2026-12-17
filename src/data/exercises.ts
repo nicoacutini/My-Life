@@ -37,7 +37,7 @@ export const EXERCISES: ExerciseDef[] = [
   { key: 'pullover-polea', name: 'Pullover en polea', group: 'Espalda', cue: 'Brazos casi rectos, bajá en arco hasta los muslos.' },
   { key: 'peso-muerto', name: 'Peso muerto', group: 'Espalda', cue: 'Barra pegada a las piernas, empujá el piso.' },
   { key: 'hiperextensiones', name: 'Hiperextensiones', group: 'Espalda', cue: 'Subí hasta la línea recta, sin pasarte.' },
-  { key: 'sentadilla', name: 'Sentadilla con barra', group: 'Piernas', cue: 'Pecho arriba, rodillas en línea con los pies.', alias: ['squat', 'sentadillas'] },
+  { key: 'sentadilla', name: 'Sentadilla con barra', group: 'Piernas', cue: 'Pecho arriba, rodillas en línea con los pies.', alias: ['squat', 'sentadillas', 'sentadilla libre'] },
   { key: 'sentadilla-frontal', name: 'Sentadilla frontal', group: 'Piernas', cue: 'Codos altos, torso lo más vertical posible.' },
   { key: 'sentadilla-goblet', name: 'Sentadilla goblet', group: 'Piernas', cue: 'Mancuerna al pecho, bajá entre las rodillas.' },
   { key: 'sentadilla-hack', name: 'Sentadilla hack', group: 'Piernas', cue: 'Espalda apoyada, bajá hasta 90° o más.' },

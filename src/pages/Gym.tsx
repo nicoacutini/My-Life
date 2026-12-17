@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Dumbbell, History, Pencil, Play, Plus, Search, Timer, Trash2, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, ClipboardPaste, Dumbbell, History, Pencil, Play, Plus, Search, Timer, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useConfirm } from '../components/Confirm';
 import { Empty, PageHeader, SectionTitle, Sheet } from '../components/ui';
@@ -6,6 +6,7 @@ import { EXERCISE_GROUPS, exerciseByKey, searchExercises, type ExerciseDef, type
 import { exerciseImg } from '../lib/art';
 import { burst, haptic } from '../lib/celebrate';
 import { formatShort, todayISO } from '../lib/dates';
+import { parseRoutine } from '../lib/routineParse';
 import { uid } from '../lib/id';
 import { useStore } from '../store';
 import type { RoutineDay, RoutineExercise, Workout, WorkoutSet } from '../types';
@@ -71,6 +72,7 @@ export function Gym() {
   const { ask, notify } = useConfirm();
   const { days, workouts } = state.gym;
   const [editing, setEditing] = useState<RoutineDay | 'new' | null>(null);
+  const [pasting, setPasting] = useState(false);
   const current = activeWorkout(workouts);
   const suggested = nextDay(days, workouts);
   const [pick, setPick] = useState<string | undefined>();
@@ -101,9 +103,14 @@ export function Gym() {
         subtitle="Tu entrenamiento, serie por serie."
         actions={
           days.length > 0 ? (
-            <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setEditing('new')}>
-              <Plus size={14} /> Día
-            </button>
+            <div className="flex gap-1.5">
+              <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setPasting(true)} aria-label="Pegar rutina">
+                <ClipboardPaste size={14} />
+              </button>
+              <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => setEditing('new')}>
+                <Plus size={14} /> Día
+              </button>
+            </div>
           ) : undefined
         }
       />
@@ -111,9 +118,13 @@ export function Gym() {
       {days.length === 0 ? (
         <div className="mt-6">
           <Empty icon={Dumbbell} title="Armá tu rutina" hint="Un día por cada entrenamiento (por ejemplo: Pecho y tríceps, Espalda y bíceps, Piernas). Elegí los ejercicios, las series y el peso." />
-          <button className="btn-primary mt-4 w-full py-3" onClick={() => setEditing('new')}>
-            <Plus size={16} /> Crear el primer día
+          <button className="btn-primary mt-4 w-full py-3" onClick={() => setPasting(true)}>
+            <ClipboardPaste size={16} /> Pegar mi rutina
           </button>
+          <button className="btn-ghost mt-2 w-full py-3" onClick={() => setEditing('new')}>
+            <Plus size={16} /> Armarla ejercicio por ejercicio
+          </button>
+          <p className="mt-3 text-center text-xs text-muted">Si la tenés escrita (notas, WhatsApp, lo que te pasó tu profe), pegala tal cual: la app arma los días y busca cada ejercicio.</p>
         </div>
       ) : (
         <>
@@ -197,6 +208,18 @@ export function Gym() {
           )}
         </>
       )}
+
+      <Sheet open={pasting} onClose={() => setPasting(false)} title="Pegar rutina">
+        {pasting && (
+          <PasteForm
+            onSave={(list) => {
+              list.forEach((day) => dispatch({ type: 'GYM_DAY_UPSERT', day }));
+              setPasting(false);
+              notify(`${list.length === 1 ? 'Se cargó 1 día' : `Se cargaron ${list.length} días`}. Revisá pesos y descansos cuando quieras.`);
+            }}
+          />
+        )}
+      </Sheet>
 
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === 'new' ? 'Nuevo día' : 'Editar día'}>
         {editing !== null && (
@@ -389,6 +412,54 @@ function Session({ workout, day }: { workout: Workout; day?: RoutineDay }) {
   );
 }
 
+/* ---------- Pegar una rutina escrita ---------- */
+
+const PASTE_EXAMPLE = `Día 1 - Pecho y tríceps
+Press banca 4x10 60kg
+Press inclinado mancuernas 3x12
+Tríceps polea 3x15 desc 60s
+
+Día 2 - Piernas
+Sentadilla 4x8 80kg
+Prensa 3x12
+Camilla 3x12`;
+
+function PasteForm({ onSave }: { onSave: (days: RoutineDay[]) => void }) {
+  const [text, setText] = useState('');
+  const parsed = useMemo(() => parseRoutine(text), [text]);
+  return (
+    <div className="space-y-3 text-left">
+      <textarea className="input min-h-[180px] font-mono text-[13px] leading-relaxed" value={text} onChange={(e) => setText(e.target.value)} placeholder={PASTE_EXAMPLE} autoFocus />
+      {text.trim() && (
+        <div className="space-y-2">
+          <p className="eyebrow">Así queda</p>
+          {parsed.days.length === 0 && <p className="text-sm text-muted">Todavía no reconozco ejercicios. Probá con el formato del ejemplo: nombre y series × repeticiones (4x10).</p>}
+          {parsed.days.map((d) => (
+            <div key={d.id} className="rounded-2xl border border-line p-3">
+              <p className="font-semibold">{d.name}</p>
+              <ul className="mt-2 space-y-1.5">
+                {d.exercises.map((ex) => (
+                  <li key={ex.id} className="flex items-center gap-2.5">
+                    <ExerciseImage refKey={ex.ref} className="h-8 w-12 shrink-0 rounded-md" />
+                    <span className="min-w-0 flex-1 truncate text-sm">{ex.name}</span>
+                    <span className="shrink-0 text-xs tabular-nums text-muted">
+                      {ex.sets}×{ex.reps}{ex.weight ? ` · ${ex.weight} kg` : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          {parsed.skipped.length > 0 && <p className="text-xs text-muted">No entendí: {parsed.skipped.slice(0, 4).join(' · ')}{parsed.skipped.length > 4 ? '…' : ''}</p>}
+        </div>
+      )}
+      <button className="btn-primary w-full py-3" disabled={parsed.days.length === 0} onClick={() => onSave(parsed.days)}>
+        {parsed.days.length > 1 ? `Cargar ${parsed.days.length} días` : 'Cargar rutina'}
+      </button>
+    </div>
+  );
+}
+
 /* ---------- Editor de un día ---------- */
 
 function DayForm({ initial, suggestedName, onSave, onDelete }: { initial?: RoutineDay; suggestedName: string; onSave: (d: RoutineDay) => void; onDelete?: () => void }) {
@@ -414,7 +485,7 @@ function DayForm({ initial, suggestedName, onSave, onDelete }: { initial?: Routi
 
   return (
     <form
-      className="space-y-4"
+      className="space-y-4 text-left"
       onSubmit={(e) => {
         e.preventDefault();
         onSave({ id: initial?.id ?? uid(), name: name.trim() || suggestedName, exercises: exs });
@@ -482,7 +553,7 @@ function ExercisePicker({ onPick, onCancel }: { onPick: (def?: ExerciseDef, cust
   const [group, setGroup] = useState<ExerciseGroup | null>(null);
   const list = useMemo(() => searchExercises(q).filter((e) => !group || e.group === group), [q, group]);
   return (
-    <div>
+    <div className="text-left">
       <div className="relative">
         <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
         <input className="input pl-9" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar: sentadilla, jalón, remo…" autoFocus />

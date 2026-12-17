@@ -21,8 +21,9 @@ python scripts/blender/copa.py -- still copa-noche.png night  # versión noche
 Después, a video liviano para la app (`public/art/areas3d/`):
 
 ```bash
-ffmpeg -framerate 24 -i frames/copa_%04d.png -c:v libvpx-vp9 -b:v 0 -crf 38 -pix_fmt yuv420p salud.webm
-ffmpeg -framerate 24 -i frames/copa_%04d.png -c:v libx264 -crf 26 -pix_fmt yuv420p -movflags +faststart salud.mp4
+ffmpeg -framerate 24 -i frames/copa_%04d.png -vf scale=320:320:flags=lanczos -c:v libvpx-vp9 -b:v 0 -crf 36 -pix_fmt yuv420p -an salud.webm
+ffmpeg -framerate 24 -i frames/copa_%04d.png -vf scale=320:320:flags=lanczos -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart -an salud.mp4
+ffmpeg -i frames/copa_0001.png -vf scale=320:320 -q:v 3 salud.jpg   # portada del video
 ```
 
 ## Cómo está armado
@@ -31,6 +32,7 @@ ffmpeg -framerate 24 -i frames/copa_%04d.png -c:v libx264 -crf 26 -pix_fmt yuv42
   (`marble_material` con vetas grises + grietas de oro por Voronoi; `gold_material`) y `float_loop`
   (giro completo + flotación que empalman perfecto).
 - `copa.py`: la copa de Salud por torno (perfil girado) y la serpiente de oro como espiral.
+- `estrella.py`: la estrella de Propósito, ocho puntas facetadas armadas con bmesh.
 
 Para sumar otra área: un archivo nuevo que arme el objeto y use `studio()`, `camera()` y `float_loop()`.
 Después se agrega su clave en `AREA_LOOPS` (`src/lib/art.ts`).

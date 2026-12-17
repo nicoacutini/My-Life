@@ -103,13 +103,13 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: () => v
 }
 
 /** Ícono de área: medallón de mármol si el área tiene imagen; si no, el emoji sobre su color. */
-export function AreaIcon({ icon, image, size = 'md', float, loop, i }: { icon: string; image?: string; color?: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'; float?: boolean; loop?: { webm: string; mp4: string }; i?: number }) {
+export function AreaIcon({ icon, image, size = 'md', float, loop, i }: { icon: string; image?: string; color?: string; size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'; float?: boolean; loop?: { webm: string; mp4: string; poster?: string }; i?: number }) {
   const dim = { xs: 'h-5 w-5', sm: 'h-8 w-8', md: 'h-10 w-10', lg: 'h-12 w-12', xl: 'h-20 w-20', '2xl': 'h-36 w-36' }[size];
   if (image) {
     return (
       <span className={`med ${dim} ${float ? 'med-float' : ''}`} style={i !== undefined ? ({ '--i': i } as React.CSSProperties) : undefined} aria-hidden="true">
         {loop ? (
-          <video autoPlay muted loop playsInline poster={image} preload="metadata">
+          <video autoPlay muted loop playsInline poster={loop.poster ?? image} preload="metadata">
             <source src={loop.webm} type="video/webm" />
             <source src={loop.mp4} type="video/mp4" />
           </video>
