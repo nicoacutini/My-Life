@@ -38,7 +38,9 @@ export function areaArt(key?: string): string | undefined {
 }
 
 /** Medallones en 3D (Blender): gira y flota en loop. Solo las áreas que ya tienen render. */
-const AREA_LOOPS = new Set(['salud', 'proposito']);
+// Por ahora ninguno: la foto original de cada medallón se ve más profesional que el modelo 3D.
+// Los videos y scripts quedan para cuando el 3D llegue a ese nivel.
+const AREA_LOOPS = new Set<string>([]);
 export function areaLoop(image?: string): { webm: string; mp4: string; poster: string } | undefined {
   const key = image?.match(/\/art\/areas\/([a-z]+)\.jpg$/)?.[1];
   if (!key || !AREA_LOOPS.has(key)) return undefined;

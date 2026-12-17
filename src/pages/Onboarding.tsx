@@ -117,8 +117,9 @@ export function Onboarding() {
               return (
                 <li key={a.key}>
                   <button type="button" onClick={() => togglePick(a.key)} className="flex w-full flex-col items-center gap-1.5" aria-pressed={on}>
-                    <span className={`rounded-full p-0.5 transition ${on ? 'ring-2 ring-accent' : 'opacity-45 grayscale'}`}>
-                      <AreaIcon icon={a.icon} image={a.image ?? areaArt(a.key)} color={a.color} size="xl" float={on} i={i} />
+                    {/* El aro y el medallón flotan juntos: así el aro siempre queda centrado. */}
+                    <span className={`flex rounded-full p-0.5 transition ${on ? 'med-float ring-2 ring-accent' : 'opacity-45 grayscale'}`} style={{ '--i': i } as React.CSSProperties}>
+                      <AreaIcon icon={a.icon} image={a.image ?? areaArt(a.key)} color={a.color} size="xl" />
                     </span>
                     <span className={`text-center text-xs font-semibold leading-tight ${on ? 'text-ink' : 'text-muted'}`}>{a.name}</span>
                   </button>
