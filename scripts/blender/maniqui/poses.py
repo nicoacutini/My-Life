@@ -64,7 +64,7 @@ def vuelos_laterales(f):
 
 # Los demás ejercicios viven en dos archivos (se trabajan en paralelo sin pisarse).
 import traceback  # noqa: E402
-for _mod in ('poses_a', 'poses_b'):
+for _mod in ('poses_a', 'poses_b', 'poses_c'):
     try:
         __import__(_mod)
     except ModuleNotFoundError:
