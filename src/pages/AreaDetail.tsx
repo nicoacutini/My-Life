@@ -1,8 +1,9 @@
-import { ArrowLeft, Flame, NotebookPen, Pencil, Plus, Repeat, SquareCheck, Target } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Dumbbell, Flame, NotebookPen, Pencil, Plus, Repeat, SquareCheck, Target } from 'lucide-react';
+import { stepsMet } from '../lib/trainingImport';
 import { useState } from 'react';
 import { AreaForm, GoalForm, HabitForm, TaskForm } from '../components/forms';
 import { AreaIcon, Checkbox, Empty, ProgressBar, Sheet } from '../components/ui';
-import { daysUntil, formatShort, lastNDays, todayISO, WEEKDAY_SHORT, dayOfWeek } from '../lib/dates';
+import { daysUntil, formatShort, lastNDays, todayISO, WEEKDAY_SHORT, dayOfWeek, weekDates } from '../lib/dates';
 import { describeFrequency, isDueOn, streak } from '../lib/habits';
 import { areaLoop } from '../lib/art';
 import { navigate } from '../lib/router';
@@ -63,6 +64,8 @@ export function AreaDetail({ id }: { id: string }) {
           </div>
         </div>
       </div>
+
+      {state.settings.modules.gym && state.gym.days.length > 0 && (area.tag === 'salud' || state.habits.some((h) => h.areaId === area.id && h.id === state.gym.habitId)) && <TrainingCard />}
 
       <div className="seg mt-4 grid-cols-4">
         {TABS.map(([t, l, n]) => (
@@ -274,5 +277,28 @@ function AreaJournal({ areaId }: { areaId: string }) {
         </ul>
       )}
     </div>
+  );
+}
+
+
+/** En Salud: cómo viene el entrenamiento de la semana, con acceso a la Rutina. */
+function TrainingCard() {
+  const { state } = useStore();
+  const week = weekDates(todayISO(), state.settings.weekStartsOn);
+  const today = todayISO();
+  const planned = week.filter((d) => state.gym.days.some((x) => x.weekday === dayOfWeek(d) && x.kind !== 'recovery'));
+  const done = planned.filter((d) => state.gym.workouts.some((w) => w.finishedAt && w.date === d)).length;
+  const steps = week.filter((d) => d <= today && stepsMet(state.gym.steps?.[d], state.gym.stepsGoal)).length;
+  return (
+    <button className="card mt-3 flex w-full items-center gap-3 p-3 text-left" onClick={() => navigate({ page: 'gym' })}>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><Dumbbell size={18} /></span>
+      <span className="min-w-0 flex-1">
+        <span className="eyebrow block">Entrenamiento de la semana</span>
+        <span className="block text-sm">
+          <span className="font-semibold">{done}</span> de {planned.length} sesiones{state.gym.stepsGoal ? ` · ${steps} ${steps === 1 ? 'día' : 'días'} con la meta de pasos` : ''}
+        </span>
+      </span>
+      <ChevronRight size={16} className="shrink-0 text-faint" />
+    </button>
   );
 }
