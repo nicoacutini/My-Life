@@ -1,6 +1,6 @@
-import { ChevronDown, ShieldAlert } from 'lucide-react';
+import { ChevronDown, Search, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
-import { EXERCISE_GROUPS, EXERCISES, exerciseByKey, type ExerciseDef } from '../../data/exercises';
+import { EXERCISE_GROUPS, EXERCISES, exerciseByKey, searchExercises, type ExerciseDef } from '../../data/exercises';
 import { EXERCISE_INFO } from '../../data/exerciseInfo';
 import { ILLUSTRATED } from '../../lib/art';
 import { fmtRest, sideLabel, WEEKDAY_LONG } from '../../lib/gym';
@@ -13,6 +13,12 @@ import { ExerciseImage } from './ExerciseImage';
 export function Library() {
   const { state } = useStore();
   const [open, setOpen] = useState<string | null>(null);
+  const [q, setQ] = useState('');
+  // Búsqueda por nombre, otros nombres o músculo (sin importar tildes).
+  const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const found = q.trim()
+    ? Array.from(new Set([...searchExercises(q), ...EXERCISES.filter((e) => [...(EXERCISE_INFO[e.key]?.primary ?? []), EXERCISE_INFO[e.key]?.en ?? ''].some((m) => norm(m).includes(norm(q.trim()))))]))
+    : [];
   const days = state.gym.days.slice().sort((a, b) => ((a.weekday ?? 9) + 6) % 7 - ((b.weekday ?? 9) + 6) % 7);
   const excluded = new Set(state.gym.plan?.excluded ?? []);
   return (
@@ -33,7 +39,20 @@ export function Library() {
 
       <h2 className="mt-7 text-xl">Catálogo</h2>
       <p className="text-xs text-muted">{EXERCISES.length} ejercicios. Tocá uno para ver la ficha.</p>
-      <div className="mt-2 space-y-2">
+      <div className="relative mt-2">
+        <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
+        <input className="input pl-9 text-left" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre o músculo" aria-label="Buscar ejercicio" />
+      </div>
+      {q.trim() && (
+        found.length ? (
+          <ul className="mt-2 grid grid-cols-2 gap-2">
+            {found.filter((e) => !excluded.has(e.key)).slice(0, 24).map((e) => <Tile key={e.key} e={e} />)}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-muted">Sin resultados para “{q.trim()}”.</p>
+        )
+      )}
+      <div className={`mt-2 space-y-2 ${q.trim() ? 'hidden' : ''}`}>
         {EXERCISE_GROUPS.map((g) => {
           const list = EXERCISES.filter((e) => e.group === g && !excluded.has(e.key));
           if (!list.length) return null;
