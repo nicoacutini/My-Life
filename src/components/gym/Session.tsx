@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { exerciseByKey } from '../../data/exercises';
 import { EXERCISE_INFO } from '../../data/exerciseInfo';
 import { burst, haptic } from '../../lib/celebrate';
-import { bestsBefore, effective, entriesOf, exerciseHistory, fmtClock, fmtRest, kindOf, olympicBar, parseTarget, platesPerSide, recordsOf, sideLabel } from '../../lib/gym';
+import { bestsBefore, effective, entriesOf, exerciseHistory, fmtClock, fmtRest, kindOf, olympicBar, parseTarget, platesPerSide, progressionHint, recordsOf, sideLabel } from '../../lib/gym';
 import { uid } from '../../lib/id';
 import { useWakeLock } from '../../lib/wakeLock';
 import { chime, setSoundEnabled } from '../../lib/sound';
@@ -387,10 +387,13 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
                   <span />
                 </div>
                 {last && (
-                  <p className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-surface-2 px-3 py-1.5 text-xs text-muted">
-                    <span className="truncate">Última vez: {last.map((x) => (kind === 'time' ? `${x.seconds ?? '?'} s` : `${x.weight ?? '?'}×${x.reps ?? '?'}`)).join(' · ')}</span>
-                    <button className="shrink-0 font-semibold text-accent" onClick={copyLast}>Copiar</button>
-                  </p>
+                  <div className="mt-2 rounded-xl bg-surface-2 px-3 py-1.5 text-xs text-muted">
+                    <p className="flex items-center justify-between gap-2">
+                      <span className="truncate">Última vez: {last.map((x) => (kind === 'time' ? `${x.seconds ?? '?'} s` : `${x.weight ?? '?'}×${x.reps ?? '?'}`)).join(' · ')}</span>
+                      <button className="shrink-0 font-semibold text-accent" onClick={copyLast}>Copiar</button>
+                    </p>
+                    {pe && kind !== 'time' && progressionHint(last, pe.reps, e.ref) && <p className="mt-0.5 text-left text-ink/75">Sugerencia: {progressionHint(last, pe.reps, e.ref)}</p>}
+                  </div>
                 )}
                 {sets.map((s, i) => {
                   const label = s.warmup ? 'A' : String(++effN);

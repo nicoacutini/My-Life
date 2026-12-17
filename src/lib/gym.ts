@@ -305,3 +305,26 @@ export function platesPerSide(total: number, bar = 20): { plates: number[]; rest
   }
   return { plates, rest: Math.round(side * 2 * 100) / 100 };
 }
+
+/* ---------- Sugerencia de progresión ---------- */
+
+/**
+ * Doble progresión con tu última sesión real: si todas las series efectivas llegaron al tope del
+ * rango, subir el peso; si no, mismo peso y buscar una repetición más. Sin datos, sin sugerencia.
+ */
+export function progressionHint(last: WorkoutSet[] | undefined, reps: string, ref?: string): string | undefined {
+  const t = parseTarget(reps);
+  if (t.unit !== 'reps' || !t.max || !last) return undefined;
+  const sets = last.filter((s) => !s.warmup && s.weight !== undefined && s.reps !== undefined);
+  if (!sets.length || sets.length < last.filter((s) => !s.warmup).length) return undefined;
+  const w = Math.max(...sets.map((s) => s.weight!));
+  const atW = sets.filter((s) => s.weight === w);
+  const fmt = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
+  if (!w) return undefined;
+  if (atW.every((s) => s.reps! >= t.max!)) {
+    const eq = ref ? EXERCISE_INFO[ref]?.equipment ?? '' : '';
+    const step = /mancuerna/i.test(eq) && !/barra/i.test(eq) ? 2 : 2.5;
+    return `Llegaste al tope (${t.max}) en todas: probá ${fmt(w + step)} kg.`;
+  }
+  return `Mismo peso (${fmt(w)} kg) y buscá una repetición más por serie.`;
+}

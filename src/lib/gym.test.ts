@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { baseState, planFile } from '../test/fixtures';
 import { applyTrainingImport } from './trainingImport';
-import { bestsBefore, effective, parseTarget, pendingCount, platesPerSide, recordsOf, weekCompliance } from './gym';
+import { bestsBefore, effective, parseTarget, pendingCount, platesPerSide, progressionHint, recordsOf, weekCompliance } from './gym';
 import type { Workout } from '../types';
 
 describe('objetivos de una serie', () => {
@@ -56,5 +56,21 @@ describe('pendientes y cumplimiento', () => {
     const wc = weekCompliance(s.gym, '2026-12-16', 1, '2026-12-16');
     expect(wc.total).toBe(2);
     expect(wc.done).toBe(1);
+  });
+});
+
+describe('sugerencia de progresión', () => {
+  it('si llegaste al tope en todas, subir el peso (2,5 kg barra, 2 kg mancuernas)', () => {
+    const last = [{ done: true, weight: 60, reps: 12 }, { done: true, weight: 60, reps: 12 }];
+    expect(progressionHint(last, '8-12', 'press-banca')).toBe('Llegaste al tope (12) en todas: probá 62,5 kg.');
+    expect(progressionHint(last, '8-12', 'press-inclinado-mancuernas')).toBe('Llegaste al tope (12) en todas: probá 62 kg.');
+  });
+  it('si no, mismo peso y una repetición más', () => {
+    expect(progressionHint([{ done: true, weight: 60, reps: 12 }, { done: true, weight: 60, reps: 10 }], '8-12', 'press-banca')).toBe('Mismo peso (60 kg) y buscá una repetición más por serie.');
+  });
+  it('sin datos completos no sugiere nada (no se inventa)', () => {
+    expect(progressionHint([{ done: true, weight: 60 }, { done: true, weight: 60, reps: 12 }], '8-12', 'press-banca')).toBeUndefined();
+    expect(progressionHint(undefined, '8-12')).toBeUndefined();
+    expect(progressionHint([{ done: true, seconds: 40 }], '45-60 s')).toBeUndefined();
   });
 });
