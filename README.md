@@ -72,11 +72,16 @@ Cada una trae hábitos y metas sugeridas (opcionales) en `src/data/templates.ts`
 - **Fotos de evolución**: se guardan solo en el dispositivo (IndexedDB, comprimidas a 1280 px). No se suben ni entran en el respaldo.
 - **Reglas del bloque**: los ejercicios excluidos del plan (por ejemplo, aislamiento del deltoides anterior) no aparecen al elegir ejercicios; los que están "en evaluación" quedan en el plan pero no cuentan para el cumplimiento.
 
+- **En el gimnasio**: la pantalla no se apaga durante la sesión (Screen Wake Lock); al terminar el descanso suena una campanita suave (en iPhone una web no puede vibrar; respeta el modo silencio y se apaga desde la sesión); en los ejercicios con barra olímpica, la app calcula los discos por lado.
+- **Récords personales**: al superar tu mejor marca real (peso, repeticiones con el mismo peso, 1RM estimado o tiempo) se festeja en la serie; al terminar hay un resumen con duración, series efectivas, volumen y récords.
+- **Exportar** (Rutina → Hoy, al final): descarga plan, días, entrenamientos con sus series y pasos en el mismo formato que se importa. Sirve de respaldo y para pasarlo a otro teléfono sin duplicar.
+- **Hoy** muestra el entrenamiento del día con sus imágenes, un botón para empezar y los pasos. La Rutina tiene su pestaña en la barra de abajo. El recordatorio de la mañana dice qué toca entrenar y la revisión semanal suma entrenamientos, series y días con pasos.
+
 ### Imágenes de ejercicios: fuentes y licencias
 
 | Imágenes | Fuente | Licencia |
 | --- | --- | --- |
-| Ilustraciones del maniquí de mármol (`public/art/ex/`), inicio y fin de cada ejercicio del plan | Originales de My Life, hechas con Blender por código (`scripts/blender/maniqui/`) | Propias del proyecto |
+| Ilustraciones del maniquí de mármol (`public/art/ex/`), inicio y fin de cada ejercicio del plan | Originales de My Life, hechas con Blender por código (`scripts/blender/maniqui/`: `render.py` arma y renderiza cada pose, `crop_art.py` recorta ajustado al contenido y `sync_art.py` registra cuáles tienen ilustración) | Propias del proyecto |
 | Fotos en blanco y negro del resto del catálogo (`public/art/gym/`) | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Yuhonas y colaboradores), pasadas a blanco y negro cálido | Dominio público (Unlicense) |
 | Medallones 3D de áreas (`public/art/areas3d/`) | Originales, Blender (`scripts/blender/`) | Propias del proyecto |
 
@@ -139,6 +144,7 @@ src/
 ```
 
 - **Backend mínimo**: sin cuentas, todo vive en `localStorage` (`my-life:v1`). Con cuentas, cada usuario tiene su copia local (`my-life:v1:u:<id>`) y su fila en Supabase; la puerta de entrada y la sincronización están en `components/Account.tsx` y `lib/cloud.ts`. Los reducers son funciones puras y no saben nada de la nube.
+- **Carga bajo demanda**: Hoy, Áreas y el onboarding van en la carga inicial (~106 KB comprimidos); Rutina, Agenda, Finanzas, Enfoque, Personaje, Ajustes y Progreso se cargan al abrirlas.
 - **Sin dependencias pesadas**: React 19, Tailwind 4, lucide-react, vite-plugin-pwa y, para las cuentas, solo las piezas de login y base de datos de Supabase.
 - **Mobile first**: ancho máximo de 448 px, navegación inferior, safe areas de iOS, tema claro/oscuro/sistema.
 
