@@ -106,7 +106,7 @@ def floor_rail(a, b, w=0.07):
 # Pecho
 # =====================================================================
 
-@spec('press-inclinado-mancuernas', az=70, el=14)
+@spec('press-inclinado-mancuernas', az=52, el=18)
 def press_inclinado_mancuernas(f):
     ang = 38
     a = math.radians(ang)
@@ -274,7 +274,7 @@ def fondos(f):
     return p, equipment
 
 
-@spec('press-frances', az=104, el=28)
+@spec('press-frances', az=65, el=25)
 def press_frances(f):
     p = Pose(pelvis=(0, 0.28, 0.55), up=(0, -1, 0), fwd=(0, 0, 1), head_dir=(0, -1, 0.15))
     hands = {}
@@ -290,6 +290,426 @@ def press_frances(f):
     bar = (hands['r'] + hands['l']) / 2
 
     def equipment():
-        eq.bench((0, -0.08, 0.44), length=1.2)
-        eq.ezbar(bar)
+        eq.bench((0, -0.10, 0.44), length=1.25, yaw=math.pi / 2)
+        eq.ezbar(bar, plate_r=0.11)
+    return p, equipment
+
+
+# =====================================================================
+# Abdomen / espalda en barra
+# =====================================================================
+
+@spec('elevacion-piernas', az=45, el=8)
+def elevacion_piernas(f):
+    bz = 2.15
+    hz = bz - 0.005
+    if f == 0:
+        up = nv(0, -0.03, 1)
+        smid = V(0, 0.0, hz - 0.562)
+    else:
+        up = nv(0, -0.16, 1)
+        smid = V(0, 0.03, hz - 0.562)
+    p = Pose(smid - up * 0.45, up=up, fwd=(0, 1, 0))
+    for s, sg in sides():
+        p.arm(s, V(sg * 0.25, 0, hz), pole=V(0, -1, 0))
+        hip = p.j['hip_' + s]
+        if f == 0:
+            p.leg(s, hip + nv(sg * 0.005, 0.05, -1) * 0.855, pole=V(0, 1, 0), foot_dir=(0, 1, 0), toe_down=40)
+        else:
+            p.leg(s, hip + nv(sg * 0.005, 1, 0.12) * 0.855, pole=V(0, 0, 1), foot_dir=(0, 1, 0.35))
+
+    def equipment():
+        eq.pullup_bar(bz, center=(0, 0), width=1.25)
+    return p, equipment
+
+
+@spec('dominadas-neutras', az=45, el=28)
+def dominadas_neutras(f):
+    bz = 2.20
+    cy = -0.20
+    hz = bz - 0.06
+    hy = cy + 0.10
+    if f == 0:
+        up = V(0, 0, 1)
+        smid = V(0, hy, hz - 0.560)
+        hd = None
+    else:
+        up = nv(0, -0.15, 1)
+        smid = V(0, hy + 0.11, hz - 0.12)
+        hd = nv(0, -0.25, 1)
+    p = Pose(smid - up * 0.45, up=up, fwd=(0, 1, 0), head_dir=hd)
+    for s, sg in sides():
+        if f == 0:
+            p.arm(s, V(sg * 0.13, hy, hz), pole=V(0, 0.4, -1))
+            p.leg(s, p.j['hip_' + s] + nv(0, 0.04, -1) * 0.85, pole=V(0, 1, 0), foot_dir=(0, 1, 0), toe_down=35)
+        else:
+            p.arm(s, V(sg * 0.13, hy, hz), pole=V(sg * 0.35, 1, -0.8))
+            leg_fk(p, s, (0, 0.18, -1), (0, -0.15, -1), foot_dir=(0, 1, 0), toe_down=35)
+
+    def equipment():
+        eq.pullup_bar(bz, center=(0, cy), width=1.25, neutral=True)
+        for sg in (1, -1):   # puños oscuros en los agarres paralelos para que se lean
+            eq.rod((sg * 0.13, cy - 0.12, hz), (sg * 0.13, cy + 0.125, hz), 0.024, 'pad')
+    return p, equipment
+
+
+@spec('remo-mancuerna', az=74, el=14)
+def remo_mancuerna(f):
+    bench_h = 0.42
+    up = nv(0, 1, 0.15)
+    pel = V(0, 0, 0.90)
+    p = Pose(pel, up=up, fwd=(0, 0, -1), head_dir=nv(0, 1, -0.15))
+    # Rodilla y mano izquierdas sobre el banco; pie derecho en el piso.
+    leg_fk(p, 'l', (0, 0.0, -1), (0, -1, 0.06), foot_dir=(0, -1, -0.35))
+    p.leg('r', V(0.30, -0.02, 0.08), pole=V(0.3, 1, 0), foot_dir=(0.15, 1, 0))
+    Sl = p.j['sh_l']
+    p.arm('l', V(-0.17, Sl.y + 0.05, bench_h - 0.02), pole=V(0, -1, 0), hand_dir=(0, 1, 0))
+    S = p.j['sh_r']
+    if f == 0:
+        h = S + V(0.03, 0.02, -0.565)
+        p.arm('r', h, pole=V(0.2, -1, 0))
+    else:
+        h = V(0.25, 0.20, 0.86)
+        p.arm('r', h, pole=V(0.1, -1, 1.2))
+
+    def equipment():
+        eq.bench((-0.13, 0.0, bench_h), length=1.25, yaw=math.pi / 2)
+        eq.dumbbell(h, (0, 1, 0))
+    return p, equipment
+
+
+# =====================================================================
+# Espalda en máquina y polea
+# =====================================================================
+
+def lat_bar(c):
+    c = Vector(c)
+    eq.rod(c + V(-0.46, 0, 0), c + V(0.46, 0, 0), 0.014, 'steel')
+    for sg in (1, -1):
+        eq.rod(c + V(sg * 0.46, 0, 0), c + V(sg * 0.64, 0, -0.07), 0.014, 'steel')
+        eq.rod(c + V(sg * 0.33, 0, 0), c + V(sg * 0.47, 0, 0), 0.02, 'pad')
+    eq.ball(c + V(0, 0, 0.0), 0.022, 'steel')
+
+
+@spec('jalon-pecho', az=45, el=10)
+def jalon_pecho(f):
+    seat_z = 0.48
+    pel = V(0, 0, seat_z + 0.10)
+    up = nv(0, -0.05, 1) if f == 0 else nv(0, -0.30, 1)
+    p = Pose(pel, up=up, fwd=(0, 1, 0), head_dir=(up + V(0, 0.15, 0.2)) if f == 1 else None)
+    for s, sg in sides():
+        p.leg(s, V(sg * 0.13, 0.50, 0.08), pole=V(0, 0.5, 1))
+    hands = {}
+    for s, sg in sides():
+        S = p.j['sh_' + s]
+        if f == 0:
+            h = S + V(sg * 0.21, 0.05, 0.53)
+            p.arm(s, h, pole=V(sg * 1, 0, 0.2))
+        else:
+            h = S + p.fwd * 0.15 + V(sg * 0.21, 0, 0)
+            p.arm(s, h, pole=V(sg * 0.6, -0.5, -1))
+        hands[s] = h
+    bar = (hands['r'] + hands['l']) / 2
+    # Rodillos sobre los muslos (calculados con la pose fija de las piernas).
+    q = Pose(pel, up=nv(0, -0.05, 1), fwd=(0, 1, 0))
+    for s, sg in sides():
+        q.leg(s, V(sg * 0.13, 0.50, 0.08), pole=V(0, 0.5, 1))
+    th = q.j['hip_r'] + (q.j['kn_r'] - q.j['hip_r']) * 0.72
+    pad_c = V(0, th.y, th.z + 0.07 + 0.055)
+
+    def equipment():
+        eq.seat(V(0, 0.04, seat_z), size=(0.42, 0.40, 0.08))
+        fy = 0.80
+        top = 2.16
+        pul = V(0, 0.02, top - 0.07)
+        eq.rod((0, fy, 0), (0, fy, top), 0.055)
+        eq.box((0, fy, 0.03), (0.55, 0.5, 0.06))
+        eq.box((0, (fy + pul.y) / 2 - 0.02, top), (0.12, fy - pul.y + 0.2, 0.1), 'frame', (0, 0, 0), 0.02)
+        eq.disc(pul, (1, 0, 0), 0.06, 0.035, 'gold')
+        eq.disc(V(0, fy - 0.08, top - 0.07), (1, 0, 0), 0.05, 0.03, 'gold')
+        eq.box((0, fy + 0.16, 0.75), (0.34, 0.16, 1.2), 'frame', (0, 0, 0), 0.02)
+        floor_rail((0, 0.04, 0), (0, fy, 0), 0.1)
+        # Rodillos de muslos con su brazo hacia la columna.
+        eq.rod(V(-0.28, pad_c.y, pad_c.z), V(0.28, pad_c.y, pad_c.z), 0.016, 'steel')
+        for sg in (1, -1):
+            eq.pad_roller(V(sg * 0.14, pad_c.y, pad_c.z), (1, 0, 0), length=0.2, r=0.055)
+        eq.rod(V(0, pad_c.y, pad_c.z), V(0, fy, pad_c.z), 0.03)
+        lat_bar(bar)
+        eq.cable(bar + V(0, 0, 0.02), pul - V(0, 0, 0.06))
+    return p, equipment
+
+
+@spec('face-pull', az=40, el=10)
+def face_pull(f):
+    col = V(0, 1.02, 0)
+    pz = 1.62
+    pulley = V(col.x, col.y - 0.09, pz)
+    up = nv(0, -0.06, 1)
+    p = Pose((0, 0, 0.96), up=up, fwd=(0, 1, 0))
+    p.stand_legs(width=0.13, stagger=0.12)
+    hands = {}
+    for s, sg in sides():
+        S = p.j['sh_' + s]
+        if f == 0:
+            h = V(sg * 0.09, S.y + 0.52, S.z + 0.13)
+            p.arm(s, h, pole=V(sg * 0.5, -0.3, -1))
+        else:
+            hc = p.j['head']
+            h = V(sg * 0.17, hc.y + 0.06, hc.z)
+            p.arm(s, h, pole=V(sg * 1, -0.3, 0.1))
+        hands[s] = h
+    mid = (hands['r'] + hands['l']) / 2
+    apex = mid + nv(pulley - mid) * (0.17 if f == 0 else 0.22)
+
+    def equipment():
+        eq.cable_column(col, pz, (0, -1, 0), height=2.0)
+        eq.rope_attachment([hands['r'], hands['l']], apex)
+        eq.cable(apex, pulley)
+    return p, equipment
+
+
+# =====================================================================
+# Bíceps
+# =====================================================================
+
+@spec('curl-inclinado-mancuernas', az=76, el=10)
+def curl_inclinado_mancuernas(f):
+    ang = 55
+    a = math.radians(ang)
+    u = V(0, -math.cos(a), math.sin(a))
+    n = V(0, math.sin(a), math.cos(a))
+    hinge = V(0, -0.05, 0.46)
+    pel = hinge + n * 0.115 + u * 0.04
+    p = Pose(pel, up=u, fwd=n, head_dir=u + n * 0.35)
+    hands = {}
+    for s, sg in sides():
+        if f == 0:
+            hands[s] = arm_fk(p, s, (sg * 0.1, 0, -1), (sg * 0.1, 0.02, -1))
+        else:
+            hands[s] = arm_fk(p, s, (sg * 0.14, 0, -1), (sg * 0.15, 0.72, 0.68))
+        p.leg(s, V(sg * 0.22, 0.64, 0.08), pole=V(sg * 0.2, 0.3, 1))
+
+    def equipment():
+        incline_y(hinge, ang, back_len=0.92, width=0.28)
+        for h in hands.values():
+            eq.dumbbell(h, (1, 0, 0))
+    return p, equipment
+
+
+@spec('curl-predicador', az=100, el=14)
+def curl_predicador(f):
+    seat_z = 0.545
+    pel = V(0, 0, 0.64)
+    p = Pose(pel, up=nv(0, 0.35, 1), fwd=(0, 1, 0), head_dir=nv(0, 0.45, 1) if f == 0 else nv(0, 0.3, 1))
+    b = math.radians(40)
+    t = V(0, math.cos(b), -math.sin(b))     # a lo largo del atril, hacia abajo y adelante
+    m = V(0, math.sin(b), math.cos(b))      # normal del atril (hacia la figura)
+    smid = pel + p.up * 0.45
+    hands = {}
+    for s, sg in sides():
+        p.leg(s, V(sg * 0.14, 0.42, 0.08), pole=V(0, 0.5, 1))
+        ang = math.radians(15 if f == 0 else 125)
+        fore = t * math.cos(ang) + m * math.sin(ang)
+        hands[s] = arm_fk(p, s, t, fore)
+    bar = (hands['r'] + hands['l']) / 2
+    Q = smid - m * 0.055 + t * 0.14          # borde superior del atril
+    plen = 0.34
+
+    def equipment():
+        eq.seat(V(0, -0.03, seat_z), size=(0.36, 0.34, 0.08))
+        obox(Q + t * (plen / 2) - m * 0.035, (0.56, plen, 0.07), (1, 0, 0), m, 'pad', 0.02)
+        low = Q + t * (plen * 0.8) - m * 0.07
+        foot = V(0, low.y + 0.28, 0.03)
+        eq.rod(low, foot, 0.035)
+        eq.box(V(0, foot.y, 0.02), (0.5, 0.09, 0.04))
+        floor_rail((0, -0.03, 0), (0, foot.y, 0), 0.09)
+        eq.ezbar(bar, plate_r=0.11)
+    return p, equipment
+
+
+# =====================================================================
+# Core y calistenia
+# =====================================================================
+
+@spec('plancha', az=90, el=16, lens=70)
+def plancha(f):
+    smid = V(0, 0.45, 0.35)
+    up = nv(0, 1.35, 0.11) if f == 1 else nv(0, 0.968, 0.25)
+    p = Pose(smid - up * 0.45, up=up, fwd=(0, 0, -1), head_dir=up + V(0, 0, -0.25))
+    for s, sg in sides():
+        arm_fk(p, s, (-sg * 0.05, 0, -1), (-sg * 0.25, 1, -0.03), hand_dir=(-sg * 0.25, 1, -0.1))
+        hip = p.j['hip_' + s]
+        if f == 1:
+            p.leg(s, hip - p.up * 0.855, pole=V(0, 0, -1), foot_dir=(0, 0.15, -1))
+        else:
+            dz = hip.z - 0.065
+            dy = -math.sqrt(max(TH ** 2 - dz ** 2, 0.0))
+            leg_fk(p, s, (0, dy, -dz), (0, -0.75, 0.66), foot_dir=(0, -0.75, 0.66))
+
+    def equipment():
+        eq.mat_floor((0, -0.15), size=(0.7, 2.1))
+    return p, equipment
+
+
+@spec('vertical-practica', az=90, el=8, lens=90, frame_equipment=False)
+def vertical_practica(f):
+    hy, hz = 0.30, -0.015
+    wall_face = hy + 0.15
+    if f == 1:
+        up = nv(0, -0.06, -1)
+        smid = V(0, hy, hz + 0.565)
+        p = Pose(smid - up * 0.45, up=up, fwd=(0, -1, 0), head_dir=nv(0, 0.35, -1))
+        for s, sg in sides():
+            p.arm(s, V(sg * 0.2, hy, hz), pole=V(0, 1, 0), hand_dir=(0, 1, 0))
+            p.leg(s, p.j['hip_' + s] - p.up * 0.855, pole=V(0, -1, 0), foot_dir=nv(0, -0.25, 1))
+    else:
+        up = nv(0, 0.8, -1)
+        smid = V(0, hy - 0.30, 0.47)
+        p = Pose(smid - up * 0.45, up=up, fwd=(0, -1, -0.8), head_dir=nv(0, 0.2, -1))
+        for s, sg in sides():
+            p.arm(s, V(sg * 0.2, hy, hz), pole=V(0, -1, 0), hand_dir=(0, 1, 0))
+        p.leg('l', V(-0.12, hy - 0.70, 0.08), pole=V(0, 1, 0.2))
+        legdir = nv(0, -0.75, 0.55)
+        p.leg('r', p.j['hip_r'] + legdir * 0.855, pole=V(0, 0, -1), foot_dir=legdir)
+
+    def equipment():
+        eq.wall(y=wall_face + 0.04, w=0.8, h=2.4)
+    return p, equipment
+
+
+@spec('l-sit', az=62, el=12)
+def l_sit(f):
+    hz = 0.215
+    if f == 0:
+        p = Pose(V(0, -0.02, 0.11), up=nv(0, -0.08, 1), fwd=(0, 1, 0))
+        for s, sg in sides():
+            p.arm(s, V(sg * 0.25, 0.0, hz), pole=V(sg * 0.3, -1, 0))
+            hip = p.j['hip_' + s]
+            p.leg(s, V(hip.x + sg * 0.01, hip.y + 0.85, 0.06), pole=V(0, 0, 1), foot_dir=(0, 0.3, 1))
+    else:
+        up = nv(0, 0.1, 1)
+        smid = V(0, 0.04, hz + 0.565)
+        p = Pose(smid - up * 0.45, up=up, fwd=(0, 1, 0))
+        for s, sg in sides():
+            p.arm(s, V(sg * 0.25, 0.0, hz), pole=V(0, -1, 0))
+            hip = p.j['hip_' + s]
+            p.leg(s, hip + V(sg * 0.01, 0.855, 0.0), pole=V(0, 0, 1), foot_dir=(0, 1, 0.15))
+
+    def equipment():
+        eq.parallettes(center=(0, 0), gap=0.5, height=0.2)
+    return p, equipment
+
+
+@spec('pistol-asistida', az=70, el=12)
+def pistol_asistida(f):
+    post = V(0.12, 0.50, 0)
+    if f == 0:
+        up, pel, hz = nv(0, 0.1, 1), V(0.05, 0.0, 0.965), 1.12
+    else:
+        up, pel, hz = nv(0, 0.55, 1), V(0.05, -0.20, 0.40), 0.72
+    p = Pose(pel, up=up, fwd=(0, 1, 0), head_dir=nv(0, 0.3, 1) if f else None)
+    p.leg('r', V(0.13, 0.03, 0.08), pole=V(0, 1, 0.25), foot_dir=(0.05, 1, 0))
+    hip = p.j['hip_l']
+    if f == 0:
+        p.leg('l', hip + nv(-0.05, 0.6, -1) * 0.85, pole=V(0, 1, 0.2), foot_dir=(0, 1, 0), toe_down=15)
+    else:
+        p.leg('l', hip + nv(-0.08, 1, 0.12) * 0.855, pole=V(0, 0, 1), foot_dir=(0, 1, 0.35))
+    p.arm('r', V(post.x + 0.045, post.y - 0.035, hz), pole=V(0.6, -0.5, -0.5))
+    p.arm('l', V(post.x - 0.045, post.y - 0.035, hz), pole=V(-0.6, -0.5, -0.5))
+
+    def equipment():
+        eq.rod(post, V(post.x, post.y, 1.7), 0.035)
+        eq.box(V(post.x, post.y, 0.02), (0.38, 0.38, 0.04))
+        eq.ball(V(post.x, post.y, 1.71), 0.042, 'gold')
+    return p, equipment
+
+
+@spec('hollow-hold', az=90, el=18, lens=70)
+def hollow_hold(f):
+    py = 0.30
+    if f == 0:
+        p = Pose(V(0, py, 0.128), up=(0, -1, 0), fwd=(0, 0, 1), head_dir=nv(0, -1, 0.05))
+    else:
+        p = Pose(V(0, py, 0.12), up=nv(0, -1, 0.45), fwd=(0, 0, 1), head_dir=nv(0, -1, 0.6))
+    for s, sg in sides():
+        S = p.j['sh_' + s]
+        hip = p.j['hip_' + s]
+        if f == 0:
+            p.arm(s, S + V(sg * 0.04, -0.56, -0.075), pole=V(sg, 0, 0))
+            p.leg(s, V(hip.x + sg * 0.02, hip.y + 0.85, 0.075), pole=V(0, 0, 1), foot_dir=nv(0, 1, 0.6))
+        else:
+            p.arm(s, S + nv(sg * 0.06, -1, 0.22) * 0.565, pole=V(sg, 0, 0))
+            p.leg(s, hip + nv(sg * 0.02, 1, 0.3) * 0.855, pole=V(0, 0, 1), foot_dir=nv(0, 1, 0.3))
+
+    def equipment():
+        eq.mat_floor((0, py + 0.1), size=(0.7, 2.4))
+    return p, equipment
+
+
+# =====================================================================
+# Movilidad, cardio y recuperación
+# =====================================================================
+
+@spec('movilidad', az=72, el=14, lens=70)
+def movilidad(f):
+    if f == 0:
+        p = Pose(V(0, 0, 0.494), up=nv(0, -0.06, 1), fwd=(0, 1, 0), head_dir=nv(0, 0.05, 1))
+        leg_fk(p, 'l', (0, -0.423, -0.906), (0, -1, 0.0), foot_dir=(0, -1, -0.12))
+        p.leg('r', V(0.13, 0.50, 0.08), pole=V(0, 0.5, 1))
+        for s, sg in sides():
+            S = p.j['sh_' + s]
+            p.arm(s, S + nv(sg * 0.18, 0.08, 1) * 0.565, pole=V(sg, 0, 0))
+    else:
+        p = Pose(V(0, -0.35, 0.117), up=nv(0, 0.788, 0.616), fwd=(0, 1, 0), head_dir=nv(0, 1, 0.25))
+        for s, sg in sides():
+            hip = p.j['hip_' + s]
+            a = V(hip.x + sg * 0.01, hip.y + 0.855, 0.062)
+            p.leg(s, a, pole=V(0, 0, 1), foot_dir=(0, 0.15, 1))
+            p.arm(s, V(sg * 0.11, a.y - 0.04, 0.13), pole=V(sg, 0, -0.5))
+
+    def equipment():
+        eq.mat_floor((0, 0.0), size=(0.7, 2.0))
+    return p, equipment
+
+
+@spec('caminata', az=68, el=10)
+def caminata(f):
+    p = Pose((0, 0, 0.915), up=(0, 0.04, 1), fwd=(0, 1, 0), head_dir=(0, 0.08, 1))
+    sg = {'r': 1, 'l': -1}
+    front, back = ('l', 'r') if f == 0 else ('r', 'l')
+    p.leg(front, V(sg[front] * 0.11, 0.33, 0.09), pole=V(0, 1, 0), foot_dir=(0, 1, 0.35))
+    p.leg(back, V(sg[back] * 0.11, -0.30, 0.15), pole=V(0, 1, 0), foot_dir=(0, 1, 0), toe_down=25)
+    # Brazos en oposición a las piernas.
+    a_f, a_b = back, front
+    p.arm(a_f, p.j['sh_' + a_f] + V(sg[a_f] * 0.03, 0.27, -0.47), pole=V(sg[a_f] * 0.2, -1, -0.2))
+    p.arm(a_b, p.j['sh_' + a_b] + V(sg[a_b] * 0.05, -0.24, -0.51), pole=V(sg[a_b] * 0.2, -1, -0.2))
+
+    def equipment():
+        pass
+    return p, equipment
+
+
+@spec('recuperacion', az=90, el=24, lens=85, margin=1.14)
+def recuperacion(f):
+    if f == 0:
+        p = Pose(V(0, 0, 0.10), up=nv(0, -0.6, 1), fwd=(0, 1, 0), head_dir=nv(0, 0.1, 1))
+        k = 0.21
+        dvec = nv(0, 1, k)
+        M = (p.pelvis - p.up * 0.04) + dvec * 0.65
+        R = M - nv(0, -k, 1) * 0.127          # rodillo bajo los gemelos
+        roller_y = R.y
+        for s, sg in sides():
+            p.leg(s, p.j['hip_' + s] + dvec * 0.855, pole=V(0, 0, 1), foot_dir=(0, 0.3, 1))
+            p.arm(s, V(sg * 0.22, -0.42, 0.0), pole=V(0, -1, 0), hand_dir=(0, -1, 0))
+    else:
+        py = 0.15
+        p = Pose(V(0, py, 0.235), up=nv(0, -1, 0.08), fwd=(0, 0, 1), head_dir=nv(0, -1, 0.3))
+        roller_y = py - 0.40                   # rodillo bajo la espalda alta
+        hc = p.j['head']
+        for s, sg in sides():
+            p.leg(s, V(sg * 0.14, py + 0.62, 0.08), pole=V(0, 0.2, 1))
+            p.arm(s, V(sg * 0.065, hc.y + 0.02, hc.z - 0.095), pole=V(sg, 0.3, 0.5))
+
+    def equipment():
+        eq.rod(V(-0.30, roller_y, 0.075), V(0.30, roller_y, 0.075), 0.075, 'frame', 48)
     return p, equipment

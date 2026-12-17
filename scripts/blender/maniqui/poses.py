@@ -27,14 +27,14 @@ def lerp(a, b, t):
 def press_banca(f):
     p = Pose(pelvis=(0, 0.28, 0.55), up=(0, -1, 0), fwd=(0, 0, 1), head_dir=(0, -1, 0.15))
     sh_z = p.j['sh_r'].z
-    bar_z = sh_z + (0.6 if f == 0 else 0.1)
+    bar_z = sh_z + (0.555 if f == 0 else 0.1)
     bar_y = p.j['sh_r'].y + (0.02 if f == 0 else 0.1)
     for s, sg in (('r', 1), ('l', -1)):
         p.arm(s, V(sg * 0.29, bar_y, bar_z), pole=V(sg * 1, 0.1, -0.6))
         p.leg(s, V(sg * 0.24, 0.78, 0.09), pole=V(sg * 0.2, 0.3, 1))
 
     def equipment():
-        eq.bench((0, -0.08, 0.44), length=1.2)
+        eq.bench((0, -0.08, 0.44), length=1.2, yaw=math.pi / 2)  # a lo largo de la figura
         eq.barbell((0, bar_y, bar_z))
     return p, equipment
 
