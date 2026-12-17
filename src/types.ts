@@ -422,6 +422,8 @@ export interface Settings {
   onboarded: boolean;
   /** Recorrido guiado de la primera vez ya visto. */
   tourDone: boolean;
+  /** Última versión cuyas novedades ya se vieron. */
+  seenVersion?: string;
   modules: ModuleFlags;
   focus: { workMin: number; breakMin: number };
   wellbeing: { waterGoal: number; sleepGoal: number };

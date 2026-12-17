@@ -15,6 +15,7 @@ import { uid } from '../lib/id';
 import { navigate } from '../lib/router';
 import { clearState, exportJSON, parseImport } from '../lib/storage';
 import { makeInitialState, useStore } from '../store';
+import { APP_VERSION } from '../components/WhatsNew';
 import type { Area, FontBody, FontDisplay, HeroFigure, ModuleFlags, Proposal, Reminders, Theme } from '../types';
 
 const MODULE_INFO: Array<{ key: keyof ModuleFlags; icon: LucideIcon; title: string }> = [
@@ -604,7 +605,7 @@ export function Settings() {
         <p className="mt-2 text-xs text-muted">Funciona sin conexión una vez instalada.</p>
       </div>
 
-      <p className="mt-8 text-center text-xs text-faint">My Life v0.5 · Tu vida, en un solo lugar.</p>
+      <p className="mt-8 text-center text-xs text-faint">My Life v{APP_VERSION} · Tu vida, en un solo lugar.</p>
 
       <Sheet open={areaSheet !== null} onClose={() => setAreaSheet(null)} title={areaSheet === 'new' ? 'Nueva área' : 'Editar área'}>
         {areaSheet === 'new' ? (

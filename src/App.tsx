@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Layout } from './components/Layout';
 import { Tour } from './components/Tour';
+import { APP_VERSION, WhatsNew } from './components/WhatsNew';
 import { useRoute } from './lib/router';
 import { Areas } from './pages/Areas';
 import { More } from './pages/More';
@@ -30,7 +31,11 @@ export default function App() {
     <Layout route={route}>
       <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
       {route.page === 'today' && <Today />}
-      {route.page === 'today' && !state.settings.tourDone && <Tour onDone={() => dispatch({ type: 'SETTINGS', patch: { tourDone: true } })} />}
+      {route.page === 'today' && !state.settings.tourDone && <Tour onDone={() => dispatch({ type: 'SETTINGS', patch: { tourDone: true, seenVersion: APP_VERSION } })} />}
+      {/* Quien ya usaba la app ve las novedades una vez; quien recién empieza ya tiene el recorrido. */}
+      {route.page === 'today' && state.settings.tourDone && state.settings.seenVersion !== APP_VERSION && (
+        <WhatsNew onClose={() => dispatch({ type: 'SETTINGS', patch: { seenVersion: APP_VERSION } })} />
+      )}
       {route.page === 'agenda' && <Agenda initialDate={route.date} />}
       {route.page === 'areas' && <Areas />}
       {route.page === 'area' && <AreaDetail key={route.id} id={route.id} />}
