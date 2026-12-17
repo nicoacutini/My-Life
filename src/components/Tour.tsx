@@ -14,6 +14,7 @@ export function Tour({ onDone }: { onDone: () => void }) {
     ...(modules.hero ? [{ target: 'hero', title: 'Tu personaje', text: 'Cada día gana oro con lo que cumplís y se agrieta con lo que dejás. Tocalo para ver sus misiones y premios.' }] : []),
     { target: 'habits', title: 'Tus misiones de hoy', text: 'Hábitos y tareas del día, agrupados por área. Tocá el círculo para cumplir uno.' },
     { target: 'quickadd', title: 'Agregar rápido', text: 'Tareas, eventos, gastos y notas desde cualquier pantalla.' },
+    ...(modules.gym ? [{ target: 'nav-gym', title: 'Tu rutina', text: 'Tu plan de entrenamiento: series, pesos, descansos y cómo venís progresando. Importá tu plan o armalo por días.' }] : []),
     { target: 'nav-areas', title: 'Tus áreas', text: 'Metas, hábitos y tareas de cada área de tu vida.' },
     { target: 'nav-more', title: 'Todo se puede cambiar', text: 'En Más › Ajustes: áreas, personaje, premios, tema y tipografía. Cuando quieras.' },
   ];
