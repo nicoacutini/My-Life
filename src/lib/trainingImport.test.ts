@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import { baseState, planFile } from '../test/fixtures';
+import { applyTrainingImport, exportTraining, parseTrainingFile } from './trainingImport';
+
+describe('importar un plan', () => {
+  it('agrega días, entrenamientos y pasos', () => {
+    const { state, report } = applyTrainingImport(baseState(), planFile());
+    expect(report).toMatchObject({ daysAdded: 3, workoutsAdded: 1, stepsAdded: 1 });
+    expect(state.gym.days).toHaveLength(3);
+    expect(state.gym.workouts).toHaveLength(1);
+    expect(state.gym.stepsGoal).toBe(10000);
+  });
+
+  it('importar dos veces no duplica nada', () => {
+    const once = applyTrainingImport(baseState(), planFile()).state;
+    const { state, report } = applyTrainingImport(once, planFile());
+    expect(report).toMatchObject({ daysAdded: 0, daysKept: 3, workoutsAdded: 0, workoutsKept: 1, stepsAdded: 0, stepsKept: 1 });
+    expect(state.gym.days).toHaveLength(3);
+    expect(state.gym.workouts).toHaveLength(1);
+    expect(state.habits.filter((h) => h.title === 'Entrenar')).toHaveLength(1);
+    expect(state.habits.filter((h) => /pasos/.test(h.title))).toHaveLength(1);
+  });
+
+  it('un entrenamiento con la misma fecha y día no se duplica aunque cambie el id', () => {
+    const once = applyTrainingImport(baseState(), planFile()).state;
+    const f = planFile();
+    f.workouts![0].id = 'otro-id';
+    const { report } = applyTrainingImport(once, f);
+    expect(report.workoutsAdded).toBe(0);
+  });
+
+  it('no pisa un día que ya se editó en la app', () => {
+    const once = applyTrainingImport(baseState(), planFile()).state;
+    once.gym.days[0] = { ...once.gym.days[0], name: 'Empuje (editado)' };
+    const { state } = applyTrainingImport(once, planFile());
+    expect(state.gym.days[0].name).toBe('Empuje (editado)');
+  });
+
+  it('no inventa datos: lo que falta queda vacío y pendiente', () => {
+    const { state } = applyTrainingImport(baseState(), planFile());
+    const w = state.gym.workouts[0];
+    expect(w.source).toBe('import');
+    expect(w.pendingDetails).toBe(true);
+    expect(w.sets['empuje.press-banca']).toBeUndefined();
+    const vuelos = w.sets['empuje.elevaciones-laterales'];
+    expect(vuelos).toHaveLength(4);
+    vuelos.forEach((s) => {
+      expect(s.weight).toBeUndefined();
+      expect(s.reps).toBeUndefined();
+    });
+    // Meta de pasos cumplida, pero sin número: no se inventa la cantidad.
+    expect(state.gym.steps?.['2026-12-14']).toEqual({ goalMet: true });
+  });
+
+  it('marca los hábitos con lo que ya pasó', () => {
+    const { state } = applyTrainingImport(baseState(), planFile());
+    const entrenar = state.habits.find((h) => h.title === 'Entrenar')!;
+    expect(entrenar.log['2026-12-14']).toBe(true);
+    // Veces por semana = días de fuerza (la recuperación no cuenta).
+    expect(entrenar.frequency).toEqual({ type: 'perWeek', times: 2 });
+    expect(state.habits.find((h) => /pasos/.test(h.title))!.log['2026-12-14']).toBe(true);
+  });
+
+  it('rechaza archivos que no son un plan', () => {
+    expect(() => parseTrainingFile('{"hola": 1}')).toThrow(/No es un plan/);
+    expect(() => parseTrainingFile('no es json')).toThrow(/JSON/);
+  });
+});
+
+describe('exportar', () => {
+  it('ida y vuelta: exportar e importar en otro dispositivo da lo mismo, sin duplicar', () => {
+    const a = applyTrainingImport(baseState(), planFile()).state;
+    a.gym.workouts[0].sets['empuje.elevaciones-laterales'][0] = { done: true, weight: 8, reps: 15, rir: 2 };
+    const file = parseTrainingFile(JSON.stringify(exportTraining(a)));
+    const b = applyTrainingImport(baseState(), file).state;
+    expect(b.gym.days).toEqual(a.gym.days);
+    expect(b.gym.workouts[0].sets).toEqual(a.gym.workouts[0].sets);
+    expect(applyTrainingImport(b, file).report.workoutsAdded).toBe(0);
+  });
+});
