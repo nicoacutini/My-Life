@@ -231,9 +231,14 @@ export class StatueScene {
     if (this.running) return;
     this.running = true;
     this.clock.getDelta();
-    const loop = () => {
+    // Hasta 30 cuadros por segundo: igual de suave para una estatua que respira, la mitad de batería.
+    let last = 0;
+    const loop = (now: number) => {
       if (!this.running) return;
-      this.tick();
+      if (now - last >= 32 || this.dragging) {
+        last = now;
+        this.tick();
+      }
       this.raf = requestAnimationFrame(loop);
     };
     this.raf = requestAnimationFrame(loop);
