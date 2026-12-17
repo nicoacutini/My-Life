@@ -7,7 +7,7 @@ import { navigate } from '../../lib/router';
 import { stepsMet } from '../../lib/trainingImport';
 import { useStore } from '../../store';
 import { BarList, ColumnChart, Heatmap } from './Charts';
-import { Photos, StepsChart } from './Tracking';
+import { BodyCard, Photos, StepsChart } from './Tracking';
 
 export function Progress() {
   const { state } = useStore();
@@ -181,6 +181,9 @@ export function Progress() {
       )}
 
       {/* Fotos */}
+      <h2 className="mt-6 text-xl">Peso y cintura</h2>
+      <div className="mt-2"><BodyCard /></div>
+
       <h2 className="mt-6 text-xl">Fotos de evolución</h2>
       <div className="mt-2"><Photos /></div>
     </div>

@@ -1,14 +1,15 @@
-import { Camera, Check, Footprints, Trash2, X } from 'lucide-react';
+import { Camera, Check, Footprints, Ruler, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { formatShort, formatWeekday, lastNDays, todayISO } from '../../lib/dates';
+import { addDays, formatShort, formatWeekday, lastNDays, todayISO } from '../../lib/dates';
 import { uid } from '../../lib/id';
 import { compress, deletePhoto, getPhoto, putPhoto } from '../../lib/photoStore';
 import { stepsMet } from '../../lib/trainingImport';
 import { useStore } from '../../store';
 import type { BodyPhoto } from '../../types';
 import { useConfirm } from '../Confirm';
-import { ColumnChart } from './Charts';
+import { ColumnChart, LineChart } from './Charts';
+import { NumberField } from './NumberField';
 
 /* ---------- Pasos ---------- */
 
@@ -95,6 +96,69 @@ export function StepsChart() {
         bars={days.map((d) => ({ label: formatWeekday(d).slice(0, 2), value: steps[d]?.steps ?? 0, note: `${formatShort(d)}${steps[d]?.goalMet && steps[d]?.steps === undefined ? ' · meta cumplida, sin número' : steps[d] ? '' : ' · sin registro'}` }))}
       />
       <p className="mt-1 text-[11px] text-faint">Los días con "meta cumplida" sin número no tienen barra: se cuentan arriba pero no se inventa la cantidad.</p>
+    </div>
+  );
+}
+
+/* ---------- Peso y cintura ---------- */
+
+const fmt1 = (n: number) => n.toLocaleString('es-AR', { maximumFractionDigits: 1 });
+
+/** Peso y cintura: se anotan a mano (nada se estima) y se ve la tendencia. */
+export function BodyCard() {
+  const { state, dispatch } = useStore();
+  const today = todayISO();
+  const body = state.gym.body ?? {};
+  const v = body[today] ?? {};
+  const [metric, setMetric] = useState<'weight' | 'waist'>('weight');
+  const set = (patch: Partial<typeof v>) => dispatch({ type: 'GYM_BODY_SET', date: today, value: { ...v, ...patch } });
+  const series = Object.entries(body)
+    .filter(([, b]) => b[metric] !== undefined)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(-30);
+  const unit = metric === 'weight' ? 'kg' : 'cm';
+  // Cambio frente al registro más cercano a 4 semanas atrás (o el primero, si hay menos historia).
+  const lastEntry = series[series.length - 1];
+  const ref = lastEntry ? (series.filter(([d]) => d <= addDays(lastEntry[0], -28)).pop() ?? series[0]) : undefined;
+  const delta = lastEntry && ref && ref[0] !== lastEntry[0] ? lastEntry[1][metric]! - ref[1][metric]! : undefined;
+  const weeks = lastEntry && ref ? Math.max(1, Math.round((Date.parse(lastEntry[0]) - Date.parse(ref[0])) / (7 * 864e5))) : 0;
+  return (
+    <div className="card p-3">
+      <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><Ruler size={18} /></span>
+        <span className="eyebrow min-w-0 flex-1">Hoy</span>
+        <label className="flex flex-col items-center text-[10px] text-muted">
+          <NumberField decimal max={400} className="input w-20 px-2 py-2 text-center tabular-nums" aria-label="Peso en kg" placeholder="kg" value={v.weight} onChange={(n) => set({ weight: n })} />
+          Peso (kg)
+        </label>
+        <label className="flex flex-col items-center text-[10px] text-muted">
+          <NumberField decimal max={250} className="input w-20 px-2 py-2 text-center tabular-nums" aria-label="Cintura en cm" placeholder="cm" value={v.waist} onChange={(n) => set({ waist: n })} />
+          Cintura (cm)
+        </label>
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <div className="flex rounded-full bg-surface-2 p-0.5 text-xs" role="group" aria-label="Medida">
+          {(['weight', 'waist'] as const).map((m) => (
+            <button key={m} className={`rounded-full px-3 py-1 ${metric === m ? 'bg-surface font-semibold shadow-sm' : 'text-muted'}`} aria-pressed={metric === m} onClick={() => setMetric(m)}>
+              {m === 'weight' ? 'Peso' : 'Cintura'}
+            </button>
+          ))}
+        </div>
+        {lastEntry && (
+          <p className="text-right text-xs text-muted">
+            <span className="font-semibold text-ink tabular-nums">{fmt1(lastEntry[1][metric]!)} {unit}</span>
+            {delta !== undefined && <span className="tabular-nums"> · {delta > 0 ? '+' : delta < 0 ? '−' : '±'}{fmt1(Math.abs(delta))} {unit} en {weeks} {weeks === 1 ? 'semana' : 'semanas'}</span>}
+          </p>
+        )}
+      </div>
+      {series.length >= 2 ? (
+        <div className="mt-2">
+          <LineChart label={metric === 'weight' ? 'Peso corporal' : 'Cintura'} unit={unit} points={series.map(([d, b]) => ({ label: formatShort(d), value: b[metric]! }))} />
+        </div>
+      ) : (
+        <p className="mt-3 text-xs text-muted">{series.length ? 'Con un registro más aparece la tendencia.' : `Anotá tu ${metric === 'weight' ? 'peso' : 'cintura'} para ver la tendencia.`}</p>
+      )}
+      <p className="mt-2 text-[11px] text-faint">Medite en condiciones parecidas (por ejemplo, al levantarte). En recomposición, la cintura y las fotos dicen más que la balanza.</p>
     </div>
   );
 }

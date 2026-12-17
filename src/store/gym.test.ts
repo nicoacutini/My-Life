@@ -55,6 +55,16 @@ describe('entrenamientos y el hábito "Entrenar"', () => {
   });
 });
 
+describe('peso y cintura', () => {
+  it('se guarda lo anotado y vaciar ambos borra el día', () => {
+    let s = reducer(imported(), { type: 'GYM_BODY_SET', date: '2026-12-17', value: { weight: 80.6 } });
+    s = reducer(s, { type: 'GYM_BODY_SET', date: '2026-12-17', value: { weight: 80.6, waist: 88 } });
+    expect(s.gym.body?.['2026-12-17']).toEqual({ weight: 80.6, waist: 88 });
+    s = reducer(s, { type: 'GYM_BODY_SET', date: '2026-12-17', value: {} });
+    expect(s.gym.body?.['2026-12-17']).toBeUndefined();
+  });
+});
+
 describe('borrar un entrenamiento', () => {
   it('desmarca "Entrenar" ese día si era el único', () => {
     let s = imported();

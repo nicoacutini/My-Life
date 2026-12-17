@@ -110,3 +110,21 @@ describe('errores corregidos (revisión)', () => {
     expect(w.finishedAt).toBe('2026-12-01T11:00:00.000Z');
   });
 });
+
+describe('peso y cintura', () => {
+  it('viajan en el respaldo y al reimportar no se duplican ni se pisan', () => {
+    const s = applyTrainingImport(baseState(), planFile()).state;
+    const withBody = { ...s, gym: { ...s.gym, body: { '2026-12-10': { weight: 81.5, waist: 89 } } } };
+    const file = parseTrainingFile(JSON.stringify(exportTraining(withBody)));
+    expect(file.body).toEqual({ '2026-12-10': { weight: 81.5, waist: 89 } });
+    const other = { ...s, gym: { ...s.gym, body: { '2026-12-10': { weight: 80 } } } };
+    const { state, report } = applyTrainingImport(other, file);
+    expect(report).toMatchObject({ bodyAdded: 0, bodyKept: 1 });
+    expect(state.gym.body?.['2026-12-10']).toEqual({ weight: 80 });
+  });
+
+  it('descarta valores imposibles o de otro tipo en lugar de inventar', () => {
+    const f = parseTrainingFile(JSON.stringify({ format: 'my-life/training', version: 1, body: { '2026-12-01': { weight: '80' }, '2026-12-02': { weight: 5, waist: 88 }, 'ayer': { weight: 80 } } }));
+    expect(f.body).toEqual({ '2026-12-02': { waist: 88 } });
+  });
+});

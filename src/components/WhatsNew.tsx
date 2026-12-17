@@ -9,7 +9,7 @@ const ITEMS = [
   { icon: Volume2, title: 'Avisos en el gimnasio', text: 'La pantalla no se apaga y suena una campanita al terminar el descanso (se silencia desde la sesión).' },
   { icon: Trophy, title: 'Récords y sugerencias', text: 'Se festeja cuando superás tu mejor marca, y te sugiere cuándo subir el peso.' },
   { icon: ShieldAlert, title: '"Me dio dolor o adormecimiento"', text: 'Un toque deja el ejercicio en evaluación: sigue en el plan pero no cuenta hasta que lo revises.' },
-  { icon: LineChart, title: 'Progreso', text: 'Constancia de 12 semanas, volumen por músculo, cumplimiento, cargas por ejercicio y fotos de evolución.' },
+  { icon: LineChart, title: 'Progreso', text: 'Constancia de 12 semanas, volumen por músculo, cumplimiento, cargas por ejercicio, peso y cintura, y fotos de evolución.' },
   { icon: Footprints, title: 'Pasos', text: 'Meta diaria en Hoy; al llegar se cumple el hábito.' },
   { icon: WifiOff, title: 'Sin señal', text: 'Las imágenes de tu rutina quedan guardadas para verlas sin conexión.' },
   { icon: Download, title: 'Respaldo', text: 'Exportá plan e historial en un archivo; se reimporta sin duplicar.' },

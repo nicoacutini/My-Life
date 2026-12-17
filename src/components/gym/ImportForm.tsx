@@ -18,7 +18,7 @@ export function ImportForm({ onDone }: { onDone: (msg: string) => void }) {
   }, [text]);
   const preview = useMemo(() => (parsed.file ? applyTrainingImport(state, parsed.file).report : null), [parsed.file, state]);
   const f = parsed.file;
-  const nothingNew = !!preview && preview.daysAdded + preview.workoutsAdded + preview.stepsAdded === 0 && !preview.planUpdated;
+  const nothingNew = !!preview && preview.daysAdded + preview.workoutsAdded + preview.stepsAdded + preview.bodyAdded === 0 && !preview.planUpdated;
 
   return (
     <div className="space-y-3 text-left">
@@ -50,6 +50,7 @@ export function ImportForm({ onDone }: { onDone: (msg: string) => void }) {
           <ul className="space-y-1 text-ink/85">
             <li>Rutina: {preview.daysAdded} {preview.daysAdded === 1 ? 'día nuevo' : 'días nuevos'}{preview.daysKept ? ` · ${preview.daysKept} ya estaban (no se pisan)` : ''}</li>
             <li>Historial: {preview.workoutsAdded} {preview.workoutsAdded === 1 ? 'entrenamiento' : 'entrenamientos'}{preview.workoutsKept ? ` · ${preview.workoutsKept} ya estaban` : ''}</li>
+            {(preview.bodyAdded > 0 || preview.bodyKept > 0) && <li>Peso y cintura: {preview.bodyAdded} {preview.bodyAdded === 1 ? 'día' : 'días'}{preview.bodyKept ? ` · ${preview.bodyKept} ya estaban` : ''}</li>}
             {(preview.stepsAdded > 0 || preview.stepsKept > 0) && <li>Pasos: {preview.stepsAdded} {preview.stepsAdded === 1 ? 'día' : 'días'}{preview.stepsKept ? ` · ${preview.stepsKept} ya estaban` : ''}</li>}
             {f.stepsGoal && <li>Meta de pasos: {f.stepsGoal.toLocaleString('es-AR')} por día</li>}
           </ul>
@@ -67,6 +68,7 @@ export function ImportForm({ onDone }: { onDone: (msg: string) => void }) {
             preview.daysAdded ? `${preview.daysAdded} ${preview.daysAdded === 1 ? 'día' : 'días'}` : '',
             preview.workoutsAdded ? `${preview.workoutsAdded} ${preview.workoutsAdded === 1 ? 'entrenamiento' : 'entrenamientos'}` : '',
             preview.stepsAdded ? `${preview.stepsAdded} ${preview.stepsAdded === 1 ? 'día' : 'días'} de pasos` : '',
+            preview.bodyAdded ? `${preview.bodyAdded} ${preview.bodyAdded === 1 ? 'medida' : 'medidas'}` : '',
           ].filter(Boolean);
           onDone(parts.length ? `Importado: ${parts.join(', ')}.` : 'Plan actualizado. No había nada nuevo para agregar.');
         }}

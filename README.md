@@ -69,6 +69,7 @@ Cada una trae hábitos y metas sugeridas (opcionales) en `src/data/templates.ts`
   - **No se inventa nada**: peso, repeticiones, series o pasos que no vienen en el archivo quedan vacíos y se marcan como pendientes. El historial muestra cuántos datos faltan y se completa desde cada entrenamiento.
 - **Series efectivas**: las de aproximación (marcadas "A") no cuentan para volumen, récords ni gráficos. El volumen por músculo suma 1 por músculo principal y 0,5 por secundario.
 - **Pasos**: meta diaria (10.000 por defecto), número exacto o "meta cumplida" si no se sabe el número. Una PWA no puede leer el contador del teléfono: se cargan a mano.
+- **Peso y cintura** (Progreso): se anotan a mano por fecha; muestra la tendencia y el cambio en las últimas ~4 semanas. Entran en el respaldo (`body`) y al reimportar solo se suman fechas nuevas.
 - **Fotos de evolución**: se guardan solo en el dispositivo (IndexedDB, comprimidas a 1280 px). No se suben ni entran en el respaldo.
 - **Reglas del bloque**: los ejercicios excluidos del plan (por ejemplo, aislamiento del deltoides anterior) no aparecen al elegir ejercicios; los que están "en evaluación" quedan en el plan pero no cuentan para el cumplimiento.
 

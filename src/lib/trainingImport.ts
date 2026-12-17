@@ -1,7 +1,7 @@
 // Importar un plan de entrenamiento (rutina, historial y pasos) desde un archivo JSON.
 // Reglas: no se duplica nada (ids estables y una sesión por fecha y día), lo que ya está en la app
 // no se pisa, y los datos que el archivo no trae quedan pendientes: no se inventan.
-import type { AppState, Habit, RoutineDay, StepsDay, TrainingPlan, Workout, WorkoutEntry, WorkoutSet } from '../types';
+import type { AppState, BodyLog, Habit, RoutineDay, StepsDay, TrainingPlan, Workout, WorkoutEntry, WorkoutSet } from '../types';
 import { uid } from './id';
 
 export interface TrainingFile {
@@ -12,6 +12,8 @@ export interface TrainingFile {
   days?: RoutineDay[];
   workouts?: Array<Omit<Workout, 'sets' | 'startedAt' | 'entries'> & { startedAt?: string; entries: Array<WorkoutEntry & { sets?: WorkoutSet[] }> }>;
   steps?: Record<string, StepsDay>;
+  /** Peso (kg) y cintura (cm) por fecha. */
+  body?: Record<string, BodyLog>;
 }
 
 export interface ImportReport {
@@ -21,6 +23,8 @@ export interface ImportReport {
   workoutsKept: number;
   stepsAdded: number;
   stepsKept: number;
+  bodyAdded: number;
+  bodyKept: number;
   planUpdated: boolean;
 }
 
@@ -46,6 +50,17 @@ export function parseTrainingFile(text: string): TrainingFile {
   if (f.plan) {
     f.plan = { ...f.plan, id: String(f.plan.id ?? 'plan'), name: String(f.plan.name ?? 'Mi plan'), goals: Array.isArray(f.plan.goals) ? f.plan.goals.map(String) : [], rules: Array.isArray(f.plan.rules) ? f.plan.rules.map(String) : [] };
   }
+  if (f.body) {
+    const body: Record<string, BodyLog> = {};
+    const num = (x: unknown, lo: number, hi: number) => (typeof x === 'number' && x >= lo && x <= hi ? Math.round(x * 10) / 10 : undefined);
+    for (const [date, v] of Object.entries(f.body ?? {})) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !v) continue;
+      const weight = num(v.weight, 20, 400);
+      const waist = num(v.waist, 30, 250);
+      if (weight !== undefined || waist !== undefined) body[date] = { ...(weight !== undefined ? { weight } : {}), ...(waist !== undefined ? { waist } : {}) };
+    }
+    f.body = body;
+  }
   for (const w of f.workouts ?? []) {
     if (!w.id || !/^\d{4}-\d{2}-\d{2}$/.test(w.date) || !w.dayId || !Array.isArray(w.entries)) throw new Error('Hay un entrenamiento sin id, fecha o día.');
   }
@@ -58,7 +73,7 @@ function salud(state: AppState) {
 }
 
 export function applyTrainingImport(state: AppState, f: TrainingFile): { state: AppState; report: ImportReport } {
-  const report: ImportReport = { daysAdded: 0, daysKept: 0, workoutsAdded: 0, workoutsKept: 0, stepsAdded: 0, stepsKept: 0, planUpdated: false };
+  const report: ImportReport = { daysAdded: 0, daysKept: 0, workoutsAdded: 0, workoutsKept: 0, stepsAdded: 0, stepsKept: 0, bodyAdded: 0, bodyKept: 0, planUpdated: false };
   const gym = { ...state.gym };
 
   // El plan solo se pone si no hay uno o es otro bloque (otro id): lo editado en la app no se pisa.
@@ -107,6 +122,19 @@ export function applyTrainingImport(state: AppState, f: TrainingFile): { state: 
     }
   }
   gym.steps = steps;
+
+  // Medidas: igual que los pasos, solo fechas nuevas.
+  if (f.body) {
+    const body = { ...(gym.body ?? {}) };
+    for (const [date, v] of Object.entries(f.body)) {
+      if (body[date]) report.bodyKept++;
+      else {
+        body[date] = v;
+        report.bodyAdded++;
+      }
+    }
+    gym.body = body;
+  }
 
   let next: AppState = { ...state, gym };
   next = linkHabits(next, state.gym.days);
@@ -193,5 +221,6 @@ export function exportTraining(state: AppState): TrainingFile {
         return { ...w, entries: list.map((e) => ({ ...e, ...(sets[e.exId]?.length ? { sets: sets[e.exId] } : {}) })) };
       }),
     steps: g.steps ?? {},
+    ...(g.body && Object.keys(g.body).length ? { body: g.body } : {}),
   };
 }

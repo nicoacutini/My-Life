@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
-import type { Area, AppState, BodyPhoto, CalendarEvent, CheckIn, FinanceCategory, FocusSession, Goal, Habit, HeroSettings, JournalEntry, ModuleFlags, Quote, Reward, RoutineDay, Settings, StepsDay, Task, TrainingPlan, Transaction, WellbeingDay, Workout } from '../types';
+import type { Area, AppState, BodyLog, BodyPhoto, CalendarEvent, CheckIn, FinanceCategory, FocusSession, Goal, Habit, HeroSettings, JournalEntry, ModuleFlags, Quote, Reward, RoutineDay, Settings, StepsDay, Task, TrainingPlan, Transaction, WellbeingDay, Workout } from '../types';
 import { applyTrainingImport, linkHabits, stepsMet, type TrainingFile } from '../lib/trainingImport';
 import { closePendingDays, newHero } from '../lib/hero';
 import { AREA_CATALOG, TEMPLATES } from '../data/templates';
@@ -80,6 +80,7 @@ type Action =
   | { type: 'GYM_PLAN_PATCH'; patch: Partial<TrainingPlan> }
   | { type: 'GYM_EXPORTED'; at: string }
   | { type: 'GYM_PHOTO_ADD'; photo: BodyPhoto }
+  | { type: 'GYM_BODY_SET'; date: string; value: BodyLog }
   | { type: 'GYM_PHOTO_DELETE'; id: string };
 
 function upsert<T extends { id: string }>(list: T[], item: T): T[] {
@@ -323,6 +324,15 @@ export function reducer(state: AppState, action: Action): AppState {
         return { ...h, log };
       });
       return { ...state, habits, gym: { ...state.gym, steps } };
+    }
+    case 'GYM_BODY_SET': {
+      const body = { ...(state.gym.body ?? {}) };
+      const v: BodyLog = {};
+      if (action.value.weight !== undefined) v.weight = action.value.weight;
+      if (action.value.waist !== undefined) v.waist = action.value.waist;
+      if (v.weight === undefined && v.waist === undefined) delete body[action.date];
+      else body[action.date] = v;
+      return { ...state, gym: { ...state.gym, body } };
     }
     case 'GYM_PHOTO_ADD':
       return { ...state, gym: { ...state.gym, photos: [...(state.gym.photos ?? []), action.photo] } };

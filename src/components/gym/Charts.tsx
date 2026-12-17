@@ -32,8 +32,11 @@ export function LineChart({ points, unit, height = 150, label }: { points: Point
   const vals = points.map((p) => p.value);
   const lo = Math.min(...vals);
   const hi = Math.max(...vals);
-  const yMin = lo === hi ? Math.max(0, lo - 5) : Math.max(0, lo - (hi - lo) * 0.25);
-  const yMax = lo === hi ? hi + 5 : niceMax(hi + (hi - lo) * 0.1);
+  // Escala ajustada a los datos (sin arrancar en 0): una mejora de 2,5 kg o de 1 kg de peso corporal se tiene que ver.
+  const span = Math.max(hi - lo, Math.max(1, hi * 0.02));
+  const step = niceMax(span / 2);
+  const yMin = Math.max(0, Math.floor((lo - span * 0.15) / step) * step);
+  const yMax = Math.ceil((hi + span * 0.15) / step) * step;
   const x = (i: number) => (points.length === 1 ? (pad.l + W - pad.r) / 2 : pad.l + (i * (W - pad.l - pad.r)) / (points.length - 1));
   const y = (v: number) => pad.t + (1 - (v - yMin) / (yMax - yMin || 1)) * (H - pad.t - pad.b);
   const ticks = [yMin, (yMin + yMax) / 2, yMax];

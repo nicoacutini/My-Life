@@ -296,6 +296,15 @@ export interface GymState {
   photos?: BodyPhoto[];
   /** Última vez que se exportó el plan y el historial (para recordar el respaldo). */
   lastExportAt?: string;
+  /** Peso corporal y cintura por fecha (solo lo que la persona anota). */
+  body?: Record<string, BodyLog>;
+}
+
+export interface BodyLog {
+  /** kg */
+  weight?: number;
+  /** cm */
+  waist?: number;
 }
 
 /* ---------- Frases ---------- */
