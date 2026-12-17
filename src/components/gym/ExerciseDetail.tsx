@@ -1,5 +1,6 @@
 import { ArrowLeft, CircleAlert, ShieldAlert } from 'lucide-react';
-import { exerciseByKey } from '../../data/exercises';
+import { EXERCISES, exerciseByKey } from '../../data/exercises';
+import { navigate } from '../../lib/router';
 import { EXERCISE_INFO } from '../../data/exerciseInfo';
 import { exerciseArt } from '../../lib/art';
 import { formatShort } from '../../lib/dates';
@@ -20,6 +21,13 @@ export function ExerciseDetail({ id }: { id: string }) {
   const withLoad = sessions.filter((s) => s.top?.weight);
   const withTime = sessions.filter((s) => s.sets.some((x) => x.seconds));
   const pendingSessions = sessions.filter((s) => s.pending).length;
+  // Alternativas: mismo músculo principal, sin los excluidos del bloque; primero las del mismo grupo.
+  const excluded = new Set(state.gym.plan?.excluded ?? []);
+  const similar = info
+    ? EXERCISES.filter((x) => x.key !== id && !excluded.has(x.key) && EXERCISE_INFO[x.key]?.primary.some((m) => info.primary.includes(m)))
+        .sort((a, b) => Number(b.group === def?.group) - Number(a.group === def?.group))
+        .slice(0, 6)
+    : [];
 
   return (
     <div className="pb-10">
@@ -109,6 +117,23 @@ export function ExerciseDetail({ id }: { id: string }) {
       )}
       {pendingSessions > 0 && (
         <p className="mt-2 flex items-center gap-1.5 text-xs text-warn"><CircleAlert size={13} /> {pendingSessions} {pendingSessions === 1 ? 'sesión tiene' : 'sesiones tienen'} datos pendientes: no entran al gráfico hasta completarlos.</p>
+      )}
+
+      {similar.length > 0 && (
+        <>
+          <h2 className="mt-6 text-xl">Para el mismo músculo</h2>
+          <p className="text-xs text-muted">Alternativas si la máquina está ocupada o querés variar.</p>
+          <ul className="mt-2 grid grid-cols-2 gap-2">
+            {similar.map((x) => (
+              <li key={x.key}>
+                <button className="w-full overflow-hidden rounded-xl border border-line text-left" onClick={() => navigate({ page: 'gym', tab: 'ejercicio', id: x.key })}>
+                  <ExerciseImage refKey={x.key} className="aspect-[3/2] w-full" />
+                  <span className="block truncate px-2 py-1.5 text-[13px] font-semibold">{x.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       {sessions.length > 0 && (
