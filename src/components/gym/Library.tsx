@@ -19,7 +19,7 @@ export function Library() {
   const found = q.trim()
     ? Array.from(new Set([...searchExercises(q), ...EXERCISES.filter((e) => [...(EXERCISE_INFO[e.key]?.primary ?? []), EXERCISE_INFO[e.key]?.en ?? ''].some((m) => norm(m).includes(norm(q.trim()))))]))
     : [];
-  const days = state.gym.days.slice().sort((a, b) => ((a.weekday ?? 9) + 6) % 7 - ((b.weekday ?? 9) + 6) % 7);
+  const days = state.gym.days.slice().sort((a, b) => (a.weekday === undefined ? 99 : (a.weekday + 6) % 7) - (b.weekday === undefined ? 99 : (b.weekday + 6) % 7));
   const excluded = new Set(state.gym.plan?.excluded ?? []);
   return (
     <div className="pb-8">

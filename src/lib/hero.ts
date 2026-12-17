@@ -1,6 +1,6 @@
 // Tu estatua de mármol: vive de lo que cumplís. Oro cuando cumplís, grietas cuando no.
 import type { AppState, Area, HeroEvent, HeroSettings, HeroState, Reward } from '../types';
-import { addDays, todayISO } from './dates';
+import { addDays, todayISO, toISODate } from './dates';
 import { isDueOn } from './habits';
 import { uid } from './id';
 
@@ -23,7 +23,8 @@ export function missionsForDay(state: AppState, date: string): Mission[] {
   const out: Mission[] = [];
   for (const h of state.habits) {
     if (h.archived || !enabled.has(h.areaId)) continue;
-    if (h.createdAt.slice(0, 10) > date) continue;
+    // La fecha de creación en hora local (createdAt suele estar en UTC: de noche ya sería mañana).
+    if ((h.createdAt.length > 10 ? toISODate(new Date(h.createdAt)) : h.createdAt) > date) continue;
     const done = !!h.log[date];
     if (h.frequency.type === 'perWeek') {
       if (done) out.push({ id: h.id, kind: 'habit', title: h.title, areaId: h.areaId, done }); // semanal: solo suma, no resta

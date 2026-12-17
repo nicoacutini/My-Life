@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { exerciseByKey } from '../../data/exercises';
 import { EXERCISE_INFO } from '../../data/exerciseInfo';
 import { burst, haptic } from '../../lib/celebrate';
-import { bestsBefore, effective, entriesOf, exerciseHistory, fmtClock, fmtRest, kindOf, olympicBar, parseTarget, platesPerSide, progressionHint, recordsOf, sideLabel } from '../../lib/gym';
+import { bestsBefore, effective, entriesOf, entryKind, exerciseHistory, fmtClock, fmtRest, kindOf, olympicBar, parseTarget, pendingCount, platesPerSide, progressionHint, recordsOf, sideLabel } from '../../lib/gym';
 import { uid } from '../../lib/id';
 import { useWakeLock } from '../../lib/wakeLock';
 import { chime, setSoundEnabled } from '../../lib/sound';
@@ -13,6 +13,7 @@ import type { RoutineDay, RoutineExercise, Workout, WorkoutEntry, WorkoutSet } f
 import { useConfirm } from '../Confirm';
 import { Sheet } from '../ui';
 import { ExerciseImage } from './ExerciseImage';
+import { NumberField } from './NumberField';
 import { ExercisePicker } from './DayForm';
 
 type Rest = { until: number; min: number; max?: number; label: string; next?: string };
@@ -22,7 +23,24 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
   const { ask, notify } = useConfirm();
   const plan = state.gym.plan;
   const entries = entriesOf(workout, day);
-  const planEx = (exId: string): RoutineExercise | undefined => day?.exercises.find((e) => e.id === exId);
+  const planOf = (exId: string): RoutineExercise | undefined => day?.exercises.find((e) => e.id === exId);
+  // Un reemplazo hereda el objetivo, el descanso y la superserie del ejercicio que reemplaza.
+  const planEx = (exId: string): RoutineExercise | undefined => {
+    const own = planOf(exId);
+    if (own) return own;
+    const rep = (workout.entries ?? []).find((x) => x.exId === exId)?.replaces;
+    const base = rep ? planOf(rep) : undefined;
+    return base ? { ...base, id: exId, hold: undefined } : undefined;
+  };
+  // Lo último guardado, para no pisar cambios hechos mientras se esperaba una confirmación.
+  const latest = useRef(workout);
+  latest.current = workout;
+  const hintTimer = useRef<number | undefined>(undefined);
+  const flash = (text: string, ms = 2800) => {
+    window.clearTimeout(hintTimer.current);
+    setHint(text);
+    hintTimer.current = window.setTimeout(() => setHint(null), ms);
+  };
   const [now, setNow] = useState(() => Date.now());
   const [rest, setRest] = useState<Rest | null>(null);
   const restFired = useRef(false);
@@ -45,7 +63,7 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
     }
     return m;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [workout.id]);
+  }, [workout.id, entries.map((e) => e.ref).join()]);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 500);
@@ -62,6 +80,7 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
   }, [rest, restLeft]);
 
   const save = (w: Workout) => dispatch({ type: 'GYM_WORKOUT_SAVE', workout: w });
+  const stale = (w: Workout) => w.date < todayISO() && Date.now() - Date.parse(w.startedAt) > 12 * 3600 * 1000;
   const counted = (e: WorkoutEntry) => e.status !== 'replaced' && e.status !== 'skipped' && (!planEx(e.exId)?.hold || unlocked.has(e.exId));
   const all = entries.filter(counted).flatMap((e) => (workout.sets[e.exId] ?? []).filter((s) => !s.warmup));
   const doneCount = all.filter((s) => s.done).length;
@@ -75,7 +94,8 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
   const partnerOf = (exId: string): WorkoutEntry | undefined => {
     const ss = planEx(exId)?.superset;
     if (!ss) return undefined;
-    return entries.find((e) => e.exId !== exId && planEx(e.exId)?.superset === ss && counted(e));
+    const mates = entries.filter((e) => e.exId !== exId && planEx(e.exId)?.superset === ss && counted(e));
+    return mates.find((e) => (workout.sets[e.exId] ?? []).some((x) => !x.warmup && !x.done)) ?? mates[0];
   };
 
   const startRest = (min: number, max: number | undefined, label: string, next?: string) => {
@@ -109,20 +129,19 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
       burst(el, 30);
       haptic([40, 40, 40, 40, 120]);
       chime('record');
-      setHint(`Récord · ${rec[0]}`);
-      setTimeout(() => setHint(null), 3200);
+      flash(`Récord · ${rec[0]}`, 3200);
     } else burst(el, 14);
     const pe = planEx(e.exId);
     const partner = partnerOf(e.exId);
     const effIdx = sets.slice(0, i + 1).filter((x) => !x.warmup).length - 1;
-    if (partner) {
-      const pSets = (workout.sets[partner.exId] ?? []).filter((x) => !x.warmup);
+    const pSets = partner ? (workout.sets[partner.exId] ?? []).filter((x) => !x.warmup) : [];
+    // Con distinta cantidad de series (o una serie extra), la que sobra se hace como ejercicio suelto.
+    if (partner && effIdx < pSets.length) {
       const pDone = pSets[effIdx]?.done;
       if (!pDone) {
         // Primera mitad de la superserie: sin descanso, directo al otro ejercicio.
         autoOpen(partner.exId);
-        setHint(`Superserie: ahora ${partner.name}`);
-        setTimeout(() => setHint(null), 2600);
+        flash(rec.length ? `Récord · ${rec[0]} · Ahora ${partner.name}` : `Superserie: ahora ${partner.name}`, rec.length ? 3600 : 2600);
         return;
       }
       // Par completo: descanso y vuelta al primero de la superserie, si quedan series.
@@ -149,7 +168,7 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
       const nx = sets.find((x, j) => j > i && !x.warmup && !x.done) ?? remaining[0];
       nextLabel = `Sigue: serie ${effIdx + 2}${nx.weight ? ` · ${String(nx.weight).replace('.', ',')} kg` : ''}`;
     }
-    startRest(pe?.rest ?? (kindOf(e) === 'time' ? 60 : 90), pe?.restMax, 'Descanso', nextLabel);
+    startRest(pe?.rest ?? (entryKind(e, day) === 'time' ? 60 : 90), pe?.restMax, 'Descanso', nextLabel);
   };
 
   const nextExercise = (skip: string[]) =>
@@ -164,19 +183,28 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
 
   const substitute = (target: WorkoutEntry, ref?: string, custom?: string) => {
     const def = exerciseByKey(ref);
-    const n = Math.max(1, (workout.sets[target.exId] ?? []).filter((s) => !s.warmup).length || planEx(target.exId)?.sets || 3);
+    const tSets = workout.sets[target.exId] ?? [];
+    const done = tSets.filter((x) => !x.warmup && x.done).length;
+    const undone = tSets.filter((x) => !x.warmup && !x.done).length;
+    // El reemplazo hace las series que faltaban; las ya hechas del original quedan y cuentan.
+    const n = undone || (done ? 1 : planEx(target.exId)?.sets || 3);
     const id = uid();
-    const ne: WorkoutEntry = { exId: id, ref: def?.key, name: def?.name ?? custom ?? 'Ejercicio', kind: def ? kindOf({ ref: def.key }) : 'reps', replaces: target.exId };
-    const list = entries.flatMap((e) => (e.exId === target.exId ? [{ ...e, status: 'replaced' as const }, ne] : [e]));
-    save({ ...workout, entries: list, sets: { ...workout.sets, [id]: Array.from({ length: n }, () => ({ done: false })) } });
+    const name = def?.name ?? custom ?? 'Ejercicio';
+    const ne: WorkoutEntry = { exId: id, ref: def?.key, name, kind: def ? kindOf({ ref: def.key }) : 'reps', replaces: target.exId };
+    const note = `Cambiado por ${name} a mitad.`;
+    const list = entries.flatMap((e) => (e.exId === target.exId ? [done ? { ...e, note: e.note ? `${e.note} ${note}` : note } : { ...e, status: 'replaced' as const }, ne] : [e]));
+    const sets = { ...workout.sets, [id]: Array.from({ length: n }, () => ({ done: false })) };
+    if (done) sets[target.exId] = tSets.filter((x) => x.warmup || x.done);
+    save({ ...workout, entries: list, sets });
     setOpen(id);
   };
   // Regla del plan: lo que reproduce dolor o adormecimiento queda en evaluación (no cuenta para el cumplimiento).
   const reportDiscomfort = async (e: WorkoutEntry) => {
     const pe = planEx(e.exId);
     if (!(await ask(`¿${e.name} te dio dolor o adormecimiento? Queda "en evaluación" en tu plan: sigue ahí, pero no cuenta para el cumplimiento hasta que lo revises.`, { ok: 'Sí, marcar' }))) return;
-    const note = `Reprodujo molestia (${formatShort(workout.date)}).`;
-    save({ ...workout, entries: entries.map((x) => (x.exId === e.exId ? { ...x, note: x.note ? `${x.note} ${note}` : note } : x)) });
+    const w = latest.current; // puede haber cambiado mientras se confirmaba
+    const note = `Reprodujo molestia (${formatShort(w.date)}).`;
+    save({ ...w, entries: entriesOf(w, day).map((x) => (x.exId === e.exId ? { ...x, note: x.note ? `${x.note} ${note}` : note } : x)) });
     if (pe && day) {
       dispatch({ type: 'GYM_DAY_UPSERT', day: { ...day, exercises: day.exercises.map((x) => (x.id === pe.id ? { ...x, hold: `En evaluación: reprodujo dolor o adormecimiento el ${formatShort(workout.date)}.` } : x)) } });
     }
@@ -198,15 +226,17 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
       return;
     }
     if (doneCount < all.length && !(await ask(`Hiciste ${doneCount} de ${all.length} series. ¿Terminamos así?`, { ok: 'Terminar' }))) return;
+    const w = latest.current; // lo último guardado, por si algo cambió mientras se confirmaba
     // Estado final de cada ejercicio: hecho si tiene alguna serie, si no, salteado (los reemplazados quedan como tales).
-    const finalEntries = entries.map((e) => (e.status === 'replaced' ? e : { ...e, status: effective(workout.sets[e.exId]).length ? ('done' as const) : ('skipped' as const) }));
-    const pending = finalEntries.some((e) => e.status === 'done' && effective(workout.sets[e.exId]).some((s) => (kindOf(e) === 'time' ? s.seconds === undefined : s.reps === undefined)));
+    const finalEntries = entriesOf(w, day).map((e) => (e.status === 'replaced' ? e : { ...e, status: effective(w.sets[e.exId]).length ? ('done' as const) : ('skipped' as const) }));
+    // Mismo criterio que el Historial para decir si faltan datos.
+    const pending = pendingCount({ ...w, entries: finalEntries }, day) > 0;
     // Si quedó abierto de otro día, la duración real no se conoce: no se inventa.
-    const late = workout.date < todayISO();
-    save({ ...workout, entries: finalEntries, pendingDetails: pending || undefined, ...(late ? { durationUnknown: true } : {}) });
-    const end = late ? `${workout.date}T23:59:00` : new Date().toISOString();
-    dispatch({ type: 'GYM_WORKOUT_FINISH', id: workout.id, finishedAt: end });
-    if (onFinished) onFinished(workout.id);
+    const late = stale(w);
+    save({ ...w, entries: finalEntries, pendingDetails: pending || undefined, ...(late ? { durationUnknown: true } : {}) });
+    const end = late ? new Date(`${w.date}T23:59:00`).toISOString() : new Date().toISOString();
+    dispatch({ type: 'GYM_WORKOUT_FINISH', id: w.id, finishedAt: end });
+    if (onFinished) onFinished(w.id);
     else notify(`Entrenamiento guardado.${pending ? ' Quedan datos para completar en Historial.' : ' Tu estatua lo siente.'}`);
   };
 
@@ -247,7 +277,7 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
         <div className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${all.length ? (doneCount / all.length) * 100 : 0}%` }} />
       </div>
 
-      {workout.date < todayISO() && (
+      {stale(workout) && (
         // Quedó abierto de otro día (por ejemplo, se cerró la app sin terminar).
         <div className="mt-4 rounded-2xl bg-warn-soft/70 p-3 text-left text-sm">
           <p>Este entrenamiento quedó abierto desde el {formatShort(workout.date)}.</p>
@@ -339,7 +369,7 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
     const isOpen = open === e.exId;
     const def = exerciseByKey(e.ref);
     const info = e.ref ? EXERCISE_INFO[e.ref] : undefined;
-    const kind = kindOf({ kind: e.kind ?? pe?.kind, ref: e.ref, reps: pe?.reps });
+    const kind = entryKind(e, day);
     const hold = !!pe?.hold && !unlocked.has(e.exId);
     const skipped = e.status === 'skipped';
     const target = pe ? `${pe.sets} × ${pe.reps}${sideLabel(pe)}` : `${eff.length} series`;
@@ -425,12 +455,12 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
                         <IsoTimer value={s.seconds} target={tgt} onChange={(sec) => patchSet(e.exId, i, { seconds: sec })} onDone={(sec, el) => { if (s.done) patchSet(e.exId, i, { seconds: sec }); else toggleSet(e, i, el, { seconds: sec }); }} />
                       ) : (
                         <>
-                          <input className="input px-1 py-2 text-center tabular-nums" inputMode="decimal" aria-label={`Peso serie ${label}`} value={s.weight ?? ''} placeholder={prev?.weight !== undefined ? String(prev.weight) : pe?.weight ? String(pe.weight) : '—'} onChange={(ev) => patchSet(e.exId, i, { weight: ev.target.value === '' ? undefined : Number(ev.target.value.replace(',', '.')) || 0 })} />
-                          <input className="input px-1 py-2 text-center tabular-nums" inputMode="numeric" aria-label={`Repeticiones serie ${label}`} value={s.reps ?? ''} placeholder={prev?.reps !== undefined ? String(prev.reps) : pe?.reps && tgt.unit === 'reps' ? pe.reps : '—'} onChange={(ev) => patchSet(e.exId, i, { reps: ev.target.value === '' ? undefined : Number(ev.target.value) || 0 })} />
+                          <NumberField decimal max={999} className="input px-1 py-2 text-center tabular-nums" aria-label={`Peso serie ${label}`} value={s.weight} placeholder={prev?.weight !== undefined ? String(prev.weight).replace('.', ',') : pe?.weight ? String(pe.weight).replace('.', ',') : '—'} onChange={(v) => patchSet(e.exId, i, { weight: v })} />
+                          <NumberField max={999} className="input px-1 py-2 text-center tabular-nums" aria-label={`Repeticiones serie ${label}`} value={s.reps} placeholder={prev?.reps !== undefined ? String(prev.reps) : pe?.reps && tgt.unit === 'reps' ? pe.reps : '—'} onChange={(v) => patchSet(e.exId, i, { reps: v })} />
                         </>
                       )}
                       {kind === 'time' ? <span /> : (
-                        <input className="input px-1 py-2 text-center tabular-nums" inputMode="numeric" aria-label={`RIR serie ${label}`} value={s.rir ?? ''} placeholder="—" onChange={(ev) => patchSet(e.exId, i, { rir: ev.target.value === '' ? undefined : Math.max(0, Math.min(10, Number(ev.target.value) || 0)) })} disabled={s.warmup} />
+                        <NumberField max={10} className="input px-1 py-2 text-center tabular-nums" aria-label={`RIR serie ${label}`} value={s.rir} placeholder="—" onChange={(v) => patchSet(e.exId, i, { rir: v })} disabled={s.warmup} />
                       )}
                       <button
                         onClick={(ev) => toggleSet(e, i, ev.currentTarget)}
@@ -488,13 +518,15 @@ function Warmup({ day, done, onDone }: { day: RoutineDay; done: boolean; onDone:
   const w = day.warmup!;
   const [open, setOpen] = useState(!done);
   const [end, setEnd] = useState<number | null>(null);
+  // Al pausar se guarda lo que faltaba (antes volvía a los 10 minutos).
+  const [paused, setPaused] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     if (!end) return;
     const t = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(t);
   }, [end]);
-  const left = end ? Math.ceil((end - now) / 1000) : w.minutes * 60;
+  const left = end ? Math.ceil((end - now) / 1000) : paused ?? w.minutes * 60;
   useEffect(() => {
     if (end && left <= 0) {
       haptic([90, 60, 90, 60, 120]);
@@ -510,7 +542,7 @@ function Warmup({ day, done, onDone }: { day: RoutineDay; done: boolean; onDone:
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent"><Flame size={18} /></span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">Calentamiento · {w.minutes} min</span>
-          <span className="block text-xs text-muted">{done ? 'Hecho' : end ? `Quedan ${fmtClock(Math.max(0, left))}` : 'Antes de la primera serie efectiva'}</span>
+          <span className="block text-xs text-muted">{done ? 'Hecho' : end ? `Quedan ${fmtClock(Math.max(0, left))}` : paused !== null ? `En pausa · quedan ${fmtClock(paused)}` : 'Antes de la primera serie efectiva'}</span>
         </span>
         <ChevronDown size={16} className={`shrink-0 text-faint transition-transform ${open ? '' : '-rotate-90'}`} />
       </button>
@@ -523,7 +555,7 @@ function Warmup({ day, done, onDone }: { day: RoutineDay; done: boolean; onDone:
           </ol>
           <div className="mt-3 flex gap-2">
             {!done && (
-              <button className="btn-primary flex-1 py-2.5" onClick={() => { if (end) setEnd(null); else { setNow(Date.now()); setEnd(Date.now() + left * 1000); } }}>
+              <button className="btn-primary flex-1 py-2.5" onClick={() => { if (end) { setPaused(Math.max(0, left)); setEnd(null); } else { setNow(Date.now()); setEnd(Date.now() + left * 1000); setPaused(null); } }}>
                 {end ? <><Pause size={14} /> Pausar</> : <><Play size={14} /> {left < w.minutes * 60 ? 'Seguir' : `Empezar ${w.minutes} min`}</>}
               </button>
             )}
@@ -562,7 +594,7 @@ function IsoTimer({ value, target, onChange, onDone }: { value?: number; target:
   }
   return (
     <div className="flex items-center gap-1">
-      <input className="input min-w-0 flex-1 px-1 py-2 text-center tabular-nums" inputMode="numeric" aria-label="Segundos" value={value ?? ''} placeholder={target.min ? String(target.min) : '—'} onChange={(e) => onChange(e.target.value === '' ? undefined : Math.max(0, Number(e.target.value) || 0))} />
+      <NumberField max={7200} className="input min-w-0 flex-1 px-1 py-2 text-center tabular-nums" aria-label="Segundos" value={value} placeholder={target.min ? String(target.min) : '—'} onChange={onChange} />
       <button className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent" onClick={() => { buzzed.current = { min: false, max: false }; setNow(Date.now()); setStart(Date.now()); }} aria-label="Iniciar temporizador">
         <Play size={15} />
       </button>

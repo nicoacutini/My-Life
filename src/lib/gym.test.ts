@@ -74,3 +74,22 @@ describe('sugerencia de progresión', () => {
     expect(progressionHint([{ done: true, seconds: 40 }], '45-60 s')).toBeUndefined();
   });
 });
+
+describe('errores corregidos (revisión)', () => {
+  it('la sugerencia solo sube el peso si todas las series llegaron al tope', () => {
+    const last = [{ done: true, weight: 60, reps: 12 }, { done: true, weight: 60, reps: 8 }, { done: true, weight: 62.5, reps: 12 }];
+    expect(progressionHint(last, '8-12', 'press-banca')).toBe('Mismo peso (62,5 kg) y buscá una repetición más por serie.');
+  });
+
+  it('un ejercicio por tiempo con los segundos cargados no queda pendiente', () => {
+    const day = { id: 'd', name: 'D', exercises: [{ id: 'd.plancha', name: 'Plancha', sets: 2, reps: '45 s' }] };
+    const w: Workout = { id: 'w', date: '2026-12-17', dayId: 'd', dayName: 'D', sets: { 'd.plancha': [{ done: true, seconds: 45 }, { done: true, seconds: 50 }] }, startedAt: '', finishedAt: '' };
+    expect(pendingCount(w, day)).toBe(0);
+  });
+
+  it('un ejercicio de cardio por repeticiones (burpees) no pide segundos', () => {
+    const day = { id: 'd', name: 'D', exercises: [{ id: 'd.burpees', ref: 'burpees', name: 'Burpees', sets: 1, reps: '15' }] };
+    const w: Workout = { id: 'w', date: '2026-12-17', dayId: 'd', dayName: 'D', sets: { 'd.burpees': [{ done: true, reps: 15 }] }, startedAt: '', finishedAt: '' };
+    expect(pendingCount(w, day)).toBe(0);
+  });
+});

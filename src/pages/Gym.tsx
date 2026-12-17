@@ -88,7 +88,7 @@ function TodayTab() {
   const todays = dayFor(days, workouts, today);
   const chosen = days.find((d) => d.id === pick) ?? todays;
   const doneToday = workouts.find((w) => w.finishedAt && w.date === today && (!chosen || w.dayId === chosen.id));
-  const sorted = days.slice().sort((a, b) => (((a.weekday ?? 9) + 6) % 7) - (((b.weekday ?? 9) + 6) % 7));
+  const sorted = days.slice().sort((a, b) => (a.weekday === undefined ? 99 : (a.weekday + 6) % 7) - (b.weekday === undefined ? 99 : (b.weekday + 6) % 7));
   const wc = weekCompliance(state.gym, today, state.settings.weekStartsOn, today);
 
   const doExport = () => {
@@ -97,8 +97,11 @@ function TodayTab() {
     const a = document.createElement('a');
     a.href = url;
     a.download = `my-life-entrenamiento-${today}.json`;
+    // En Safari la descarga se cancela si el enlace no está en la página o se libera enseguida.
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
     dispatch({ type: 'GYM_EXPORTED', at: new Date().toISOString() });
     notify('Plan e historial descargados. Ese archivo se puede volver a importar sin duplicar nada.');
   };

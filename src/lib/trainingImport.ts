@@ -37,6 +37,14 @@ export function parseTrainingFile(text: string): TrainingFile {
   if (f.workouts && !Array.isArray(f.workouts)) throw new Error('El plan tiene un formato inesperado (entrenamientos).');
   for (const d of f.days ?? []) {
     if (!d.id || !d.name || !Array.isArray(d.exercises)) throw new Error('Hay un día sin id, nombre o ejercicios.');
+    // Tolerar valores con otro tipo (por ejemplo "reps": 10) en lugar de romper la pantalla después.
+    d.name = String(d.name);
+    d.exercises = d.exercises
+      .filter((e) => e && e.id)
+      .map((e) => ({ ...e, name: String(e.name ?? 'Ejercicio'), reps: String(e.reps ?? ''), sets: Math.max(1, Math.min(12, Math.round(Number(e.sets) || 1))) }));
+  }
+  if (f.plan) {
+    f.plan = { ...f.plan, id: String(f.plan.id ?? 'plan'), name: String(f.plan.name ?? 'Mi plan'), goals: Array.isArray(f.plan.goals) ? f.plan.goals.map(String) : [], rules: Array.isArray(f.plan.rules) ? f.plan.rules.map(String) : [] };
   }
   for (const w of f.workouts ?? []) {
     if (!w.id || !/^\d{4}-\d{2}-\d{2}$/.test(w.date) || !w.dayId || !Array.isArray(w.entries)) throw new Error('Hay un entrenamiento sin id, fecha o día.');
@@ -53,7 +61,8 @@ export function applyTrainingImport(state: AppState, f: TrainingFile): { state: 
   const report: ImportReport = { daysAdded: 0, daysKept: 0, workoutsAdded: 0, workoutsKept: 0, stepsAdded: 0, stepsKept: 0, planUpdated: false };
   const gym = { ...state.gym };
 
-  if (f.plan) {
+  // El plan solo se pone si no hay uno o es otro bloque (otro id): lo editado en la app no se pisa.
+  if (f.plan && (!gym.plan || gym.plan.id !== f.plan.id)) {
     gym.plan = { ...f.plan, importedAt: new Date().toISOString() };
     report.planUpdated = true;
   }
@@ -82,8 +91,8 @@ export function applyTrainingImport(state: AppState, f: TrainingFile): { state: 
       if (s && s.length) sets[e.exId] = s.map((x) => ({ ...x, done: x.done !== false }));
       return e;
     });
-    const at = `${w.date}T00:00:00`;
-    workouts.push({ ...w, entries, sets, startedAt: w.startedAt ?? at, finishedAt: w.finishedAt ?? at, source: 'import' });
+    const at = new Date(`${w.date}T00:00:00`).toISOString();
+    workouts.push({ ...w, entries, sets, startedAt: w.startedAt ?? at, finishedAt: w.finishedAt ?? at, source: w.source ?? 'import' });
     report.workoutsAdded++;
   }
   gym.workouts = workouts;
@@ -114,6 +123,7 @@ export function linkHabits(state: AppState): AppState {
   const area = salud(state);
   const now = new Date().toISOString();
   const training = gym.days.filter((d) => d.kind !== 'recovery').length;
+  // (createdAt va en UTC como el resto; el juego lo compara en hora local.)
 
   if (training && !gym.habitId && area) {
     const h: Habit = { id: uid(), areaId: area.id, title: 'Entrenar', frequency: { type: 'perWeek', times: Math.min(7, training) }, log: {}, createdAt: now };
@@ -169,7 +179,13 @@ export function exportTraining(state: AppState): TrainingFile {
     workouts: g.workouts
       .filter((w) => w.finishedAt)
       .map(({ sets, entries, ...w }) => {
-        const list = entries?.length ? entries : Object.keys(sets).map((exId) => ({ exId, name: g.days.flatMap((d) => d.exercises).find((e) => e.id === exId)?.name ?? 'Ejercicio' }));
+        const planEx = (exId: string) => g.days.flatMap((d) => d.exercises).find((e) => e.id === exId);
+        const list = entries?.length
+          ? entries
+          : Object.keys(sets).map((exId) => {
+              const pe = planEx(exId);
+              return { exId, ref: pe?.ref, name: pe?.name ?? 'Ejercicio', ...(pe?.kind ? { kind: pe.kind } : {}) };
+            });
         return { ...w, entries: list.map((e) => ({ ...e, ...(sets[e.exId]?.length ? { sets: sets[e.exId] } : {}) })) };
       }),
     steps: g.steps ?? {},

@@ -7,6 +7,7 @@ import { uid } from '../../lib/id';
 import { parseRoutine } from '../../lib/routineParse';
 import type { RoutineDay, RoutineExercise } from '../../types';
 import { ExerciseImage } from './ExerciseImage';
+import { NumberField } from './NumberField';
 
 /* ---------- Editor de un día ---------- */
 
@@ -91,7 +92,7 @@ export function DayForm({ initial, suggestedName, excluded = [], onSave, onDelet
                   <input className="input px-2 py-1.5 text-center" value={ex.reps} onChange={(e) => patch(ex.id, { reps: e.target.value })} />
                 </Field>
                 <Field label="Kg">
-                  <input className="input px-2 py-1.5 text-center" inputMode="decimal" value={ex.weight ?? ''} placeholder="—" onChange={(e) => patch(ex.id, { weight: e.target.value === '' ? undefined : Number(e.target.value.replace(',', '.')) || 0 })} />
+                  <NumberField decimal max={999} className="input px-2 py-1.5 text-center" value={ex.weight} placeholder="—" onChange={(v) => patch(ex.id, { weight: v })} />
                 </Field>
                 <Field label="Desc. s">
                   <input className="input px-2 py-1.5 text-center" inputMode="numeric" value={ex.rest ?? ''} placeholder="90" onChange={(e) => patch(ex.id, { rest: e.target.value === '' ? undefined : Math.max(0, Number(e.target.value) || 0) })} />

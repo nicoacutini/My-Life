@@ -18,6 +18,7 @@ export function ImportForm({ onDone }: { onDone: (msg: string) => void }) {
   }, [text]);
   const preview = useMemo(() => (parsed.file ? applyTrainingImport(state, parsed.file).report : null), [parsed.file, state]);
   const f = parsed.file;
+  const nothingNew = !!preview && preview.daysAdded + preview.workoutsAdded + preview.stepsAdded === 0 && !preview.planUpdated;
 
   return (
     <div className="space-y-3 text-left">
@@ -52,13 +53,13 @@ export function ImportForm({ onDone }: { onDone: (msg: string) => void }) {
             {(preview.stepsAdded > 0 || preview.stepsKept > 0) && <li>Pasos: {preview.stepsAdded} {preview.stepsAdded === 1 ? 'día' : 'días'}{preview.stepsKept ? ` · ${preview.stepsKept} ya estaban` : ''}</li>}
             {f.stepsGoal && <li>Meta de pasos: {f.stepsGoal.toLocaleString('es-AR')} por día</li>}
           </ul>
-          <p className="text-xs text-muted">Lo que el archivo no trae (cargas, repeticiones, series) queda pendiente de completar. No se inventa nada.</p>
+          <p className="text-xs text-muted">{nothingNew ? 'Ya tenés todo lo de este archivo: no hay nada para agregar. Lo que editaste en la app queda como está.' : 'Lo que el archivo no trae (cargas, repeticiones, series) queda pendiente de completar. No se inventa nada.'}</p>
         </div>
       )}
 
       <button
         className="btn-primary w-full py-3"
-        disabled={!f || !preview || (preview.daysAdded + preview.workoutsAdded + preview.stepsAdded === 0 && !preview.planUpdated)}
+        disabled={!f || !preview || nothingNew}
         onClick={() => {
           if (!f || !preview) return;
           dispatch({ type: 'GYM_IMPORT', file: f });
@@ -70,7 +71,7 @@ export function ImportForm({ onDone }: { onDone: (msg: string) => void }) {
           onDone(parts.length ? `Importado: ${parts.join(', ')}.` : 'Plan actualizado. No había nada nuevo para agregar.');
         }}
       >
-        Importar
+        {nothingNew ? 'Nada nuevo para importar' : 'Importar'}
       </button>
     </div>
   );

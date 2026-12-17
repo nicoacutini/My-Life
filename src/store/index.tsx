@@ -283,8 +283,21 @@ export function reducer(state: AppState, action: Action): AppState {
     }
     case 'GYM_WORKOUT_SAVE':
       return { ...state, gym: { ...state.gym, workouts: upsert(state.gym.workouts, action.workout) } };
-    case 'GYM_WORKOUT_DELETE':
-      return { ...state, gym: { ...state.gym, workouts: state.gym.workouts.filter((w) => w.id !== action.id) } };
+    case 'GYM_WORKOUT_DELETE': {
+      const gone = state.gym.workouts.find((w) => w.id === action.id);
+      const workouts = state.gym.workouts.filter((w) => w.id !== action.id);
+      // Si era el único entrenamiento terminado de ese día, el hábito "Entrenar" deja de estar cumplido ese día.
+      const still = gone && workouts.some((w) => w.finishedAt && w.date === gone.date);
+      const habits = gone?.finishedAt && !still
+        ? state.habits.map((h) => {
+            if (h.id !== state.gym.habitId || !h.log[gone.date]) return h;
+            const log = { ...h.log };
+            delete log[gone.date];
+            return { ...h, log };
+          })
+        : state.habits;
+      return { ...state, habits, gym: { ...state.gym, workouts } };
+    }
     case 'GYM_IMPORT':
       return applyTrainingImport(state, action.file).state;
     case 'GYM_EXPORTED':

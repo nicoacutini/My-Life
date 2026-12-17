@@ -140,6 +140,8 @@ export function parseRoutine(text: string): ParsedRoutine {
 
 function makeExercise(name: string, def: ExerciseDef | undefined, sets: number, reps: string): RoutineExercise {
   const cardio = def?.group === 'Cardio';
-  return { id: uid(), ref: def?.key, name: cleanName(name), sets, reps, rest: cardio ? 0 : 90 };
+  // "45 s", "20 min": se registra por tiempo (temporizador y segundos), no por repeticiones.
+  const timed = /\d\s*(s|seg|segundos|"|min|minutos)\b/i.test(reps);
+  return { id: uid(), ref: def?.key, name: cleanName(name), sets, reps, rest: cardio ? 0 : 90, ...(timed ? { kind: 'time' as const } : {}) };
 }
 

@@ -1,13 +1,14 @@
 import { ArrowLeft, CircleAlert, History as HistoryIcon, Plus, Trash2 } from 'lucide-react';
 import { exerciseByKey } from '../../data/exercises';
 import { formatLong, formatShort } from '../../lib/dates';
-import { effective, entriesOf, fmtKg, kindOf, pendingCount, workoutVolume } from '../../lib/gym';
+import { effective, entriesOf, entryKind, fmtKg, pendingCount, workoutVolume } from '../../lib/gym';
 import { navigate } from '../../lib/router';
 import { useStore } from '../../store';
 import type { EntryStatus, Workout, WorkoutEntry, WorkoutSet } from '../../types';
 import { useConfirm } from '../Confirm';
 import { Empty } from '../ui';
 import { ExerciseImage } from './ExerciseImage';
+import { NumberField } from './NumberField';
 
 const STATUS: Record<EntryStatus, { label: string; cls: string }> = {
   done: { label: 'Hecho', cls: 'bg-accent-soft text-accent' },
@@ -88,7 +89,7 @@ export function WorkoutEditor({ id }: { id: string }) {
       <ul className="mt-4 space-y-3">
         {entries.map((e) => {
           const sets = w.sets[e.exId] ?? [];
-          const kind = kindOf({ kind: e.kind, ref: e.ref });
+          const kind = entryKind(e, day);
           const st = e.status ?? (effective(sets).length ? 'done' : undefined);
           let n = 0;
           return (
@@ -121,12 +122,12 @@ export function WorkoutEditor({ id }: { id: string }) {
                       <div key={i} className={`mt-1.5 grid ${kind === 'time' ? 'grid-cols-[2rem_1fr_2rem]' : 'grid-cols-[2rem_1fr_1fr_3rem_2rem]'} items-center gap-1.5 ${s.warmup ? 'opacity-60' : ''}`}>
                         <span className="text-center text-sm font-semibold text-muted">{label}</span>
                         {kind === 'time' ? (
-                          <input className="input px-1 py-2 text-center tabular-nums" inputMode="numeric" aria-label={`Segundos serie ${label}`} value={s.seconds ?? ''} placeholder="pendiente" onChange={(ev) => upd({ seconds: ev.target.value === '' ? undefined : Number(ev.target.value) || 0 })} />
+                          <NumberField max={7200} className="input px-1 py-2 text-center tabular-nums" aria-label={`Segundos serie ${label}`} value={s.seconds} placeholder="pendiente" onChange={(v) => upd({ seconds: v })} />
                         ) : (
                           <>
-                            <input className="input px-1 py-2 text-center tabular-nums" inputMode="decimal" aria-label={`Peso serie ${label}`} value={s.weight ?? ''} placeholder="pendiente" onChange={(ev) => upd({ weight: ev.target.value === '' ? undefined : Number(ev.target.value.replace(',', '.')) || 0 })} />
-                            <input className="input px-1 py-2 text-center tabular-nums" inputMode="numeric" aria-label={`Repeticiones serie ${label}`} value={s.reps ?? ''} placeholder="pendiente" onChange={(ev) => upd({ reps: ev.target.value === '' ? undefined : Number(ev.target.value) || 0 })} />
-                            <input className="input px-1 py-2 text-center tabular-nums" inputMode="numeric" aria-label={`RIR serie ${label}`} value={s.rir ?? ''} placeholder="—" onChange={(ev) => upd({ rir: ev.target.value === '' ? undefined : Math.max(0, Math.min(10, Number(ev.target.value) || 0)) })} />
+                            <NumberField decimal max={999} className="input px-1 py-2 text-center tabular-nums" aria-label={`Peso serie ${label}`} value={s.weight} placeholder="pendiente" onChange={(v) => upd({ weight: v })} />
+                            <NumberField max={999} className="input px-1 py-2 text-center tabular-nums" aria-label={`Repeticiones serie ${label}`} value={s.reps} placeholder="pendiente" onChange={(v) => upd({ reps: v })} />
+                            <NumberField max={10} className="input px-1 py-2 text-center tabular-nums" aria-label={`RIR serie ${label}`} value={s.rir} placeholder="—" onChange={(v) => upd({ rir: v })} />
                           </>
                         )}
                         <button className="flex h-8 w-8 items-center justify-center text-faint hover:text-danger" onClick={() => setSets(e.exId, sets.filter((_, j) => j !== i))} aria-label={`Quitar serie ${label}`}>

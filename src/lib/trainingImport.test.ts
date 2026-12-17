@@ -78,3 +78,35 @@ describe('exportar', () => {
     expect(applyTrainingImport(b, file).report.workoutsAdded).toBe(0);
   });
 });
+
+describe('errores corregidos (revisión)', () => {
+  it('reimportar no pisa el plan editado en la app', () => {
+    const once = applyTrainingImport(baseState(), planFile()).state;
+    once.gym.plan = { ...once.gym.plan!, goals: ['Editado en la app.'] };
+    const { state, report } = applyTrainingImport(once, planFile());
+    expect(state.gym.plan!.goals).toEqual(['Editado en la app.']);
+    expect(report.planUpdated).toBe(false);
+  });
+
+  it('un archivo con valores de otro tipo no rompe nada', () => {
+    const raw = JSON.parse(JSON.stringify(planFile()));
+    raw.days[0].exercises[0].reps = 10;
+    delete raw.days[0].exercises[1].sets;
+    delete raw.plan.goals;
+    const f = parseTrainingFile(JSON.stringify(raw));
+    expect(f.days![0].exercises[0].reps).toBe('10');
+    expect(f.days![0].exercises[1].sets).toBe(1);
+    expect(f.plan!.goals).toEqual([]);
+  });
+
+  it('exportar entrenamientos viejos (sin lista de ejercicios) conserva el ejercicio; el origen se mantiene', () => {
+    const a = applyTrainingImport(baseState(), planFile()).state;
+    a.gym.workouts.push({ id: 'viejo', date: '2026-12-01', dayId: 'empuje', dayName: 'Empuje', sets: { 'empuje.press-banca': [{ done: true, weight: 60, reps: 10 }] }, startedAt: '2026-12-01T10:00:00.000Z', finishedAt: '2026-12-01T11:00:00.000Z', source: 'app' });
+    const f = parseTrainingFile(JSON.stringify(exportTraining(a)));
+    const b = applyTrainingImport(baseState(), f).state;
+    const w = b.gym.workouts.find((x) => x.id === 'viejo')!;
+    expect(w.entries![0].ref).toBe('press-banca');
+    expect(w.source).toBe('app');
+    expect(w.finishedAt).toBe('2026-12-01T11:00:00.000Z');
+  });
+});

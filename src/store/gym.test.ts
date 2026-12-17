@@ -46,3 +46,15 @@ describe('entrenamientos y el hábito "Entrenar"', () => {
     expect(s.gym.plan).toMatchObject({ id: 'plan-prueba', goals: ['Uno.'], rules: [] });
   });
 });
+
+describe('borrar un entrenamiento', () => {
+  it('desmarca "Entrenar" ese día si era el único', () => {
+    let s = imported();
+    const day = s.gym.days[0];
+    s = reducer(s, { type: 'GYM_WORKOUT_SAVE', workout: { id: 'w-x', date: '2026-12-22', dayId: day.id, dayName: day.name, sets: {}, startedAt: '2026-12-22T10:00:00' } });
+    s = reducer(s, { type: 'GYM_WORKOUT_FINISH', id: 'w-x', finishedAt: '2026-12-22T11:00:00' });
+    expect(s.habits.find((h) => h.id === s.gym.habitId)!.log['2026-12-22']).toBe(true);
+    s = reducer(s, { type: 'GYM_WORKOUT_DELETE', id: 'w-x' });
+    expect(s.habits.find((h) => h.id === s.gym.habitId)!.log['2026-12-22']).toBeUndefined();
+  });
+});

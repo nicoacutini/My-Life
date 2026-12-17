@@ -1,6 +1,5 @@
 // Cálculos del entrenamiento: qué toca hoy, series efectivas, volumen, récords, cumplimiento.
 // Las series de aproximación y los datos pendientes nunca suman: no se inventa nada.
-import { exerciseByKey } from '../data/exercises';
 import { EXERCISE_INFO } from '../data/exerciseInfo';
 import type { ExerciseKind, GymState, RoutineDay, RoutineExercise, Workout, WorkoutEntry, WorkoutSet } from '../types';
 import { dayOfWeek, weekDates } from './dates';
@@ -32,6 +31,12 @@ export function kindOf(ex: { kind?: ExerciseKind; ref?: string; reps?: string })
   const info = ex.ref ? EXERCISE_INFO[ex.ref] : undefined;
   if (info?.kind) return info.kind;
   return ex.reps && parseTarget(ex.reps).unit === 's' ? 'time' : 'reps';
+}
+
+/** Tipo de un ejercicio dentro de un entrenamiento: lo guardado, el del plan (con su objetivo) o el del catálogo. */
+export function entryKind(e: Pick<WorkoutEntry, 'exId' | 'ref' | 'kind'>, day?: RoutineDay): ExerciseKind {
+  const pe = day?.exercises.find((x) => x.id === e.exId);
+  return kindOf({ kind: e.kind ?? pe?.kind, ref: e.ref ?? pe?.ref, reps: pe?.reps });
 }
 
 export const fmtClock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.max(0, Math.floor(sec % 60))).padStart(2, '0')}`;
@@ -78,7 +83,7 @@ export function pendingCount(w: Workout, day?: RoutineDay): number {
     if (e.status === 'replaced' || e.status === 'skipped') continue;
     if (e.status === 'unconfirmed' || e.setsPending) n++;
     const sets = effective(w.sets[e.exId]);
-    const time = e.kind === 'time' || exerciseByKey(e.ref)?.group === 'Cardio';
+    const time = entryKind(e, day) === 'time';
     n += sets.filter((s) => (time ? s.seconds === undefined : s.reps === undefined || (s.weight === undefined && !bodyweight(e.ref)))).length;
   }
   return n;
@@ -126,7 +131,7 @@ export function exerciseHistory(gym: GymState, key: string): ExerciseSession[] {
         top,
         best1rm: best,
         volume: sets.reduce((a, s) => a + setVolume(s), 0),
-        pending: !!(e.setsPending || e.status === 'unconfirmed' || sets.some((s) => s.reps === undefined)),
+        pending: !!(e.setsPending || e.status === 'unconfirmed' || sets.some((s) => (entryKind(e, day) === 'time' ? s.seconds === undefined : s.reps === undefined))),
         status: e.status,
       });
     }
@@ -318,10 +323,10 @@ export function progressionHint(last: WorkoutSet[] | undefined, reps: string, re
   const sets = last.filter((s) => !s.warmup && s.weight !== undefined && s.reps !== undefined);
   if (!sets.length || sets.length < last.filter((s) => !s.warmup).length) return undefined;
   const w = Math.max(...sets.map((s) => s.weight!));
-  const atW = sets.filter((s) => s.weight === w);
   const fmt = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
   if (!w) return undefined;
-  if (atW.every((s) => s.reps! >= t.max!)) {
+  // Subir solo si TODAS las series efectivas llegaron al tope (no solo las del peso más alto).
+  if (sets.every((s) => s.reps! >= t.max!)) {
     const eq = ref ? EXERCISE_INFO[ref]?.equipment ?? '' : '';
     const step = /mancuerna/i.test(eq) && !/barra/i.test(eq) ? 2 : 2.5;
     return `Llegaste al tope (${t.max}) en todas: probá ${fmt(w + step)} kg.`;
