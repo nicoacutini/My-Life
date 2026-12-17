@@ -88,6 +88,20 @@ Cada una trae hábitos y metas sugeridas (opcionales) en `src/data/templates.ts`
 | Fotos en blanco y negro del resto del catálogo (`public/art/gym/`) | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Yuhonas y colaboradores), pasadas a blanco y negro cálido | Dominio público (Unlicense) |
 | Medallones 3D de áreas (`public/art/areas3d/`) | Originales, Blender (`scripts/blender/`) | Propias del proyecto |
 
+### Estética Olimpo: escena 3D, vidrio y estatua en vivo
+
+- **Fondo**: una columnata dórica de mármol sobre las nubes, modelada y renderizada en Blender (`scripts/blender/olimpo/olimpo.py`): de día con el sol al fondo, de noche con la luna y braseros de oro. `post.py` agrega el resplandor y exporta WebP (≈65 KB cada uno). Se mueve más lento que el contenido al desplazarse (profundidad) y tiene polvo de oro flotando.
+- **Vidrio esmerilado**: todas las tarjetas, la barra de navegación (un dock flotante), las hojas y los botones secundarios son vidrio con desenfoque, borde de luz y sombra profunda. Los títulos de página usan Cinzel (letras de inscripción); el resto, Cormorant y Figtree.
+- **Estatua 3D en vivo** (Hoy y Personaje, figura masculina): un busto de mármol escaneado que se gira con el dedo. Las vetas de oro (kintsugi) o las grietas se dibujan en tiempo real con un shader propio según el estado del juego. three.js se carga recién al mostrarla (≈146 KB comprimidos) y el modelo (`public/art/3d/busto.glb`, 747 KB) queda guardado para usarlo sin conexión. Sin WebGL se muestra la estatua de siempre.
+- **Movimiento**: las pantallas entran con desenfoque y escala, las tarjetas suben desde el fondo al aparecer y se hunden apenas al tocarlas. Todo respeta "reducir movimiento".
+
+| Recurso 3D | Fuente | Licencia |
+| --- | --- | --- |
+| Busto de mármol (`public/art/3d/busto.glb`, optimizado con `scripts/blender/estatua/busto.py`) | [Marble Bust 01](https://polyhaven.com/a/marble_bust_01), Rico Cilliers, Poly Haven | CC0 |
+| Cielos del fondo | [Kloppenheim 06 y 02 (Pure Sky)](https://polyhaven.com/hdris), Greg Zaal y Jarod Guest, Poly Haven | CC0 |
+| Mármol del templo | [Marble 01](https://polyhaven.com/a/marble_01), Rob Tuytel, Poly Haven | CC0 |
+| Templo, columnas, braseros y renders | Originales, Blender por código | Propias del proyecto |
+
 Las fichas (nombre en inglés, músculos, equipamiento) del catálogo general salen de free-exercise-db, traducidas; las de los ejercicios del plan están escritas para la app (`src/data/exerciseInfo.ts`). La app muestra estas fuentes en Rutina → Biblioteca.
 
 ## Publicar gratis en GitHub Pages

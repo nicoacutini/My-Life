@@ -9,14 +9,24 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
 
-  --c-bg: #f4f3f0;        /* estudio blanco */
-  --c-bg-grad: radial-gradient(120% 70% at 50% -8%, #ffffff 0%, #f4f3f0 48%, #e6e4df 100%);
-  --c-surface: #fffefc;   /* tarjeta */
-  --c-surface-2: #efede8; /* relleno suave: botones secundarios, pistas */
-  --c-ink: #1c1a17;
-  --c-muted: #7b756b;
-  --c-faint: #b5afa4;
-  --c-line: #e3dfd6;
+  --c-bg: #e8e1d4;        /* respaldo mientras carga el Olimpo */
+  --c-bg-grad: linear-gradient(180deg, #d9dfe6 0%, #efe3cf 55%, #e6d6bc 100%);
+  --c-surface: rgba(255, 253, 248, 0.78);   /* vidrio */
+  --c-surface-2: rgba(255, 255, 255, 0.5);  /* vidrio interior: pistas, botones secundarios */
+  --c-solid: #fbf8f2;                        /* superficie opaca (hojas, menús) */
+  --c-ink: #17140f;
+  --c-muted: #6e665a;
+  --c-faint: #a79f91;
+  --c-line: rgba(70, 52, 24, 0.12);
+
+  /* Vidrio esmerilado */
+  --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 251, 243, 0.52) 100%);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 0.5px rgba(255, 255, 255, 0.4),
+    0 24px 48px -22px rgba(64, 42, 10, 0.5), 0 3px 10px -2px rgba(64, 42, 10, 0.12);
+  --glass-blur: 20px;
+  --glass-tint: rgba(255, 250, 240, 0.35);
+  --title-glow: 0 1px 14px rgba(255, 250, 240, 0.9), 0 0 2px rgba(255, 250, 240, 0.8);
   --c-accent: #a8853f;      /* oro */
   --c-chart: #b07f22;       /* oro de gráficos: pasa croma y contraste sobre la tarjeta */
   --c-heat-1: #d2a955;      /* escala de constancia: 2,2 · 3,5 · 6,6 a 1 sobre la tarjeta */
@@ -42,14 +52,22 @@
 }
 
 .dark {
-  --c-bg: #141311;
-  --c-bg-grad: radial-gradient(120% 70% at 50% -8%, #2b2a27 0%, #141311 48%, #0a0a09 100%);
-  --c-surface: #1c1b18;
-  --c-surface-2: #26241f;
-  --c-ink: #ece7dc;
-  --c-muted: #9d9789;
-  --c-faint: #605b52;
-  --c-line: #2e2b26;
+  --c-bg: #0b0d16;
+  --c-bg-grad: linear-gradient(180deg, #0b1020 0%, #141522 55%, #1d1710 100%);
+  --c-surface: rgba(30, 32, 46, 0.72);
+  --c-surface-2: rgba(16, 18, 30, 0.5);
+  --c-solid: #15161f;
+  --c-ink: #f3ede2;
+  --c-muted: #b2aa9b;
+  --c-faint: #6f6a62;
+  --c-line: rgba(255, 236, 200, 0.1);
+
+  --glass-bg: linear-gradient(155deg, rgba(40, 42, 60, 0.62) 0%, rgba(14, 15, 26, 0.5) 100%);
+  --glass-edge: rgba(255, 230, 180, 0.16);
+  --glass-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.14), inset 0 0 0 0.5px rgba(255, 236, 200, 0.05),
+    0 28px 56px -24px rgba(0, 0, 0, 0.85), 0 3px 12px -2px rgba(0, 0, 0, 0.4);
+  --glass-tint: rgba(20, 22, 34, 0.35);
+  --title-glow: 0 2px 18px rgba(0, 0, 0, 0.75), 0 0 2px rgba(0, 0, 0, 0.6);
   --c-accent: #c9a55c;
   --c-chart: #c0912f;
   --c-heat-1: #5e4a22;
@@ -81,6 +99,7 @@
   --color-bg: var(--c-bg);
   --color-surface: var(--c-surface);
   --color-surface-2: var(--c-surface-2);
+  --color-solid: var(--c-solid);
   --color-ink: var(--c-ink);
   --color-muted: var(--c-muted);
   --color-faint: var(--c-faint);
@@ -117,10 +136,42 @@ body::before {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   background: var(--c-bg-grad);
   pointer-events: none;
 }
+
+/* ---------- Olimpo: el espacio detrás de todo ---------- */
+.olympus { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.olympus-scene { position: absolute; inset: -6% -4%; transform: translate3d(0, var(--py, 0px), 0) scale(var(--pz, 1.04)); will-change: transform; }
+.olympus-scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; transition: opacity 900ms ease; }
+.olympus-scene .noche { opacity: 0; }
+.dark .olympus-scene .noche { opacity: 1; }
+.dark .olympus-scene .dia { opacity: 0; }
+/* Velo para leer: arriba y abajo, más vidrio que sombra */
+.olympus-veil { position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(250, 244, 232, 0.55) 0%, rgba(250, 244, 232, 0.16) 30%, rgba(250, 244, 232, 0) 55%, rgba(244, 234, 216, 0.35) 100%); }
+.dark .olympus-veil { background: linear-gradient(180deg, rgba(6, 8, 18, 0.55) 0%, rgba(6, 8, 18, 0.12) 28%, rgba(6, 8, 18, 0.05) 55%, rgba(6, 8, 18, 0.6) 100%); }
+.olympus-motes { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Títulos sobre el templo: un halo suave para que se lean sobre columnas y cielo */
+/* Todo lo que va directo sobre el templo (títulos, subtítulos, secciones) lleva un halo para leerse. */
+main h1, main h2, main header p, main > div > p, main > div > div > p.text-muted, .on-scene { text-shadow: var(--title-glow); }
+.card h1, .card h2, .card p, .glass h1, .glass p, .glass-sheet h2 { text-shadow: none; }
+
+/* ---------- Vidrio ---------- */
+.glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+/* Brillo de oro en el canto superior de cada tarjeta */
+.glass-gold { position: relative; }
+.glass-gold::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--c-accent-2) 85%, transparent) 0%, transparent 28%, transparent 72%, color-mix(in srgb, var(--c-accent) 45%, transparent) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 
 input, textarea, select, button { font: inherit; }
 input, textarea, select { text-align: center; }
@@ -173,44 +224,76 @@ h1 { font-weight: var(--fd-weight); }
 }
 .hairline::after { background: linear-gradient(270deg, transparent, color-mix(in srgb, var(--c-accent) 55%, transparent)); }
 
+/* Dock de navegación: vidrio flotante con un brillo de oro bajo el ícono activo */
+.dock { --glass-blur: 26px; }
+.dock-glow { position: absolute; top: 4px; left: 50%; width: 38px; height: 26px; translate: -50% 0; border-radius: 9999px; z-index: -1;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--c-accent-2) 60%, transparent), transparent 70%); filter: blur(4px); }
+/* Hojas (modales): vidrio más denso para leer bien encima de cualquier cosa */
+.glass-sheet { background: color-mix(in srgb, var(--c-solid) 86%, transparent); -webkit-backdrop-filter: blur(28px) saturate(160%); backdrop-filter: blur(28px) saturate(160%);
+  border-top: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 -20px 60px -20px rgba(0, 0, 0, 0.45); }
+.dark .glass-sheet { box-shadow: inset 0 1px 0 rgba(255, 236, 200, 0.12), 0 -20px 60px -20px rgba(0, 0, 0, 0.8); }
+
 /* ---------- Utilidades ---------- */
 @utility card {
-  @apply rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.03)];
+  @apply rounded-[1.6rem];
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
 }
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-[background-color,transform,opacity] duration-150 active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100;
 }
 @utility btn-primary {
-  @apply btn text-accent-ink hover:opacity-90;
+  @apply btn rounded-2xl text-accent-ink hover:brightness-105;
   background: var(--c-accent-grad);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 6px rgba(90, 58, 10, 0.25),
+    0 10px 24px -10px color-mix(in srgb, var(--c-accent) 85%, transparent), 0 2px 4px rgba(60, 40, 5, 0.18);
+  text-shadow: 0 1px 1px rgba(80, 50, 5, 0.25);
 }
 @utility btn-ghost {
-  @apply btn bg-surface-2 text-ink hover:bg-line;
+  @apply btn rounded-2xl text-ink;
+  background: var(--c-surface-2);
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 @utility btn-danger {
   @apply btn bg-danger-soft text-danger hover:opacity-90;
 }
 @utility input {
-  @apply w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-center text-base text-ink outline-none placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/25;
+  @apply w-full rounded-xl border px-3 py-2.5 text-center text-base text-ink outline-none placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/25;
+  background: var(--c-surface-2);
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px 2px rgba(40, 28, 8, 0.08);
 }
 @utility label {
   @apply mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted;
 }
 @utility eyebrow {
-  @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-accent;
+  @apply text-[11px] font-semibold uppercase tracking-[0.2em] text-accent;
+  font-family: 'Cinzel', var(--fd);
 }
 @utility chip {
   @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 @utility seg {
-  @apply grid gap-1 rounded-xl bg-surface-2 p-1;
+  @apply grid gap-1 rounded-2xl p-1;
+  background: var(--c-surface-2);
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 @utility seg-item {
   @apply rounded-lg py-2 text-sm font-semibold text-muted transition;
 }
 @utility seg-item-active {
-  @apply bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)];
+  @apply text-ink;
+  background: var(--c-surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 4px 12px -4px rgba(50, 35, 10, 0.3);
 }
 @utility toggle {
   @apply relative h-5 w-9 shrink-0 rounded-full bg-line p-0.5 transition-colors;
@@ -245,7 +328,18 @@ input[type='checkbox'] { accent-color: var(--c-accent); }
   to { opacity: 1; }
 }
 
-.page { animation: rise 260ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.page { animation: page-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(8px); }
+  60% { filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+/* Las tarjetas suben desde el fondo del templo cuando entran en pantalla (la clase se quita al terminar) */
+main .reveal { transition: opacity 600ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: var(--rd, 0ms); }
+main .reveal:not(.in) { opacity: 0; transform: translateY(26px) scale(0.965); }
+/* Al tocar una tarjeta se hunde apenas, como vidrio presionado */
+button.card, a.card { transition: transform 180ms ease, box-shadow 180ms ease; }
+button.card:active, a.card:active { transform: scale(0.982); }
 .rise { animation: rise 320ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
 .pop { animation: pop 260ms ease-out; }
 .sheet-in { animation: sheet-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -253,6 +347,7 @@ input[type='checkbox'] { accent-color: var(--c-accent); }
 
 @media (prefers-reduced-motion: reduce) {
   .page, .rise, .pop, .sheet-in, .fade-in { animation: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
   * { transition-duration: 0.01ms !important; }
 }
 
@@ -390,4 +485,38 @@ input[type='checkbox'] { accent-color: var(--c-accent); }
 
 @media (prefers-reduced-motion: reduce) {
   .med-float, .ex-anim img + img, .day-done .dust span { animation: none !important; }
+}
+
+/* ---------- Estatua 3D ---------- */
+.statue3d-halo { position: absolute; inset: 8% 14% 12%; border-radius: 9999px; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255, 226, 160, 0.55), rgba(255, 214, 140, 0.18) 45%, transparent 70%); filter: blur(18px); }
+.dark .statue3d-halo { background: radial-gradient(ellipse at 50% 45%, rgba(255, 200, 110, 0.38), rgba(255, 190, 90, 0.12) 45%, transparent 70%); }
+.statue3d-base { position: absolute; left: 50%; bottom: 3%; width: 46%; height: 16px; translate: -50% 0; border-radius: 9999px; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(40, 26, 6, 0.38), transparent 70%); filter: blur(5px); }
+.dark .statue3d-base { background: radial-gradient(ellipse at center, rgba(255, 200, 120, 0.35), transparent 70%); }
+@keyframes statue3d-breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.7; } }
+.statue3d-loading { background: radial-gradient(ellipse 30% 40% at 50% 50%, rgba(255, 245, 225, 0.5), transparent 70%); animation: statue3d-breathe 1.6s ease-in-out infinite; }
+
+/* ---------- Piezas de oro ---------- */
+/* Barra de progreso: canal de vidrio y oro líquido con un brillo que la recorre */
+.gold-track { background: var(--c-surface-2); box-shadow: inset 0 1px 2px rgba(30, 20, 5, 0.18); }
+.gold-fill { position: relative; }
+.gold-fill.is-gold { background: linear-gradient(90deg, #a8782a 0%, #e2bd6a 55%, #f7e2a6 100%) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--c-accent-2) 70%, transparent); }
+.gold-fill.is-gold::after { content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.7) 50%, transparent 80%);
+  background-size: 220% 100%; animation: gold-sheen 3.2s ease-in-out infinite; mix-blend-mode: overlay; }
+@keyframes gold-sheen { 0% { background-position: 120% 0; } 60%, 100% { background-position: -120% 0; } }
+/* Casilla cumplida: moneda de oro con relieve */
+.coin-on { background: radial-gradient(circle at 32% 28%, #fff3cf 0%, #e8c477 32%, #b8893a 70%, #8a6222 100%) !important;
+  border-color: #c9a55c !important; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7), inset 0 -2px 3px rgba(90, 58, 10, 0.45), 0 3px 10px -2px rgba(168, 120, 42, 0.6); }
+.coin-on svg { filter: drop-shadow(0 1px 0 rgba(90, 58, 10, 0.5)); }
+/* Títulos de sección: la línea de oro termina en un rombo, como en un friso */
+.hairline.greek { gap: 9px; }
+.greek-d { width: 5px; height: 5px; flex-shrink: 0; rotate: 45deg; background: linear-gradient(135deg, #f3dc9c, #b8893a); box-shadow: 0 0 6px color-mix(in srgb, var(--c-accent-2) 70%, transparent); }
+@media (prefers-reduced-motion: reduce) { .gold-fill.is-gold::after { animation: none; } }
+
+/* Títulos de página como inscripción en un templo (con la tipografía por defecto; si elegís otra, se respeta) */
+:root[data-font='cormorant'] main h1, :root:not([data-font]) main h1 {
+  font-family: 'Cinzel', var(--fd); font-size-adjust: none; font-weight: 500; letter-spacing: 0.035em; line-height: 1.12;
 }

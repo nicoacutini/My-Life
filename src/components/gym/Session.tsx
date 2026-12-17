@@ -272,6 +272,7 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
 
   return (
     <div className="pb-20">
+      <div className="glass sticky top-[calc(0.5rem+var(--safe-top))] z-30 rounded-[1.6rem] p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="eyebrow">Entrenando</p>
@@ -289,6 +290,7 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
       </div>
       <div className="mt-3 h-1 overflow-hidden rounded-full bg-line">
         <div className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${all.length ? (doneCount / all.length) * 100 : 0}%` }} />
+      </div>
       </div>
 
       {stale(workout) && (
@@ -401,7 +403,7 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
     };
     let effN = 0;
     return (
-      <div id={`ex-${e.exId}`} className={`card scroll-mt-4 overflow-hidden transition-opacity ${(exDone || skipped) && !isOpen ? 'opacity-60' : ''} ${hold ? 'opacity-70' : ''}`}>
+      <div id={`ex-${e.exId}`} className={`card scroll-mt-36 overflow-hidden transition-opacity ${(exDone || skipped) && !isOpen ? 'opacity-60' : ''} ${hold ? 'opacity-70' : ''}`}>
         <button className="flex w-full items-center gap-3 p-3 text-left" onClick={() => setOpen(isOpen ? null : e.exId)} aria-expanded={isOpen}>
           <ExerciseImage refKey={e.ref} className="h-12 w-[72px] shrink-0 rounded-lg" />
           <span className="min-w-0 flex-1">

@@ -1,18 +1,14 @@
-import { Download, Dumbbell, Footprints, LineChart, ShieldAlert, Sparkles, Timer, Trophy, Volume2, WifiOff } from 'lucide-react';
+import { Gem, Landmark, LineChart, Sparkles, Timer } from 'lucide-react';
 import { Sheet } from './ui';
 
-export const APP_VERSION = '0.6';
+export const APP_VERSION = '0.7';
 
 const ITEMS = [
-  { icon: Dumbbell, title: 'Rutina con tu plan', text: 'Importá tu plan (Rutina → Importar plan) o pegá la rutina escrita. Cada ejercicio tiene su ficha con instrucciones y su ilustración de inicio y fin (69 ilustrados).' },
-  { icon: Timer, title: 'Entrenar serie por serie', text: 'Peso, repeticiones y RIR; descanso automático con lo que sigue y lo que hiciste la vez pasada; temporizador para isométricos; calentamiento de 10 minutos.' },
-  { icon: Volume2, title: 'Avisos en el gimnasio', text: 'La pantalla no se apaga y suena una campanita al terminar el descanso (se silencia desde la sesión).' },
-  { icon: Trophy, title: 'Récords y sugerencias', text: 'Se festeja cuando superás tu mejor marca, y te sugiere cuándo subir el peso.' },
-  { icon: ShieldAlert, title: '"Me dio dolor o adormecimiento"', text: 'Un toque deja el ejercicio en evaluación: sigue en el plan pero no cuenta hasta que lo revises.' },
-  { icon: LineChart, title: 'Progreso', text: 'Constancia de 12 semanas, volumen por músculo, cumplimiento, cargas por ejercicio, peso y cintura, y fotos de evolución.' },
-  { icon: Footprints, title: 'Pasos', text: 'Meta diaria en Hoy; al llegar se cumple el hábito.' },
-  { icon: WifiOff, title: 'Sin señal', text: 'Las imágenes de tu rutina quedan guardadas para verlas sin conexión.' },
-  { icon: Download, title: 'Respaldo', text: 'Exportá plan e historial en un archivo; se reimporta sin duplicar.' },
+  { icon: Landmark, title: 'Bienvenido al Olimpo', text: 'La app ahora vive en un templo de mármol renderizado en 3D: de día con el sol al fondo de la columnata, de noche con la luna y braseros de oro.' },
+  { icon: Sparkles, title: 'Tu estatua en 3D', text: 'En Hoy y en tu personaje: un busto de mármol real que girás con el dedo. Cuando avanzás le aparecen vetas de oro; si la descuidás, grietas.' },
+  { icon: Gem, title: 'Vidrio y oro', text: 'Tarjetas de vidrio esmerilado con profundidad, barras de oro líquido y hábitos que se cumplen como monedas.' },
+  { icon: Timer, title: 'En el gimnasio', text: 'El descanso muestra lo que hiciste la vez pasada; cardio y planchas por tiempo; 69 ejercicios ilustrados y fichas con instrucciones.' },
+  { icon: LineChart, title: 'Peso y cintura', text: 'En Rutina → Progreso, con la tendencia de las últimas semanas.' },
 ];
 
 /** Lo nuevo de esta versión: aparece una vez a quien ya usaba la app. */

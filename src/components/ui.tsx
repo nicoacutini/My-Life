@@ -16,8 +16,8 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
-      <div className="fade-in absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
-      <div className="sheet-in relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-line bg-surface p-5 pb-[calc(1.25rem+var(--safe-bottom))] shadow-2xl sm:rounded-3xl sm:border">
+      <div className="fade-in absolute inset-0 bg-[rgba(10,10,20,0.35)] backdrop-blur-[6px]" onClick={onClose} />
+      <div className="sheet-in glass-sheet relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[2rem] p-5 pb-[calc(1.25rem+var(--safe-bottom))] sm:rounded-[2rem]">
         <div className="relative mb-4 flex items-center justify-center">
           <h2 className="display px-10 text-xl">{title}</h2>
           <button onClick={onClose} className="absolute right-0 rounded-full p-2 text-muted hover:bg-surface-2" aria-label="Cerrar">
@@ -42,7 +42,7 @@ export function PageHeader({ title, subtitle, actions }: { title: ReactNode; sub
 
 export function Empty({ icon: Icon, title, hint }: { icon: LucideIcon; title: string; hint?: string }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-line px-6 py-8 text-center">
+    <div className="glass flex flex-col items-center gap-2 rounded-[1.6rem] px-6 py-8 text-center">
       <Icon size={22} strokeWidth={1.5} className="text-faint" />
       <p className="text-sm font-semibold">{title}</p>
       {hint && <p className="text-sm text-muted">{hint}</p>}
@@ -53,8 +53,8 @@ export function Empty({ icon: Icon, title, hint }: { icon: LucideIcon; title: st
 export function ProgressBar({ value, color = 'var(--c-accent)' }: { value: number; color?: string }) {
   const pct = Math.max(0, Math.min(100, Math.round(value)));
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
-      <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${pct}%`, backgroundColor: color }} />
+    <div className="gold-track h-1.5 w-full overflow-hidden rounded-full">
+      <div className={`gold-fill h-full rounded-full transition-[width] duration-700 ${color === 'var(--c-accent)' ? 'is-gold' : ''}`} style={{ width: `${pct}%`, backgroundColor: color }} />
     </div>
   );
 }
@@ -62,7 +62,7 @@ export function ProgressBar({ value, color = 'var(--c-accent)' }: { value: numbe
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-2 mt-7">
-      <h2 className="hairline eyebrow">{children}</h2>
+      <h2 className="hairline greek eyebrow"><span className="greek-d" aria-hidden="true" />{children}<span className="greek-d" aria-hidden="true" /></h2>
       {action && <div className="mt-1.5 flex justify-center">{action}</div>}
     </div>
   );
@@ -82,7 +82,7 @@ export function Checkbox({ checked, onChange, color = 'var(--c-accent)', label }
       }}
       aria-pressed={checked}
       aria-label={label}
-      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors ${pop ? 'pop' : ''}`}
+      className={`coin flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors ${checked ? 'coin-on' : ''} ${pop ? 'pop' : ''}`}
       style={{ borderColor: checked ? color : 'var(--c-faint)', backgroundColor: checked ? color : 'transparent' }}
     >
       {checked && (

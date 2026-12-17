@@ -2,6 +2,7 @@ import { Coins, Gift, Heart, Settings as SettingsIcon, Shield, ShoppingBag, Spar
 import { SHOP_ITEMS } from '../lib/shop';
 import { useState } from 'react';
 import { Statue } from '../components/Statue';
+import { Statue3D } from '../components/Statue3D';
 import { AreaIcon, Checkbox, PageHeader, SectionTitle, Sheet } from '../components/ui';
 import { formatShort, todayISO } from '../lib/dates';
 import { HP_MAX, LOOK_LABEL, heroLook, levelFor, pickOptions, suggestedRewards, todaySummary, xpIntoLevel } from '../lib/hero';
@@ -55,7 +56,11 @@ export function Hero() {
       />
 
       <div className="mt-4">
-        <Statue look={look} onTap={() => setTaps((t) => t + 1)} />
+        {state.settings.hero.figure === 'him' ? (
+          <Statue3D look={look} className="-mx-4 h-[min(100vw,440px)]" fallback={<Statue look={look} onTap={() => setTaps((t) => t + 1)} />} onTap={() => setTaps((t) => t + 1)} />
+        ) : (
+          <Statue look={look} onTap={() => setTaps((t) => t + 1)} />
+        )}
         <p className="display mt-3 min-h-5 text-sm italic text-muted">{taps > 0 ? tapLines[taps % tapLines.length] : ''}</p>
       </div>
 

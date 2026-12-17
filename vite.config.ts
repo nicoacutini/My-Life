@@ -26,8 +26,8 @@ export default defineConfig({
         start_url: base,
         scope: base,
         display: 'standalone',
-        background_color: '#f4f3f0',
-        theme_color: '#f4f3f0',
+        background_color: '#0b0d16',
+        theme_color: '#0b0d16',
         orientation: 'portrait',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -36,12 +36,12 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,woff2}'],
         // Fotos de ejercicios y videos 3D: se bajan cuando se usan y quedan guardados, no en la instalación.
-        globIgnores: ['**/art/gym/**', '**/art/ex/**', '**/art/areas3d/**'],
+        globIgnores: ['**/art/gym/**', '**/art/ex/**', '**/art/areas3d/**', '**/art/3d/**'],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => /\/art\/(gym|ex|areas3d)\//.test(url.pathname),
+            urlPattern: ({ url }) => /\/art\/(gym|ex|areas3d|3d)\//.test(url.pathname),
             handler: 'CacheFirst',
             options: { cacheName: 'art-extra', expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 180 }, rangeRequests: true },
           },

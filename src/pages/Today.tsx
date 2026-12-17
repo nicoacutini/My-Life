@@ -2,7 +2,7 @@ import { CalendarDays, CheckCircle2, ChevronDown, Flame, Pencil, Plus, Sprout, T
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { QuoteCard } from '../components/QuoteCard';
 import { WellbeingRow } from '../components/WellbeingRow';
-import { HeroCard } from '../components/HeroCard';
+import { HeroStage } from '../components/HeroStage';
 import { HeroRecap } from '../components/HeroRecap';
 import { GymCard } from '../components/GymCard';
 import { DayComplete } from '../components/DayComplete';
@@ -88,15 +88,15 @@ export function Today() {
 
   return (
     <div>
-      <p className="text-sm text-muted first-letter:uppercase">{formatLong(today)}</p>
+      <p className="on-scene text-sm text-muted first-letter:uppercase">{formatLong(today)}</p>
       <h1 className="text-3xl">
         {greeting}{state.settings.name ? `, ${state.settings.name}` : ''}.
       </h1>
-      <p className="mt-1.5 text-sm text-muted">{summary}</p>
+      <p className="on-scene mt-1.5 text-sm text-muted">{summary}</p>
+      {modules.hero && <HeroStage />}
       {modules.quotes && <QuoteCard date={today} />}
       {/* El entrenamiento del día va primero cuando hay algo para hacer hoy. */}
       {modules.gym && gymFirst && <GymCard />}
-      {modules.hero && <HeroCard />}
       {modules.hero && <HeroRecap />}
       {modules.gym && !gymFirst && <GymCard />}
       {party && <DayComplete name={state.settings.name} onClose={() => setParty(false)} />}
