@@ -5,6 +5,7 @@ import { EXERCISE_INFO } from '../../data/exerciseInfo';
 import { burst, haptic } from '../../lib/celebrate';
 import { bestsBefore, effective, entriesOf, exerciseHistory, fmtClock, fmtRest, kindOf, parseTarget, recordsOf, sideLabel } from '../../lib/gym';
 import { uid } from '../../lib/id';
+import { useWakeLock } from '../../lib/wakeLock';
 import { useStore } from '../../store';
 import type { RoutineDay, RoutineExercise, Workout, WorkoutEntry, WorkoutSet } from '../../types';
 import { useConfirm } from '../Confirm';
@@ -24,6 +25,8 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
   const [rest, setRest] = useState<Rest | null>(null);
   const restFired = useRef(false);
   const celebrated = useRef(new Set<string>());
+  // En el gimnasio la pantalla no se apaga mientras entrenás.
+  useWakeLock(true);
   const [open, setOpen] = useState<string | null>(() => entries.find((e) => !planEx(e.exId)?.hold && e.status !== 'replaced' && !(workout.sets[e.exId] ?? []).filter((s) => !s.warmup).every((s) => s.done))?.exId ?? null);
   const [unlocked, setUnlocked] = useState<Set<string>>(new Set());
   const [swap, setSwap] = useState<WorkoutEntry | 'add' | null>(null);
