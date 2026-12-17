@@ -427,6 +427,8 @@ export interface Settings {
   reminders: Reminders;
   google: GoogleConnection;
   hero: HeroSettings;
+  /** Campanita al terminar el descanso y en récords (Rutina). Por defecto, sí. */
+  sound?: boolean;
   /** Ayudanos a ayudarte: propuestas y lo que te interesa de lo que viene. */
   community: { proposals: Proposal[]; interests: string[] };
 }

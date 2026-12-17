@@ -1,4 +1,4 @@
-import { ChevronDown, Flame, Pause, Play, Plus, Repeat2, ShieldAlert, SkipForward, Timer, X } from 'lucide-react';
+import { ChevronDown, Flame, Pause, Play, Plus, Repeat2, ShieldAlert, SkipForward, Timer, Volume2, VolumeX, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { exerciseByKey } from '../../data/exercises';
 import { EXERCISE_INFO } from '../../data/exerciseInfo';
@@ -6,6 +6,7 @@ import { burst, haptic } from '../../lib/celebrate';
 import { bestsBefore, effective, entriesOf, exerciseHistory, fmtClock, fmtRest, kindOf, parseTarget, recordsOf, sideLabel } from '../../lib/gym';
 import { uid } from '../../lib/id';
 import { useWakeLock } from '../../lib/wakeLock';
+import { chime, setSoundEnabled } from '../../lib/sound';
 import { useStore } from '../../store';
 import type { RoutineDay, RoutineExercise, Workout, WorkoutEntry, WorkoutSet } from '../../types';
 import { useConfirm } from '../Confirm';
@@ -27,6 +28,8 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
   const celebrated = useRef(new Set<string>());
   // En el gimnasio la pantalla no se apaga mientras entrenás.
   useWakeLock(true);
+  const soundOn = state.settings.sound !== false;
+  useEffect(() => setSoundEnabled(soundOn), [soundOn]);
   const [open, setOpen] = useState<string | null>(() => entries.find((e) => !planEx(e.exId)?.hold && e.status !== 'replaced' && !(workout.sets[e.exId] ?? []).filter((s) => !s.warmup).every((s) => s.done))?.exId ?? null);
   const [unlocked, setUnlocked] = useState<Set<string>>(new Set());
   const [swap, setSwap] = useState<WorkoutEntry | 'add' | null>(null);
@@ -52,6 +55,7 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
     if (rest && restLeft <= 0 && !restFired.current) {
       restFired.current = true;
       haptic([90, 60, 90]);
+      chime('rest');
       setRest(null);
     }
   }, [rest, restLeft]);
@@ -91,6 +95,7 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
       rec.forEach((t) => celebrated.current.add(e.exId + t.split(':')[0]));
       burst(el, 30);
       haptic([40, 40, 40, 40, 120]);
+      chime('record');
       setHint(`Récord · ${rec[0]}`);
       setTimeout(() => setHint(null), 3200);
     } else burst(el, 14);
@@ -185,7 +190,12 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
             {fmtClock(elapsed)} · {doneCount}/{all.length} series efectivas
           </p>
         </div>
-        <button className="btn-primary shrink-0 px-4" onClick={finish}>Terminar</button>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button className="rounded-full p-2 text-muted" onClick={() => dispatch({ type: 'SETTINGS', patch: { sound: !soundOn } })} aria-label={soundOn ? 'Silenciar avisos' : 'Activar sonido de avisos'} aria-pressed={soundOn}>
+            {soundOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          </button>
+          <button className="btn-primary px-4" onClick={finish}>Terminar</button>
+        </div>
       </div>
       <div className="mt-3 h-1 overflow-hidden rounded-full bg-line">
         <div className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${all.length ? (doneCount / all.length) * 100 : 0}%` }} />
@@ -405,6 +415,7 @@ function Warmup({ day, done, onDone }: { day: RoutineDay; done: boolean; onDone:
   useEffect(() => {
     if (end && left <= 0) {
       haptic([90, 60, 90, 60, 120]);
+      chime('done');
       setEnd(null);
       onDone(true);
       setOpen(false);
@@ -455,8 +466,8 @@ function IsoTimer({ value, target, onChange, onDone }: { value?: number; target:
   const sec = start ? Math.floor((now - start) / 1000) : undefined;
   useEffect(() => {
     if (sec === undefined) return;
-    if (target.min && sec >= target.min && !buzzed.current.min) { buzzed.current.min = true; haptic([60, 40, 60]); }
-    if (target.max && target.max !== target.min && sec >= target.max && !buzzed.current.max) { buzzed.current.max = true; haptic([120]); }
+    if (target.min && sec >= target.min && !buzzed.current.min) { buzzed.current.min = true; haptic([60, 40, 60]); chime('target'); }
+    if (target.max && target.max !== target.min && sec >= target.max && !buzzed.current.max) { buzzed.current.max = true; haptic([120]); chime('done'); }
   }, [sec, target.min, target.max]);
   if (start) {
     const reached = target.min ? (sec ?? 0) >= target.min : false;
