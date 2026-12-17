@@ -91,7 +91,18 @@ export function LineChart({ points, unit, height = 150, label }: { points: Point
           <text x={x(0)} y={H - 6} fontSize="9.5" fill="var(--c-muted)" textAnchor={points.length === 1 ? 'middle' : 'start'}>{points[0].label}</text>
           {points.length > 1 && <text x={x(last)} y={H - 6} fontSize="9.5" fill="var(--c-muted)" textAnchor="end">{points[last].label}</text>}
           {hover === null && (
-            <text x={Math.min(x(last), W - pad.r) - 6} y={y(points[last].value) - 9} fontSize="11" fontWeight={600} fill="var(--c-ink)" textAnchor="end">
+            <text
+              x={Math.min(x(last), W - pad.r) - 6}
+              // Si la línea baja hacia el último punto, la etiqueta va debajo para no taparla.
+              y={last > 0 && points[last - 1].value > points[last].value && y(points[last].value) + 18 < H - pad.b ? y(points[last].value) + 17 : y(points[last].value) - 9}
+              fontSize="11"
+              fontWeight={600}
+              fill="var(--c-ink)"
+              stroke="var(--c-surface)"
+              strokeWidth={3}
+              paintOrder="stroke"
+              textAnchor="end"
+            >
               {fmt(points[last].value)} {unit}
             </text>
           )}
