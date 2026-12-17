@@ -34,7 +34,9 @@ export function DayForm({ initial, suggestedName, excluded = [], onSave, onDelet
     } else {
       const time = info?.kind === 'time';
       const compound = info?.compound;
-      setExs([...exs, { id: uid(), ref: def?.key, name: def?.name ?? custom ?? 'Ejercicio', sets: time ? 3 : 3, reps: time ? '30 s' : compound ? '8-12' : '12-15', rest: compound ? 120 : 60, restMax: compound ? 180 : 90, kind: info?.kind }]);
+      // Cardio por tiempo: un bloque de 20 min; isométricos: 3 × 30 s.
+      const cardio = time && def?.group === 'Cardio';
+      setExs([...exs, { id: uid(), ref: def?.key, name: def?.name ?? custom ?? 'Ejercicio', sets: cardio ? 1 : 3, reps: cardio ? '20 min' : time ? '30 s' : compound ? '8-12' : '12-15', rest: compound ? 120 : 60, restMax: compound ? 180 : 90, kind: info?.kind }]);
     }
     setPicking(null);
   };
