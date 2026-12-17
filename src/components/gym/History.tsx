@@ -30,7 +30,7 @@ export function HistoryList() {
         const sets = entries.reduce((a, e) => a + effective(w.sets[e.exId]).length, 0);
         const vol = workoutVolume(w);
         const pend = pendingCount(w, day);
-        const mins = w.source === 'import' ? null : Math.max(1, Math.round((Date.parse(w.finishedAt!) - Date.parse(w.startedAt)) / 60000));
+        const mins = w.source === 'import' || w.durationUnknown ? null : Math.max(1, Math.round((Date.parse(w.finishedAt!) - Date.parse(w.startedAt)) / 60000));
         return (
           <li key={w.id} className="rise" style={{ '--i': i } as React.CSSProperties}>
             <button className="card flex w-full items-center gap-3 p-3 text-left" onClick={() => navigate({ page: 'gym', tab: 'historial', id: w.id })}>
@@ -76,7 +76,7 @@ export function WorkoutEditor({ id }: { id: string }) {
       <h1 className="text-3xl">{w.dayName}</h1>
       {w.note && <p className="mt-1 text-sm text-ink/80">{w.note}</p>}
       <p className="mt-1 text-xs text-muted">
-        {w.source === 'import' ? 'Cargado desde tu registro: la hora y la duración no se conocen.' : `De ${new Date(w.startedAt).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })} a ${new Date(w.finishedAt!).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}.`}
+        {w.source === 'import' ? 'Cargado desde tu registro: la hora y la duración no se conocen.' : w.durationUnknown ? 'Se cerró después: la duración no se registró.' : `De ${new Date(w.startedAt).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })} a ${new Date(w.finishedAt!).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}.`}
       </p>
       {pend > 0 && (
         <p className="mt-3 flex items-start gap-2 rounded-2xl bg-warn-soft/70 px-3 py-2.5 text-sm">

@@ -1,5 +1,5 @@
 import { ChevronDown, Flame, Pause, Play, Plus, Repeat2, ShieldAlert, SkipForward, Timer, Volume2, VolumeX, X } from 'lucide-react';
-import { formatShort } from '../../lib/dates';
+import { formatShort, todayISO } from '../../lib/dates';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { exerciseByKey } from '../../data/exercises';
 import { EXERCISE_INFO } from '../../data/exerciseInfo';
@@ -201,8 +201,10 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
     // Estado final de cada ejercicio: hecho si tiene alguna serie, si no, salteado (los reemplazados quedan como tales).
     const finalEntries = entries.map((e) => (e.status === 'replaced' ? e : { ...e, status: effective(workout.sets[e.exId]).length ? ('done' as const) : ('skipped' as const) }));
     const pending = finalEntries.some((e) => e.status === 'done' && effective(workout.sets[e.exId]).some((s) => (kindOf(e) === 'time' ? s.seconds === undefined : s.reps === undefined)));
-    save({ ...workout, entries: finalEntries, pendingDetails: pending || undefined });
-    const end = new Date().toISOString();
+    // Si quedó abierto de otro día, la duración real no se conoce: no se inventa.
+    const late = workout.date < todayISO();
+    save({ ...workout, entries: finalEntries, pendingDetails: pending || undefined, ...(late ? { durationUnknown: true } : {}) });
+    const end = late ? `${workout.date}T23:59:00` : new Date().toISOString();
     dispatch({ type: 'GYM_WORKOUT_FINISH', id: workout.id, finishedAt: end });
     if (onFinished) onFinished(workout.id);
     else notify(`Entrenamiento guardado.${pending ? ' Quedan datos para completar en Historial.' : ' Tu estatua lo siente.'}`);
@@ -244,6 +246,17 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
       <div className="mt-3 h-1 overflow-hidden rounded-full bg-line">
         <div className="h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${all.length ? (doneCount / all.length) * 100 : 0}%` }} />
       </div>
+
+      {workout.date < todayISO() && (
+        // Quedó abierto de otro día (por ejemplo, se cerró la app sin terminar).
+        <div className="mt-4 rounded-2xl bg-warn-soft/70 p-3 text-left text-sm">
+          <p>Este entrenamiento quedó abierto desde el {formatShort(workout.date)}.</p>
+          <div className="mt-2 flex gap-2">
+            <button className="btn-ghost flex-1 py-2 text-xs" onClick={async () => { if (await ask('¿Descartar este entrenamiento sin guardar?', { ok: 'Descartar', danger: true })) dispatch({ type: 'GYM_WORKOUT_DELETE', id: workout.id }); }}>Descartar</button>
+            <button className="btn-primary flex-1 py-2 text-xs" onClick={finish}>Terminarlo con lo registrado</button>
+          </div>
+        </div>
+      )}
 
       {day?.warmup && <Warmup day={day} done={!!workout.warmupDone} onDone={(v) => save({ ...workout, warmupDone: v })} />}
 

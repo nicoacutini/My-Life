@@ -250,6 +250,8 @@ export interface Workout {
   source?: 'app' | 'import';
   /** Faltan datos (cargas, repeticiones o series) por completar. */
   pendingDetails?: boolean;
+  /** Se cerró después (quedó abierto de otro día): la duración real no se conoce. */
+  durationUnknown?: boolean;
   warmupDone?: boolean;
   note?: string;
 }

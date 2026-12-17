@@ -44,7 +44,7 @@ export function WorkoutSummary({ id, onClose }: { id: string; onClose: () => voi
         <h2 className="display mt-2 text-4xl leading-tight">{w.dayName}</h2>
         <div className="mx-auto mt-4 h-px w-12 bg-accent/70" />
         <div className="mt-5 grid grid-cols-3 gap-2">
-          <div><p className="text-2xl font-semibold">{mins}′</p><p className="text-[11px] text-muted">duración</p></div>
+          <div><p className="text-2xl font-semibold">{w.durationUnknown ? '—' : `${mins}′`}</p><p className="text-[11px] text-muted">duración</p></div>
           <div><p className="text-2xl font-semibold">{sets}</p><p className="text-[11px] text-muted">{sets === 1 ? 'serie efectiva' : 'series efectivas'}</p></div>
           <div><p className="text-2xl font-semibold">{vol ? fmtKg(vol).replace(' kg', '') : '—'}</p><p className="text-[11px] text-muted">{vol ? 'kg de volumen' : 'volumen'}</p></div>
         </div>
@@ -67,7 +67,7 @@ export function WorkoutSummary({ id, onClose }: { id: string; onClose: () => voi
           className="mx-auto mt-5 flex items-center gap-1.5 text-sm text-accent"
           onClick={async () => {
             const text = [
-              `${w.dayName} · ${mins} min · ${sets} ${sets === 1 ? 'serie' : 'series'}${vol ? ` · ${fmtKg(vol)}` : ''}`,
+              `${w.dayName}${w.durationUnknown ? '' : ` · ${mins} min`} · ${sets} ${sets === 1 ? 'serie' : 'series'}${vol ? ` · ${fmtKg(vol)}` : ''}`,
               ...records.map((r) => `🏆 ${r.name}: ${r.text}`),
               'Con My Life.',
             ].join('\n');
