@@ -106,7 +106,7 @@ def floor_rail(a, b, w=0.07):
 # Pecho
 # =====================================================================
 
-@spec('press-inclinado-mancuernas', az=62, el=16)
+@spec('press-inclinado-mancuernas', az=70, el=14)
 def press_inclinado_mancuernas(f):
     ang = 38
     a = math.radians(ang)
@@ -122,7 +122,7 @@ def press_inclinado_mancuernas(f):
             h = S + V(sg * 0.22, 0.04, 0.11)
             p.arm(s, h, pole=V(sg * 0.6, 0, -1))
         else:
-            h = S + V(-sg * 0.02, 0.10, 0.54)
+            h = S + V(sg * 0.02, 0.10, 0.54)
             p.arm(s, h, pole=V(sg * 0.6, 0, -0.6))
         hands[s] = h
         p.leg(s, V(sg * 0.24, 0.64, 0.08), pole=V(sg * 0.25, 0.3, 1))
@@ -147,7 +147,7 @@ def machine_seat_back(p, seat_z):
     return back_pad(p, lo=-0.06, hi=0.66, width=0.40)
 
 
-@spec('press-pecho-maquina', az=62, el=12)
+@spec('press-pecho-maquina', az=68, el=12)
 def press_pecho_maquina(f):
     seat_z = 0.50
     p = seated_pose(seat_z)
@@ -163,27 +163,27 @@ def press_pecho_maquina(f):
 
     def equipment():
         bc = machine_seat_back(p, seat_z)
-        by = bc.y - 0.16
-        for sg in (1, -1):
-            eq.rod((sg * 0.56, by, 0), (sg * 0.56, by, 1.86), 0.04)
-            eq.box((sg * 0.56, by, 0.02), (0.12, 0.8, 0.04))
-        eq.rod((-0.56, by, 1.86), (0.56, by, 1.86), 0.04)
-        eq.rod((-0.56, by, 0.92), (0.56, by, 0.92), 0.03)
-        eq.rod((0, bc.y - 0.03, 0.92), (0, by, 0.92), 0.03)
-        eq.box((0, by - 0.22, 0.95), (0.42, 0.2, 1.7), 'frame', (0, 0, 0), 0.02)
+        by = bc.y - 0.14
+        hz = hands['r'].z
+        # Torre trasera con el bloque de pesas y el travesaño de los pivotes.
+        eq.box((0, by - 0.16, 0.8), (0.40, 0.18, 1.6), 'frame', (0, 0, 0), 0.02)
+        eq.rod((0, bc.y - 0.03, 0.9), (0, by - 0.07, 0.9), 0.03)
+        eq.rod((-0.56, by, hz), (0.56, by, hz), 0.035)
+        eq.rod((0, by, hz), (0, by - 0.07, hz), 0.035)
+        floor_rail((0, by - 0.16, 0), (0, bc.y + 0.5, 0), 0.09)
         for s, sg in sides():
             h = hands[s]
-            piv = V(sg * 0.56, by + 0.07, 1.78)
-            top = V(h.x, h.y, h.z + 0.09)
-            J = V(h.x + sg * 0.08, h.y, h.z + 0.09)
-            eq.ball(piv, 0.05, 'gold')
+            piv = V(sg * 0.56, by, hz)
+            eq.rod(piv - V(0, 0, 0.08), piv + V(0, 0, 0.08), 0.045)
+            eq.ball(piv + V(0, 0, 0.09), 0.04, 'gold')
+            J = V(h.x + sg * 0.08, h.y, hz)
             eq.rod(piv, J, 0.032)
-            eq.rod(J, top, 0.022)
-            eq.rod(V(h.x, h.y, h.z - 0.08), top, 0.019, 'pad')
+            eq.rod(J, V(h.x, h.y, hz), 0.022)
+            eq.rod(V(h.x, h.y, hz - 0.08), V(h.x, h.y, hz + 0.08), 0.019, 'pad')
     return p, equipment
 
 
-@spec('pec-deck', az=28, el=12)
+@spec('pec-deck', az=32, el=14)
 def pec_deck(f):
     seat_z = 0.50
     p = seated_pose(seat_z)
@@ -203,7 +203,7 @@ def pec_deck(f):
         by = bc.y - 0.12
         top_z = 1.72
         eq.rod((0, by, 0), (0, by, top_z + 0.06), 0.05)
-        eq.box((0, by, 0.02), (0.5, 0.5, 0.04))
+        floor_rail((0, by - 0.1, 0), (0, p.pelvis.y + 0.1, 0), 0.12)
         eq.rod((0, bc.y - 0.03, 0.9), (0, by, 0.9), 0.03)
         S_y = p.j['sh_r'].y
         piv_y = S_y - 0.06
@@ -252,7 +252,7 @@ def lateral_polea_unilateral(f):
 # Tríceps / pecho bajo
 # =====================================================================
 
-@spec('fondos', az=62, el=8)
+@spec('fondos', az=62, el=12)
 def fondos(f):
     hz = 1.27
     if f == 0:
@@ -274,7 +274,7 @@ def fondos(f):
     return p, equipment
 
 
-@spec('press-frances', az=68, el=20)
+@spec('press-frances', az=104, el=28)
 def press_frances(f):
     p = Pose(pelvis=(0, 0.28, 0.55), up=(0, -1, 0), fwd=(0, 0, 1), head_dir=(0, -1, 0.15))
     hands = {}

@@ -1,4 +1,5 @@
 import { EXERCISE_INFO } from '../data/exerciseInfo';
+import { ILLUSTRATED_KEYS } from '../data/illustrated';
 
 // Arte de la marca: esculturas de mármol con vetas de oro, flotando en un estudio blanco infinito.
 // El torso es la imagen de marca; cada área tiene su propio fragmento como medallón.
@@ -46,7 +47,7 @@ export function areaLoop(image?: string): { webm: string; mp4: string; poster: s
 }
 
 /** Ejercicios con ilustración propia (maniquí de mármol, Blender). El resto usa la foto de free-exercise-db. */
-export const ILLUSTRATED = new Set<string>([]);
+export const ILLUSTRATED = new Set<string>(ILLUSTRATED_KEYS);
 
 export interface ExerciseArt {
   frames: [string, string];

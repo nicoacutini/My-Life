@@ -7,3 +7,8 @@ dist-cloudtest
 .env
 .env.local
 .env.*.local
+
+# Blender / Python
+__pycache__/
+*.pyc
+scripts/blender/maniqui/out/
