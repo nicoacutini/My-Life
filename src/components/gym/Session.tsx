@@ -288,6 +288,11 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
         <Plus size={14} /> Agregar ejercicio
       </button>
 
+      <label className="mt-4 block text-left">
+        <span className="label">Nota del entrenamiento (opcional)</span>
+        <textarea className="input text-left" rows={2} placeholder="Cómo te sentiste, energía, molestias…" value={workout.note ?? ''} onChange={(ev) => save({ ...workout, note: ev.target.value || undefined })} />
+      </label>
+
       {hint && (
         <div className="pointer-events-none fixed inset-x-0 top-[calc(1rem+var(--safe-top))] z-50 flex justify-center px-4">
           <p className="sheet-in rounded-full bg-ink px-4 py-2 text-sm text-surface shadow-lg">{hint}</p>

@@ -74,7 +74,7 @@ export function WorkoutEditor({ id }: { id: string }) {
       <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => navigate({ page: 'gym', tab: 'historial' })}><ArrowLeft size={14} /> Historial</button>
       <p className="eyebrow mt-4 first-letter:uppercase">{formatLong(w.date)}</p>
       <h1 className="text-3xl">{w.dayName}</h1>
-      {w.note && <p className="mt-1 text-sm text-ink/80">{w.note}</p>}
+      <textarea className="input mt-2 text-left text-sm" rows={2} placeholder="Nota del entrenamiento" aria-label="Nota del entrenamiento" value={w.note ?? ''} onChange={(ev) => dispatch({ type: 'GYM_WORKOUT_SAVE', workout: { ...w, note: ev.target.value || undefined } })} />
       <p className="mt-1 text-xs text-muted">
         {w.source === 'import' ? 'Cargado desde tu registro: la hora y la duración no se conocen.' : w.durationUnknown ? 'Se cerró después: la duración no se registró.' : `De ${new Date(w.startedAt).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })} a ${new Date(w.finishedAt!).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}.`}
       </p>
