@@ -203,3 +203,59 @@ function DataTable({ rows, unit }: { rows: Point[]; unit: string }) {
     </table>
   );
 }
+
+/** Constancia: una celda por día (filas = días de la semana, columnas = semanas). Un tono, de claro a intenso. */
+export function Heatmap({ weeks, label }: { weeks: Array<Array<{ date: string; level: 0 | 1 | 2 | 3; note: string } | null>>; label: string }) {
+  const [hover, setHover] = useState<{ note: string; date: string } | null>(null);
+  const [table, setTable] = useState(false);
+  const rows = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  const fill = ['var(--c-line)', 'var(--c-heat-1)', 'var(--c-heat-2)', 'var(--c-heat-3)'];
+  const days = weeks.flat().filter((d): d is NonNullable<typeof d> => !!d);
+  return (
+    <figure className="m-0">
+      <div className="flex gap-2" role="img" aria-label={`${label}: ${days.filter((d) => d.level).length} días entrenados en ${weeks.length} semanas`}>
+        <div className="grid grid-rows-7 gap-[3px] pt-[1px] text-[9px] leading-[16px] text-muted">
+          {rows.map((r) => <span key={r} className="h-4">{r}</span>)}
+        </div>
+        <div className="flex flex-1 justify-between gap-[3px]" onPointerLeave={() => setHover(null)}>
+          {weeks.map((w, i) => (
+            <div key={i} className="grid grid-rows-7 gap-[3px]">
+              {w.map((d, j) =>
+                d ? (
+                  <span
+                    key={j}
+                    className="block h-4 w-4 rounded-[4px] outline-offset-1"
+                    style={{ background: fill[d.level], outline: hover?.date === d.date ? '2px solid var(--c-ink)' : undefined }}
+                    onPointerEnter={() => setHover(d)}
+                    onPointerDown={() => setHover(d)}
+                  />
+                ) : (
+                  <span key={j} className="block h-4 w-4" />
+                ),
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-2 flex items-center justify-between text-[11px] text-muted">
+        <span>{hover ? <><span className="font-semibold text-ink">{hover.note}</span> · {hover.date}</> : 'Tocá un día para ver el detalle'}</span>
+        <span className="flex items-center gap-1">
+          Menos {fill.map((f, i) => <span key={i} className="inline-block h-2.5 w-2.5 rounded-[3px]" style={{ background: f }} />)} Más
+        </span>
+      </div>
+      <TableToggle open={table} onToggle={() => setTable(!table)} />
+      {table && (
+        <table className="mt-2 w-full text-left text-xs">
+          <tbody className="divide-y divide-line">
+            {days.filter((d) => d.level).reverse().map((d) => (
+              <tr key={d.date}>
+                <td className="py-1.5 text-muted">{d.date}</td>
+                <td className="py-1.5 text-right">{d.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </figure>
+  );
+}

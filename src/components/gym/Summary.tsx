@@ -1,5 +1,5 @@
-import { CircleAlert, Trophy } from 'lucide-react';
-import { useEffect } from 'react';
+import { CircleAlert, Share2, Trophy } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { haptic } from '../../lib/celebrate';
 import { effective, entriesOf, fmtKg, pendingCount, workoutRecords, workoutVolume } from '../../lib/gym';
@@ -9,6 +9,7 @@ import { useStore } from '../../store';
 /** Cierre del entrenamiento: duración, series, volumen y récords. */
 export function WorkoutSummary({ id, onClose }: { id: string; onClose: () => void }) {
   const { state } = useStore();
+  const [copied, setCopied] = useState(false);
   const w = state.gym.workouts.find((x) => x.id === id);
   useEffect(() => {
     haptic([30, 50, 30, 50, 80]);
@@ -53,7 +54,28 @@ export function WorkoutSummary({ id, onClose }: { id: string; onClose: () => voi
           <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-warn"><CircleAlert size={13} /> {pend} {pend === 1 ? 'dato quedó' : 'datos quedaron'} sin completar: lo podés cargar desde Historial.</p>
         )}
         <p className="mt-4 text-sm text-ink/80">Tu estatua lo siente: el hábito "Entrenar" quedó cumplido.</p>
-        <div className="mt-6 flex gap-2">
+        <button
+          className="mx-auto mt-5 flex items-center gap-1.5 text-sm text-accent"
+          onClick={async () => {
+            const text = [
+              `${w.dayName} · ${mins} min · ${sets} ${sets === 1 ? 'serie' : 'series'}${vol ? ` · ${fmtKg(vol)}` : ''}`,
+              ...records.map((r) => `🏆 ${r.name}: ${r.text}`),
+              'Con My Life.',
+            ].join('\n');
+            try {
+              if (navigator.share) await navigator.share({ text });
+              else {
+                await navigator.clipboard.writeText(text);
+                setCopied(true);
+              }
+            } catch {
+              /* compartir cancelado */
+            }
+          }}
+        >
+          <Share2 size={15} /> {copied ? 'Copiado' : 'Compartir'}
+        </button>
+        <div className="mt-5 flex gap-2">
           <button className="btn-ghost flex-1 py-3" onClick={() => { onClose(); navigate({ page: 'gym', tab: 'historial', id: w.id }); }}>Ver detalle</button>
           <button className="btn-primary flex-1 py-3" onClick={onClose}>Listo</button>
         </div>

@@ -2,11 +2,11 @@ import { Check, ChevronRight, Minus } from 'lucide-react';
 import { useState } from 'react';
 import { exerciseByKey } from '../../data/exercises';
 import { addDays, formatMonth, formatShort, monthKey, shiftMonth, todayISO, weekDates } from '../../lib/dates';
-import { effectiveSetCount, exerciseHistory, fmtKg, groupSets, MUSCLE_GROUPS, muscleSets, weekCompliance, weekVolume, WEEKDAY_LONG } from '../../lib/gym';
+import { effective, effectiveSetCount, exerciseHistory, fmtKg, groupSets, MUSCLE_GROUPS, muscleSets, weekCompliance, weekVolume, WEEKDAY_LONG } from '../../lib/gym';
 import { navigate } from '../../lib/router';
 import { stepsMet } from '../../lib/trainingImport';
 import { useStore } from '../../store';
-import { BarList, ColumnChart } from './Charts';
+import { BarList, ColumnChart, Heatmap } from './Charts';
 import { Photos, StepsChart } from './Tracking';
 
 export function Progress() {
@@ -22,6 +22,18 @@ export function Progress() {
   const groups = groupSets(byMuscle);
   const [detail, setDetail] = useState(false);
   const goalMuscles = ['pecho superior', 'deltoides lateral', 'deltoides posterior'];
+
+  // Mapa de constancia: 12 semanas, de lunes a domingo.
+  const heat = Array.from({ length: 12 }, (_, i) => weekDates(addDays(today, -7 * (11 - i)), 1)).map((w) =>
+    w.map((date) => {
+      if (date > today) return null;
+      const ws = gym.workouts.filter((x) => x.finishedAt && x.date === date);
+      if (!ws.length) return { date: formatShort(date), level: 0 as const, note: 'Sin entrenamiento' };
+      const n = ws.reduce((a, x) => a + Object.values(x.sets).reduce((b, ss) => b + effective(ss).length, 0), 0);
+      const level = (n >= 20 ? 3 : n >= 10 ? 2 : 1) as 1 | 2 | 3;
+      return { date: formatShort(date), level, note: n ? `${ws.map((x) => x.dayName).join(' + ')} · ${n} series` : `${ws.map((x) => x.dayName).join(' + ')} · series pendientes` };
+    }),
+  );
 
   // Últimas 8 semanas.
   const weeks = Array.from({ length: 8 }, (_, i) => weekDates(addDays(today, -7 * (7 - i)), ws));
@@ -80,6 +92,13 @@ export function Progress() {
           <Stat label="Volumen" value={weekVolume(gym, wc.dates) ? fmtKg(weekVolume(gym, wc.dates)) : '—'} />
           <Stat label="Días con pasos" value={`${wc.dates.filter((d) => stepsMet(gym.steps?.[d], gym.stepsGoal)).length}/7`} />
         </div>
+      </div>
+
+      {/* Constancia */}
+      <h2 className="mt-6 text-xl">Constancia</h2>
+      <p className="text-xs text-muted">Últimas 12 semanas. Más intenso = más series efectivas ese día.</p>
+      <div className="card mt-2 p-4">
+        <Heatmap label="Días entrenados" weeks={heat} />
       </div>
 
       {/* Volumen por grupo muscular */}
