@@ -150,8 +150,11 @@ src/
 
 ## Roadmap
 
-1. **Entrar con Google y Apple**, además de email y contraseña.
-2. **Recordatorios garantizados** con la app cerrada (Web Push con servidor, o nativos con Capacitor).
-3. **App nativa**: envolver con Capacitor para publicar en Play Store / App Store reutilizando este mismo código.
-4. **Métricas propias por área** (peso, ahorro, horas de estudio) con gráficos.
-5. **Asistente**: sugerir hábitos y metas según la rueda de la vida y las revisiones.
+1. **Activar las cuentas** (Supabase): hoy la app guarda todo en el teléfono. Con cuentas, el progreso se sincroniza entre dispositivos y no depende del respaldo manual.
+2. **Ilustraciones para todo el catálogo**: los ejercicios del plan ya tienen su maniquí; faltan los menos usados (hoy con foto en blanco y negro). Mejorar el contraste del maniquí sobre el fondo blanco (material o luz de contorno).
+3. **Pasos automáticos**: una PWA no puede leer el contador del teléfono; con la app nativa (Capacitor) se pueden leer de Apple Salud o Google Fit.
+4. **Entrar con Google y Apple**, además de email y contraseña.
+5. **Recordatorios garantizados** con la app cerrada (Web Push con servidor, o nativos con Capacitor).
+6. **App nativa**: envolver con Capacitor para publicar en Play Store / App Store reutilizando este mismo código.
+7. **Métricas propias por área** (peso, ahorro, horas de estudio) con gráficos.
+8. **Asistente**: sugerir hábitos, metas y ajustes de la rutina según el historial.
