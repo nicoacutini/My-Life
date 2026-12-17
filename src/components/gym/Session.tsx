@@ -16,7 +16,7 @@ import { ExerciseImage } from './ExerciseImage';
 import { NumberField } from './NumberField';
 import { ExercisePicker } from './DayForm';
 
-type Rest = { until: number; min: number; max?: number; label: string; next?: string };
+type Rest = { until: number; min: number; max?: number; label: string; next?: string; prev?: string };
 
 export function Session({ workout, day, onFinished }: { workout: Workout; day?: RoutineDay; onFinished?: (id: string) => void }) {
   const { state, dispatch } = useStore();
@@ -98,10 +98,21 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
     return mates.find((e) => (workout.sets[e.exId] ?? []).some((x) => !x.warmup && !x.done)) ?? mates[0];
   };
 
-  const startRest = (min: number, max: number | undefined, label: string, next?: string) => {
+  const startRest = (min: number, max: number | undefined, label: string, next?: string, prev?: string) => {
     if (!min) return;
     restFired.current = false;
-    setRest({ until: Date.now() + min * 1000, min, max, label, next });
+    setRest({ until: Date.now() + min * 1000, min, max, label, next, prev });
+  };
+
+  /** Lo que hiciste la vez pasada en esa serie (dato real tuyo), para tenerlo a mano durante el descanso. */
+  const lastSetText = (ref: string | undefined, idx: number): string | undefined => {
+    const l = ref ? (lastByRef[ref] ?? []).filter((x) => !x.warmup) : [];
+    const x = l[Math.min(idx, l.length - 1)];
+    if (!x) return undefined;
+    const kg = x.weight !== undefined ? `${String(x.weight).replace('.', ',')} kg` : '';
+    const amount = x.seconds !== undefined ? `${x.seconds} s` : x.reps !== undefined ? `${x.reps} reps` : '';
+    const txt = [kg, amount].filter(Boolean).join(' × ');
+    return txt ? `La vez pasada: ${txt}` : undefined;
   };
 
   // Al pasar solo al siguiente ejercicio, la pantalla baja hasta él.
@@ -150,25 +161,28 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
       const left = pair.filter((x) => (workout.sets[x.exId] ?? []).filter((y, j) => !y.warmup && !(x.exId === e.exId && j === i)).some((y) => !y.done));
       if (left.length) {
         autoOpen(left[0].exId);
-        startRest(r[0], r[1], 'Descanso de superserie', `Sigue: ${left[0].name}, serie ${effIdx + 2}`);
+        startRest(r[0], r[1], 'Descanso de superserie', `Sigue: ${left[0].name}, serie ${effIdx + 2}`, lastSetText(left[0].ref, effIdx + 1));
       } else {
         const next = nextExercise([e.exId, partner.exId]);
         autoOpen(next?.exId ?? null);
-        startRest(r[0], r[1], 'Descanso de superserie', next ? `Sigue: ${next.name}` : 'Último ejercicio terminado');
+        startRest(r[0], r[1], 'Descanso de superserie', next ? `Sigue: ${next.name}` : 'Último ejercicio terminado', next ? lastSetText(next.ref, 0) : undefined);
       }
       return;
     }
     const remaining = sets.filter((x, j) => j !== i && !x.warmup && !x.done);
     let nextLabel: string | undefined;
+    let prevLabel: string | undefined;
     if (!remaining.length) {
       const next = nextExercise([e.exId]);
       autoOpen(next?.exId ?? null);
       nextLabel = next ? `Sigue: ${next.name}` : 'Último ejercicio terminado';
+      prevLabel = next ? lastSetText(next.ref, 0) : undefined;
     } else {
       const nx = sets.find((x, j) => j > i && !x.warmup && !x.done) ?? remaining[0];
       nextLabel = `Sigue: serie ${effIdx + 2}${nx.weight ? ` · ${String(nx.weight).replace('.', ',')} kg` : ''}`;
+      prevLabel = nx.weight ? undefined : lastSetText(e.ref, effIdx + 1);
     }
-    startRest(pe?.rest ?? (entryKind(e, day) === 'time' ? 60 : 90), pe?.restMax, 'Descanso', nextLabel);
+    startRest(pe?.rest ?? (entryKind(e, day) === 'time' ? 60 : 90), pe?.restMax, 'Descanso', nextLabel, prevLabel);
   };
 
   const nextExercise = (skip: string[]) =>
@@ -337,8 +351,9 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
               <span className="text-[11px] text-muted">{rest.label}{rest.max ? ` · ${rest.min}–${rest.max} s` : ''}</span>
               <span className="text-lg font-semibold tabular-nums">{fmtClock(restLeft)}</span>
               {rest.next && <span className="max-w-[9.5rem] truncate text-[11px] text-muted">{rest.next}</span>}
+              {rest.prev && <span className="max-w-[9.5rem] truncate text-[11px] text-faint">{rest.prev}</span>}
             </span>
-            <button className="chip bg-surface-2 px-3 py-1 text-muted" onClick={() => setRest({ ...rest, until: rest.until + 30000 })}>+30 s</button>
+            <button className="chip shrink-0 whitespace-nowrap bg-surface-2 px-3 py-1 text-muted" onClick={() => setRest({ ...rest, until: rest.until + 30000 })}>+30 s</button>
             <button className="rounded-full p-1.5 text-muted" onClick={() => setRest(null)} aria-label="Saltar descanso"><X size={16} /></button>
           </div>
         </div>
