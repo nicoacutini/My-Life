@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { exerciseByKey } from '../../data/exercises';
 import { EXERCISE_INFO } from '../../data/exerciseInfo';
 import { burst, haptic } from '../../lib/celebrate';
-import { effective, entriesOf, exerciseHistory, fmtClock, fmtRest, kindOf, parseTarget, sideLabel, workoutVolume, fmtKg } from '../../lib/gym';
+import { bestsBefore, effective, entriesOf, exerciseHistory, fmtClock, fmtRest, kindOf, parseTarget, recordsOf, sideLabel } from '../../lib/gym';
 import { uid } from '../../lib/id';
 import { useStore } from '../../store';
 import type { RoutineDay, RoutineExercise, Workout, WorkoutEntry, WorkoutSet } from '../../types';
@@ -14,7 +14,7 @@ import { ExercisePicker } from './DayForm';
 
 type Rest = { until: number; min: number; max?: number; label: string };
 
-export function Session({ workout, day }: { workout: Workout; day?: RoutineDay }) {
+export function Session({ workout, day, onFinished }: { workout: Workout; day?: RoutineDay; onFinished?: (id: string) => void }) {
   const { state, dispatch } = useStore();
   const { ask, notify } = useConfirm();
   const plan = state.gym.plan;
@@ -23,6 +23,7 @@ export function Session({ workout, day }: { workout: Workout; day?: RoutineDay }
   const [now, setNow] = useState(() => Date.now());
   const [rest, setRest] = useState<Rest | null>(null);
   const restFired = useRef(false);
+  const celebrated = useRef(new Set<string>());
   const [open, setOpen] = useState<string | null>(() => entries.find((e) => !planEx(e.exId)?.hold && e.status !== 'replaced' && !(workout.sets[e.exId] ?? []).filter((s) => !s.warmup).every((s) => s.done))?.exId ?? null);
   const [unlocked, setUnlocked] = useState<Set<string>>(new Set());
   const [swap, setSwap] = useState<WorkoutEntry | 'add' | null>(null);
@@ -81,7 +82,15 @@ export function Session({ workout, day }: { workout: Workout; day?: RoutineDay }
     if (!s) return;
     patchSet(e.exId, i, { done: !s.done, ...extra });
     if (s.done || s.warmup) return;
-    burst(el, 14);
+    // Récord personal frente a tus marcas reales anteriores: se festeja una vez por ejercicio y tipo.
+    const rec = e.ref ? recordsOf({ ...s, ...extra, done: true }, bestsBefore(state.gym, e.ref, workout.id)).filter((t) => !celebrated.current.has(e.exId + t.split(':')[0])) : [];
+    if (rec.length) {
+      rec.forEach((t) => celebrated.current.add(e.exId + t.split(':')[0]));
+      burst(el, 30);
+      haptic([40, 40, 40, 40, 120]);
+      setHint(`Récord · ${rec[0]}`);
+      setTimeout(() => setHint(null), 3200);
+    } else burst(el, 14);
     const pe = planEx(e.exId);
     const partner = partnerOf(e.exId);
     const effIdx = sets.slice(0, i + 1).filter((x) => !x.warmup).length - 1;
@@ -143,10 +152,8 @@ export function Session({ workout, day }: { workout: Workout; day?: RoutineDay }
     save({ ...workout, entries: finalEntries, pendingDetails: pending || undefined });
     const end = new Date().toISOString();
     dispatch({ type: 'GYM_WORKOUT_FINISH', id: workout.id, finishedAt: end });
-    haptic([30, 50, 30, 50, 60]);
-    const vol = workoutVolume(workout);
-    const mins = Math.max(1, Math.round((Date.parse(end) - Date.parse(workout.startedAt)) / 60000));
-    notify(`Entrenamiento guardado · ${mins} min${vol > 0 ? ` · ${fmtKg(vol)}` : ''}.${pending ? ' Quedan datos para completar en Historial.' : ' Tu estatua lo siente.'}`);
+    if (onFinished) onFinished(workout.id);
+    else notify(`Entrenamiento guardado.${pending ? ' Quedan datos para completar en Historial.' : ' Tu estatua lo siente.'}`);
   };
 
   // Agrupa en bloques: un ejercicio suelto o una superserie (consecutivos con la misma letra).

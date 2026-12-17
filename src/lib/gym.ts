@@ -228,3 +228,71 @@ export function effectiveSetCount(gym: GymState, dates: string[]): number {
 }
 
 export const fmtKg = (n: number) => `${Math.round(n).toLocaleString('es-AR')} kg`;
+
+/* ---------- Récords ---------- */
+
+export interface Bests {
+  weight?: number;
+  e1rm?: number;
+  seconds?: number;
+  /** Más repeticiones logradas con cada peso. */
+  repsAt: Record<string, number>;
+}
+
+/** Tus mejores marcas reales en un ejercicio, sin contar el entrenamiento indicado. */
+export function bestsBefore(gym: GymState, ref: string, excludeWorkoutId?: string): Bests | undefined {
+  const b: Bests = { repsAt: {} };
+  let any = false;
+  for (const h of exerciseHistory(gym, ref)) {
+    if (h.workoutId === excludeWorkoutId) continue;
+    for (const s of h.sets) {
+      if (s.weight !== undefined && s.reps !== undefined) {
+        any = true;
+        b.weight = Math.max(b.weight ?? 0, s.weight);
+        const e = e1rm(s);
+        if (e) b.e1rm = Math.max(b.e1rm ?? 0, e);
+        const k = String(s.weight);
+        b.repsAt[k] = Math.max(b.repsAt[k] ?? 0, s.reps);
+      }
+      if (s.seconds) {
+        any = true;
+        b.seconds = Math.max(b.seconds ?? 0, s.seconds);
+      }
+    }
+  }
+  return any ? b : undefined;
+}
+
+/** Qué récord rompe una serie frente a tus marcas anteriores (sin marcas previas no hay récord). */
+export function recordsOf(s: WorkoutSet, b?: Bests): string[] {
+  if (!b || !s.done || s.warmup) return [];
+  const out: string[] = [];
+  if (s.weight !== undefined && s.reps !== undefined && s.weight > 0) {
+    const prevReps = b.repsAt[String(s.weight)];
+    if (b.weight !== undefined && s.weight > b.weight) out.push(`Peso máximo: ${s.weight} kg`);
+    else if (prevReps !== undefined && s.reps > prevReps) out.push(`Más repeticiones con ${s.weight} kg: ${s.reps}`);
+    const e = e1rm(s);
+    if (!out.length && e && b.e1rm && e > b.e1rm) out.push(`1RM estimado: ${e} kg`);
+  }
+  if (s.seconds && b.seconds !== undefined && s.seconds > b.seconds) out.push(`Mejor tiempo: ${s.seconds} s`);
+  return out;
+}
+
+/** Récords de un entrenamiento entero (uno por ejercicio y tipo, el mejor). */
+export function workoutRecords(gym: GymState, w: Workout): Array<{ name: string; text: string }> {
+  const out: Array<{ name: string; text: string }> = [];
+  const day = gym.days.find((d) => d.id === w.dayId);
+  for (const e of entriesOf(w, day)) {
+    if (!e.ref || e.status === 'replaced') continue;
+    const b = bestsBefore(gym, e.ref, w.id);
+    // Por tipo de récord, el mejor valor del día.
+    const best = new Map<string, { val: number; text: string }>();
+    for (const t of effective(w.sets[e.exId]).flatMap((x) => recordsOf(x, b))) {
+      const kind = t.split(':')[0].replace(/ con .*/, '');
+      const val = Number((t.match(/([\d.]+)\D*$/) ?? [])[1] ?? 0);
+      if (!best.has(kind) || val > best.get(kind)!.val) best.set(kind, { val, text: t });
+    }
+    best.forEach((v) => out.push({ name: e.name, text: v.text }));
+  }
+  return out;
+}

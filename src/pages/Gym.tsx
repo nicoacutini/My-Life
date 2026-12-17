@@ -10,6 +10,7 @@ import { Library } from '../components/gym/Library';
 import { Progress } from '../components/gym/Progress';
 import { Session } from '../components/gym/Session';
 import { StepsCard } from '../components/gym/Tracking';
+import { WorkoutSummary } from '../components/gym/Summary';
 import { Empty, PageHeader, SectionTitle, Sheet } from '../components/ui';
 import { dayOfWeek, todayISO } from '../lib/dates';
 import { activeWorkout, dayFor, fmtRest, kindOf, sideLabel, weekCompliance, WEEKDAY_LONG } from '../lib/gym';
@@ -28,12 +29,14 @@ const TABS: Array<[Exclude<GymTab, 'ejercicio'>, string]> = [
 
 export function Gym({ tab, id }: { tab: GymTab; id?: string }) {
   const { state } = useStore();
+  const [summary, setSummary] = useState<string | null>(null);
   const current = activeWorkout(state.gym.workouts);
   if (tab === 'ejercicio' && id) return <ExerciseDetail id={id} />;
   if (tab === 'historial' && id) return <WorkoutEditor id={id} />;
-  if (tab === 'hoy' && current) return <Session workout={current} day={state.gym.days.find((d) => d.id === current.dayId)} />;
+  if (tab === 'hoy' && current) return <Session workout={current} day={state.gym.days.find((d) => d.id === current.dayId)} onFinished={setSummary} />;
   return (
     <div>
+      {summary && <WorkoutSummary id={summary} onClose={() => setSummary(null)} />}
       <PageHeader title="Rutina" subtitle={state.gym.plan?.name ?? 'Tu entrenamiento, serie por serie.'} />
       <div className="seg mt-4 grid-cols-4">
         {TABS.map(([t, l]) => (
