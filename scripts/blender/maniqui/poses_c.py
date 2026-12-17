@@ -794,3 +794,46 @@ def triceps_polea(f):
         eq.ball(hook, 0.016, 'steel')
         eq.cable(hook, pul)
     return p, equipment
+
+
+# =====================================================================
+# Variantes directas de poses existentes
+# =====================================================================
+
+@spec('press-cerrado', az=38, el=26)
+def press_cerrado(f):
+    """Press de banca con agarre cerrado: manos al ancho de los hombros y codos pegados (hacia los pies)."""
+    p = Pose(pelvis=(0, 0.28, 0.55), up=(0, -1, 0), fwd=(0, 0, 1), head_dir=(0, -1, 0.15))
+    sh_z = p.j['sh_r'].z
+    bar_z = sh_z + (0.555 if f == 0 else 0.1)
+    bar_y = p.j['sh_r'].y + (0.02 if f == 0 else 0.13)
+    for s, sg in SIDES:
+        p.arm(s, V(sg * 0.17, bar_y, bar_z), pole=V(sg * 0.35, 0.9, -0.5))
+        p.leg(s, V(sg * 0.24, 0.78, 0.09), pole=V(sg * 0.2, 0.3, 1))
+
+    def equipment():
+        eq.bench((0, -0.08, 0.44), length=1.2, yaw=math.pi / 2)
+        eq.barbell((0, bar_y, bar_z))
+    return p, equipment
+
+
+@spec('elevaciones-frontales', az=62, el=6)
+def elevaciones_frontales(f):
+    """De pie: las mancuernas suben al frente con los brazos casi rectos hasta la altura de los hombros."""
+    p = Pose(pelvis=(0, 0, 0.97), up=(0, 0.04, 1), fwd=(0, 1, 0))
+    p.stand_legs()
+    hands = {}
+    for s, sg in SIDES:
+        sh = p.j['sh_' + s]
+        if f == 0:
+            h = sh + V(sg * 0.05, 0.12, -0.55)
+            p.arm(s, h, pole=V(sg * 0.5, -0.6, 0))
+        else:
+            h = sh + V(sg * 0.03, 0.56, -0.03)
+            p.arm(s, h, pole=V(sg * 0.6, 0, -1))
+        hands[s] = h
+
+    def equipment():
+        for h in hands.values():
+            eq.dumbbell(h, (1, 0, 0))
+    return p, equipment
