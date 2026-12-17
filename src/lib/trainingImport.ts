@@ -156,3 +156,22 @@ export function stepsMet(v: StepsDay | undefined, goal?: number): boolean {
   if (v.goalMet) return true;
   return !!goal && (v.steps ?? 0) >= goal;
 }
+
+/** Plan, rutina, historial y pasos en el mismo formato que se importa (ida y vuelta sin duplicar). */
+export function exportTraining(state: AppState): TrainingFile {
+  const g = state.gym;
+  return {
+    format: 'my-life/training',
+    version: 1,
+    ...(g.plan ? { plan: g.plan } : {}),
+    ...(g.stepsGoal ? { stepsGoal: g.stepsGoal } : {}),
+    days: g.days,
+    workouts: g.workouts
+      .filter((w) => w.finishedAt)
+      .map(({ sets, entries, ...w }) => {
+        const list = entries?.length ? entries : Object.keys(sets).map((exId) => ({ exId, name: g.days.flatMap((d) => d.exercises).find((e) => e.id === exId)?.name ?? 'Ejercicio' }));
+        return { ...w, entries: list.map((e) => ({ ...e, ...(sets[e.exId]?.length ? { sets: sets[e.exId] } : {}) })) };
+      }),
+    steps: g.steps ?? {},
+  };
+}

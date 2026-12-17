@@ -1,4 +1,4 @@
-import { CalendarCheck, Check, ChevronDown, ChevronUp, ClipboardPaste, Dumbbell, FileJson, Pencil, Play, Plus, ShieldAlert, Target } from 'lucide-react';
+import { CalendarCheck, Check, ChevronDown, ChevronUp, ClipboardPaste, Download, Dumbbell, FileJson, Pencil, Play, Plus, ShieldAlert, Target } from 'lucide-react';
 import { useState } from 'react';
 import { useConfirm } from '../components/Confirm';
 import { DayForm, PasteForm } from '../components/gym/DayForm';
@@ -15,6 +15,7 @@ import { Empty, PageHeader, SectionTitle, Sheet } from '../components/ui';
 import { dayOfWeek, todayISO } from '../lib/dates';
 import { activeWorkout, dayFor, fmtRest, sideLabel, weekCompliance, WEEKDAY_LONG } from '../lib/gym';
 import { newWorkout } from '../lib/gymBasics';
+import { exportTraining } from '../lib/trainingImport';
 import { haptic } from '../lib/celebrate';
 import { uid } from '../lib/id';
 import { navigate, type GymTab } from '../lib/router';
@@ -198,6 +199,21 @@ function TodayTab() {
           </li>
         ))}
       </ul>
+      <button
+        className="btn-ghost mt-4 w-full py-2.5 text-xs"
+        onClick={() => {
+          const blob = new Blob([JSON.stringify(exportTraining(state), null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `my-life-entrenamiento-${today}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          notify('Plan e historial descargados. Ese archivo se puede volver a importar sin duplicar nada.');
+        }}
+      >
+        <Download size={14} /> Exportar plan e historial (JSON)
+      </button>
       {sheets()}
     </div>
   );
