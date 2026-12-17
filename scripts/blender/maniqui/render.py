@@ -98,6 +98,10 @@ if __name__ == '__main__':
         out = argv[argv.index('--out') + 1]
         argv = [a for a in argv if a not in ('--out', out)]
     fast = '--fast' in argv
+    if '--res' in argv:
+        w, h = argv[argv.index('--res') + 1].split('x')
+        RES = (int(w), int(h))
+        argv = [a for i, a in enumerate(argv) if a != '--res' and (i == 0 or argv[i - 1] != '--res')]
     keys = [a for a in argv if not a.startswith('--')] or list(poses.SPECS)
     os.makedirs(out, exist_ok=True)
     for k in keys:

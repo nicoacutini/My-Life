@@ -517,12 +517,12 @@ def woodchopper(f):
     return p, equipment
 
 
-@spec('toques-talones', az=0, el=78, margin=1.0, frame_equipment=False)
+@spec('toques-talones', az=8, el=50, margin=1.0, frame_equipment=False)
 def toques_talones(f):
     sg = 1 if f == 0 else -1      # 0: hacia el talón derecho (+X); 1: hacia el izquierdo
     P = V(0, 0, 0.12 + 0.012)
-    up = nrm((sg * 0.55, -1, 0.4))
-    p = Pose(P, up, (0, 0.3, 1), head_dir=nrm(up + V(0, 0, 0.45) + V(sg * 0.15, 0, 0)))
+    up = nrm((sg * 0.75, -1, 0.42))
+    p = Pose(P, up, (0, 0.3, 1), head_dir=nrm(up + V(0, 0, 0.45) + V(sg * 0.2, 0, 0)))
     for s, ss in SIDES:
         an = V(ss * 0.2, 0.38, 0.095)
         p.leg(s, an, pole=V(ss * 0.15, 0.1, 1), foot_dir=(0, 1, 0))
