@@ -5,6 +5,7 @@ import { addDays, formatShort, todayISO, weekDates } from '../lib/dates';
 import { weekProgress } from '../lib/habits';
 import { uid } from '../lib/id';
 import { formatMoney } from '../lib/money';
+import { stepsMet } from '../lib/trainingImport';
 import { useStore } from '../store';
 
 const PROMPTS = [
@@ -38,12 +39,19 @@ export function Review() {
   const weekBalance = weekTx.reduce((a, t) => a + (t.type === 'income' ? t.amount : -t.amount), 0);
   const weekExpense = weekTx.filter((t) => t.type === 'expense').reduce((a, t) => a + t.amount, 0);
   const heroWeek = (state.hero?.log ?? []).filter((e) => week.includes(e.date));
+  // Rutina de la semana: sesiones hechas sobre las planificadas, series efectivas y pasos.
+  const gymWeek = state.gym.workouts.filter((w) => w.finishedAt && week.includes(w.date));
+  const gymDone = new Set(gymWeek.filter((w) => state.gym.days.find((d) => d.id === w.dayId)?.kind !== 'recovery').map((w) => w.date + w.dayId)).size;
+  const gymPlanned = week.filter((d) => state.gym.days.some((x) => x.weekday === new Date(d + 'T12:00').getDay() && x.kind !== 'recovery')).length;
+  const gymSets = gymWeek.reduce((a, w) => a + Object.values(w.sets).flat().filter((s) => s.done && !s.warmup).length, 0);
+  const stepDays = week.filter((d) => stepsMet(state.gym.steps?.[d], state.gym.stepsGoal)).length;
   const heroGold = heroWeek.reduce((a, e) => a + e.goldDelta, 0);
   const heroHp = heroWeek.reduce((a, e) => a + e.hpDelta, 0);
   const perfectDays = heroWeek.filter((e) => e.total > 0 && e.done === e.total).length;
   const extras: Array<{ value: string; label: string }> = [
     ...(modules.hero && state.hero ? [{ value: `+${heroGold}`, label: 'Oro' }, { value: `${perfectDays}`, label: 'Días completos' }, { value: `${heroHp > 0 ? '+' : ''}${heroHp}`, label: 'Vida' }] : []),
     ...(modules.focus ? [{ value: `${focusMin}′`, label: 'Enfoque' }] : []),
+    ...(modules.gym ? [{ value: `${gymDone}/${gymPlanned || '–'}`, label: 'Entrenamientos' }, { value: `${gymSets}`, label: 'Series efectivas' }, ...(state.gym.stepsGoal ? [{ value: `${stepDays}/7`, label: 'Días con pasos' }] : [])] : []),
     ...(modules.wellbeing ? [{ value: avgWater !== undefined ? `${avgWater.toFixed(1)} 💧` : '–', label: 'Agua/día' }, { value: avgSleep !== undefined ? `${avgSleep.toFixed(1)}h` : '–', label: 'Sueño/día' }] : []),
     ...(modules.finance ? [{ value: formatMoney(weekExpense, state.settings.finance.currency, true), label: 'Gastado' }, { value: formatMoney(weekBalance, state.settings.finance.currency, true), label: 'Balance' }] : []),
   ];

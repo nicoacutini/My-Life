@@ -6,6 +6,7 @@ import type { AppState } from '../types';
 import { eventsOn, minutesOf } from './calendar';
 import { dayOfWeek, todayISO } from './dates';
 import { todaySummary } from './hero';
+import { dayFor } from './gymBasics';
 
 const FIRED_KEY = 'my-life:reminders-fired';
 
@@ -56,7 +57,10 @@ export function buildMorningBody(state: AppState): string {
   if (events) parts.push(`${events} evento${events > 1 ? 's' : ''}`);
   if (tasks) parts.push(`${tasks} tarea${tasks > 1 ? 's' : ''}`);
   if (habits) parts.push(`${habits} hábito${habits > 1 ? 's' : ''}`);
-  return parts.length ? `Hoy: ${parts.join(', ')}.` : 'Día despejado. Buen momento para avanzar en lo tuyo.';
+  // Rutina: qué toca entrenar hoy.
+  const gym = state.settings.modules.gym ? dayFor(state.gym.days, state.gym.workouts, today) : undefined;
+  const train = gym ? (gym.kind === 'recovery' ? ` Hoy toca recuperar: ${gym.name.toLowerCase()}.` : ` Hoy te toca ${gym.name}.`) : '';
+  return parts.length ? `Hoy: ${parts.join(', ')}.${train}` : train.trim() || 'Día despejado. Buen momento para avanzar en lo tuyo.';
 }
 
 export function useReminders(state: AppState) {
