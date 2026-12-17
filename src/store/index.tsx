@@ -270,9 +270,9 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'HERO_RESET':
       return { ...state, hero: newHero() };
     case 'GYM_DAY_UPSERT':
-      return linkHabits({ ...state, gym: { ...state.gym, days: upsert(state.gym.days, action.day) } });
+      return linkHabits({ ...state, gym: { ...state.gym, days: upsert(state.gym.days, action.day) } }, state.gym.days);
     case 'GYM_DAY_DELETE':
-      return linkHabits({ ...state, gym: { ...state.gym, days: state.gym.days.filter((d) => d.id !== action.id) } });
+      return linkHabits({ ...state, gym: { ...state.gym, days: state.gym.days.filter((d) => d.id !== action.id) } }, state.gym.days);
     case 'GYM_DAY_MOVE': {
       const days = state.gym.days.slice();
       const i = days.findIndex((d) => d.id === action.id);

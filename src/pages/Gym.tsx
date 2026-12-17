@@ -88,6 +88,17 @@ function TodayTab() {
   const todays = dayFor(days, workouts, today);
   const chosen = days.find((d) => d.id === pick) ?? todays;
   const doneToday = workouts.find((w) => w.finishedAt && w.date === today && (!chosen || w.dayId === chosen.id));
+  // Dos días en el mismo día de la semana (p. ej. una rutina pegada y otra importada): Hoy usa el primero.
+  const clash = (() => {
+    const seen = new Map<number, RoutineDay>();
+    for (const d of days) {
+      if (d.weekday === undefined) continue;
+      const first = seen.get(d.weekday);
+      if (first) return { first, second: d };
+      seen.set(d.weekday, d);
+    }
+    return null;
+  })();
   const sorted = days.slice().sort((a, b) => (a.weekday === undefined ? 99 : (a.weekday + 6) % 7) - (b.weekday === undefined ? 99 : (b.weekday + 6) % 7));
   const wc = weekCompliance(state.gym, today, state.settings.weekStartsOn, today);
 
@@ -178,6 +189,17 @@ function TodayTab() {
           </button>
         ))}
       </div>
+
+      {clash && (
+        <div className="card mt-3 flex items-center gap-3 p-3 text-left" role="status">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warn-soft text-warn"><CalendarCheck size={18} /></span>
+          <span className="min-w-0 flex-1 text-sm">
+            <span className="block font-semibold">Dos días caen el {WEEKDAY_LONG[clash.first.weekday!].toLowerCase()}</span>
+            <span className="block text-xs text-muted">Hoy se usa “{clash.first.name}”. Cambiale el día a “{clash.second.name}” o borralo.</span>
+          </span>
+          <button className="btn-ghost shrink-0 px-3 py-1.5 text-xs" onClick={() => setEditing(clash.second)}>Editar</button>
+        </div>
+      )}
 
       <StepsCard compact />
 

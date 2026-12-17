@@ -109,7 +109,7 @@ export function applyTrainingImport(state: AppState, f: TrainingFile): { state: 
   gym.steps = steps;
 
   let next: AppState = { ...state, gym };
-  next = linkHabits(next);
+  next = linkHabits(next, state.gym.days);
   return { state: next, report };
 }
 
@@ -117,12 +117,15 @@ export function applyTrainingImport(state: AppState, f: TrainingFile): { state: 
  * Hábitos del juego ligados al entrenamiento: "Entrenar" (veces por semana = días de fuerza)
  * y la meta de pasos (diaria). Se marcan solos con lo que ya pasó. Si la persona borró uno, no se recrea.
  */
-export function linkHabits(state: AppState): AppState {
+export function linkHabits(state: AppState, prevDays?: RoutineDay[]): AppState {
   let habits = state.habits;
   const gym = { ...state.gym };
   const area = salud(state);
   const now = new Date().toISOString();
-  const training = gym.days.filter((d) => d.kind !== 'recovery').length;
+  const strength = (days: RoutineDay[]) => days.filter((d) => d.kind !== 'recovery').length;
+  const training = strength(gym.days);
+  // Las veces por semana siguen a la rutina solo si todavía coincidían con ella: si la persona las cambió a mano, se respetan.
+  const prevTraining = prevDays ? strength(prevDays) : undefined;
   // (createdAt va en UTC como el resto; el juego lo compara en hora local.)
 
   if (training && !gym.habitId && area) {
@@ -136,7 +139,8 @@ export function linkHabits(state: AppState): AppState {
       if (h.id !== gym.habitId) return h;
       const log = { ...h.log };
       doneDates.forEach((d) => (log[d] = true));
-      return { ...h, log, frequency: h.frequency.type === 'perWeek' && training ? { type: 'perWeek', times: Math.min(7, training) } : h.frequency };
+      const follows = h.frequency.type === 'perWeek' && training && prevTraining !== undefined && h.frequency.times === Math.min(7, prevTraining);
+      return { ...h, log, frequency: follows ? { type: 'perWeek', times: Math.min(7, training) } : h.frequency };
     });
   }
 

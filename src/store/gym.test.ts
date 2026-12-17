@@ -41,6 +41,14 @@ describe('entrenamientos y el hábito "Entrenar"', () => {
     expect(s.habits.find((h) => h.id === s.gym.habitId)!.frequency).toEqual({ type: 'perWeek', times: 3 });
   });
 
+  it('si las veces por semana se editaron a mano, no se pisan', () => {
+    let s = imported();
+    s = { ...s, habits: s.habits.map((h) => (h.id === s.gym.habitId ? { ...h, frequency: { type: 'perWeek' as const, times: 5 } } : h)) };
+    s = reducer(s, { type: 'GYM_DAY_UPSERT', day: { id: 'extra', name: 'Extra', weekday: 5, exercises: [] } });
+    s = reducer(s, { type: 'GYM_DAY_DELETE', id: 'extra' });
+    expect(s.habits.find((h) => h.id === s.gym.habitId)!.frequency).toEqual({ type: 'perWeek', times: 5 });
+  });
+
   it('editar objetivos y reglas del bloque', () => {
     const s = reducer(imported(), { type: 'GYM_PLAN_PATCH', patch: { goals: ['Uno.'], rules: [] } });
     expect(s.gym.plan).toMatchObject({ id: 'plan-prueba', goals: ['Uno.'], rules: [] });
