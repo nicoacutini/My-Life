@@ -1,20 +1,23 @@
+import { lazy, Suspense } from 'react';
 import { Layout } from './components/Layout';
 import { Tour } from './components/Tour';
 import { useRoute } from './lib/router';
-import { Agenda } from './pages/Agenda';
-import { AreaDetail } from './pages/AreaDetail';
 import { Areas } from './pages/Areas';
-import { Finance } from './pages/Finance';
-import { Focus } from './pages/Focus';
-import { Gym } from './pages/Gym';
-import { Hero } from './pages/Hero';
 import { More } from './pages/More';
 import { Onboarding } from './pages/Onboarding';
-import { Progress } from './pages/Progress';
-import { Settings } from './pages/Settings';
 import { Today } from './pages/Today';
 import { useReminders } from './lib/reminders';
 import { useStore } from './store';
+
+// Pantallas que se cargan cuando se abren: la primera carga queda más liviana en el celular.
+const Agenda = lazy(() => import('./pages/Agenda').then((m) => ({ default: m.Agenda })));
+const AreaDetail = lazy(() => import('./pages/AreaDetail').then((m) => ({ default: m.AreaDetail })));
+const Finance = lazy(() => import('./pages/Finance').then((m) => ({ default: m.Finance })));
+const Focus = lazy(() => import('./pages/Focus').then((m) => ({ default: m.Focus })));
+const Gym = lazy(() => import('./pages/Gym').then((m) => ({ default: m.Gym })));
+const Hero = lazy(() => import('./pages/Hero').then((m) => ({ default: m.Hero })));
+const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
+const Progress = lazy(() => import('./pages/Progress').then((m) => ({ default: m.Progress })));
 
 export default function App() {
   const { state, dispatch } = useStore();
@@ -25,6 +28,7 @@ export default function App() {
 
   return (
     <Layout route={route}>
+      <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
       {route.page === 'today' && <Today />}
       {route.page === 'today' && !state.settings.tourDone && <Tour onDone={() => dispatch({ type: 'SETTINGS', patch: { tourDone: true } })} />}
       {route.page === 'agenda' && <Agenda initialDate={route.date} />}
@@ -37,6 +41,7 @@ export default function App() {
       {route.page === 'settings' && <Settings />}
       {route.page === 'hero' && <Hero />}
       {route.page === 'gym' && <Gym tab={route.tab ?? 'hoy'} id={route.id} />}
+      </Suspense>
     </Layout>
   );
 }

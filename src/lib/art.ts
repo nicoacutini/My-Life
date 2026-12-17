@@ -1,4 +1,4 @@
-import { EXERCISE_INFO } from '../data/exerciseInfo';
+import { exerciseByKey } from '../data/exercises';
 import { ILLUSTRATED_KEYS } from '../data/illustrated';
 
 // Arte de la marca: esculturas de mármol con vetas de oro, flotando en un estudio blanco infinito.
@@ -67,7 +67,8 @@ export function exerciseArt(key: string): ExerciseArt {
 
 /** ¿Hay imagen para este ejercicio? (ilustración propia o foto de la base libre). */
 export function hasArt(key: string): boolean {
-  return ILLUSTRATED.has(key) || !!EXERCISE_INFO[key]?.photo;
+  const def = exerciseByKey(key);
+  return ILLUSTRATED.has(key) || (!!def && !def.noImage && !def.own);
 }
 
 /** Foto del ejercicio: cuadro 0 (inicio) o 1 (fin del movimiento). */

@@ -5,22 +5,7 @@ import { EXERCISE_INFO } from '../data/exerciseInfo';
 import type { ExerciseKind, GymState, RoutineDay, RoutineExercise, Workout, WorkoutEntry, WorkoutSet } from '../types';
 import { dayOfWeek, weekDates } from './dates';
 
-export const WEEKDAY_LONG = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-
-/** El día de la rutina que corresponde a una fecha: por día de la semana o, si no hay, el siguiente en la rotación. */
-export function dayFor(days: RoutineDay[], workouts: Workout[], date: string): RoutineDay | undefined {
-  if (!days.length) return undefined;
-  if (days.some((d) => d.weekday !== undefined)) {
-    return days.find((d) => d.weekday === dayOfWeek(date));
-  }
-  const last = workouts.filter((w) => w.finishedAt).sort((a, b) => (b.finishedAt ?? '').localeCompare(a.finishedAt ?? ''))[0];
-  const i = last ? days.findIndex((d) => d.id === last.dayId) : -1;
-  return days[(i + 1) % days.length];
-}
-
-export function activeWorkout(workouts: Workout[]): Workout | undefined {
-  return workouts.find((w) => !w.finishedAt);
-}
+export { WEEKDAY_LONG, dayFor, activeWorkout } from './gymBasics';
 
 /* ---------- Objetivos de una serie ---------- */
 

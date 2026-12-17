@@ -2,7 +2,7 @@ import { ChevronRight, Dumbbell } from 'lucide-react';
 import { exerciseByKey } from '../data/exercises';
 import { exerciseImg, hasArt } from '../lib/art';
 import { todayISO } from '../lib/dates';
-import { activeWorkout, dayFor } from '../lib/gym';
+import { activeWorkout, dayFor } from '../lib/gymBasics';
 import { navigate } from '../lib/router';
 import { stepsMet } from '../lib/trainingImport';
 import { useStore } from '../store';
