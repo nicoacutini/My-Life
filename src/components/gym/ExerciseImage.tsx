@@ -61,7 +61,7 @@ export function Lightbox({ refKey, title, onClose }: { refKey: string; title: st
     <div className="fade-in fixed inset-0 z-[95] flex flex-col bg-[#0f0e0c]/95 text-white" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
       <div className="flex items-center gap-3 px-4 pb-2 pt-[calc(0.75rem+var(--safe-top))]">
         <p className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</p>
-        <button className="rounded-full p-2 text-white/80 hover:text-white" onClick={onClose} aria-label="Cerrar">
+        <button className="rounded-full p-2 text-white/80 hover:text-white" onClick={onClose} aria-label="Cerrar" autoFocus>
           <X size={20} />
         </button>
       </div>
