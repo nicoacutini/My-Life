@@ -1,4 +1,5 @@
 import { ChevronDown, Flame, Pause, Play, Plus, Repeat2, ShieldAlert, SkipForward, Timer, Volume2, VolumeX, X } from 'lucide-react';
+import { formatShort } from '../../lib/dates';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { exerciseByKey } from '../../data/exercises';
 import { EXERCISE_INFO } from '../../data/exerciseInfo';
@@ -140,6 +141,19 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
     save({ ...workout, entries: list, sets: { ...workout.sets, [id]: Array.from({ length: n }, () => ({ done: false })) } });
     setOpen(id);
   };
+  // Regla del plan: lo que reproduce dolor o adormecimiento queda en evaluación (no cuenta para el cumplimiento).
+  const reportDiscomfort = async (e: WorkoutEntry) => {
+    const pe = planEx(e.exId);
+    if (!(await ask(`¿${e.name} te dio dolor o adormecimiento? Queda "en evaluación" en tu plan: sigue ahí, pero no cuenta para el cumplimiento hasta que lo revises.`, { ok: 'Sí, marcar' }))) return;
+    const note = `Reprodujo molestia (${formatShort(workout.date)}).`;
+    save({ ...workout, entries: entries.map((x) => (x.exId === e.exId ? { ...x, note: x.note ? `${x.note} ${note}` : note } : x)) });
+    if (pe && day) {
+      dispatch({ type: 'GYM_DAY_UPSERT', day: { ...day, exercises: day.exercises.map((x) => (x.id === pe.id ? { ...x, hold: `En evaluación: reprodujo dolor o adormecimiento el ${formatShort(workout.date)}.` } : x)) } });
+    }
+    setUnlocked(new Set([...unlocked].filter((id) => id !== e.exId)));
+    notify(`${e.name} quedó en evaluación. Se quita desde Rutina → editar el día.`);
+  };
+
   const addExtra = (ref?: string, custom?: string) => {
     const def = exerciseByKey(ref);
     const id = uid();
@@ -397,6 +411,11 @@ export function Session({ workout, day, onFinished }: { workout: Workout; day?: 
                   <button className="btn-ghost py-2 text-xs" onClick={() => setSwap(e)}><Repeat2 size={13} /> Cambiar por hoy</button>
                   <button className="btn-ghost py-2 text-xs" onClick={() => patchEntry(e.exId, { status: skipped ? undefined : 'skipped' })}><SkipForward size={13} /> {skipped ? 'Retomar' : 'Saltear hoy'}</button>
                 </div>
+                {pe && !pe.hold && (
+                  <button className="mt-2 w-full text-xs text-warn underline-offset-2 hover:underline" onClick={() => reportDiscomfort(e)}>
+                    Me dio dolor o adormecimiento
+                  </button>
+                )}
                 {pe?.preferredAlt && !e.replaces && (
                   <button className="mt-2 w-full text-xs text-accent underline-offset-2 hover:underline" onClick={() => substitute(e, pe.preferredAlt)}>
                     Usar la variante preferida: {exerciseByKey(pe.preferredAlt)?.name}
