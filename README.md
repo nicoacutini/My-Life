@@ -84,7 +84,7 @@ Cada una trae hábitos y metas sugeridas (opcionales) en `src/data/templates.ts`
 
 | Imágenes | Fuente | Licencia |
 | --- | --- | --- |
-| Ilustraciones del maniquí de mármol (`public/art/ex/`), inicio y fin de cada ejercicio del plan y de los 23 más comunes del catálogo (67 en total) | Originales de My Life, hechas con Blender por código (`scripts/blender/maniqui/`: `render.py` arma y renderiza cada pose, `crop_art.py` recorta ajustado al contenido y `sync_art.py` registra cuáles tienen ilustración) | Propias del proyecto |
+| Ilustraciones del maniquí de mármol (`public/art/ex/`), inicio y fin de cada ejercicio del plan y de los 25 más comunes del catálogo (69 en total) | Originales de My Life, hechas con Blender por código (`scripts/blender/maniqui/`: `render.py` arma y renderiza cada pose, `crop_art.py` recorta ajustado al contenido y `sync_art.py` registra cuáles tienen ilustración) | Propias del proyecto |
 | Fotos en blanco y negro del resto del catálogo (`public/art/gym/`) | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Yuhonas y colaboradores), pasadas a blanco y negro cálido | Dominio público (Unlicense) |
 | Medallones 3D de áreas (`public/art/areas3d/`) | Originales, Blender (`scripts/blender/`) | Propias del proyecto |
 
@@ -154,7 +154,7 @@ src/
 ## Roadmap
 
 1. **Activar las cuentas** (Supabase): hoy la app guarda todo en el teléfono. Con cuentas, el progreso se sincroniza entre dispositivos y no depende del respaldo manual.
-2. **Ilustraciones para todo el catálogo**: los ejercicios del plan y los 23 más comunes ya tienen su maniquí; faltan los menos usados (hoy con foto en blanco y negro). Mejorar el contraste del maniquí sobre el fondo blanco (material o luz de contorno).
+2. **Ilustraciones para todo el catálogo**: los ejercicios del plan y los 25 más comunes ya tienen su maniquí; faltan los menos usados (hoy con foto en blanco y negro). Mejorar el contraste del maniquí sobre el fondo blanco (material o luz de contorno).
 3. **Pasos automáticos**: una PWA no puede leer el contador del teléfono; con la app nativa (Capacitor) se pueden leer de Apple Salud o Google Fit.
 4. **Entrar con Google y Apple**, además de email y contraseña.
 5. **Recordatorios garantizados** con la app cerrada (Web Push con servidor, o nativos con Capacitor).

@@ -837,3 +837,51 @@ def elevaciones_frontales(f):
         for h in hands.values():
             eq.dumbbell(h, (1, 0, 0))
     return p, equipment
+
+
+@spec('press-arnold', az=36, el=10, margin=0.97)
+def press_arnold(f):
+    """Como el press de hombros sentado, pero arranca con las mancuernas al frente y las palmas hacia vos."""
+    ang = 84
+    a = math.radians(ang)
+    u = V(0, -math.cos(a), math.sin(a))
+    n = V(0, math.sin(a), math.cos(a))
+    hinge = V(0, -0.05, 0.46)
+    pel = hinge + n * 0.115 + u * 0.06
+    p = Pose(pel, up=u, fwd=n, head_dir=nrm(u + n * 0.12))
+    hands = {}
+    for s, sg in SIDES:
+        S = p.j['sh_' + s]
+        if f == 0:
+            h = S + V(-sg * 0.06, 0.24, 0.10)         # frente a la cara, codos adelante y abajo
+            p.arm(s, h, pole=V(sg * 0.1, 1, -1))
+        else:
+            h = S + V(sg * 0.02, 0.05, math.sqrt(reach(176) ** 2 - 0.02 ** 2 - 0.05 ** 2))
+            p.arm(s, h, pole=V(sg * 0.8, 0.1, -0.5))
+        hands[s] = h
+        p.leg(s, V(sg * 0.22, 0.52, 0.08), pole=V(sg * 0.2, 0.3, 1))
+
+    def equipment():
+        incline_y(hinge, ang, back_len=0.80, width=0.30)
+        for h in hands.values():
+            eq.dumbbell(h, (0, 0, 1) if f == 0 else (1, 0, 0))
+    return p, equipment
+
+
+@spec('remo-al-menton', az=40, el=8, margin=0.9)
+def remo_al_menton(f):
+    """De pie: la barra sube pegada al cuerpo hasta el pecho con los codos altos."""
+    up = nrm(0, -0.02, 1)
+    p = Pose((0, 0, 0.965), up, (0, 1, 0))
+    p.stand_legs(width=0.13)
+    sh = p.j['sh_r']
+    if f == 0:
+        bar = V(0, sh.y + 0.12, sh.z - reach(177) + 0.03)
+    else:
+        bar = V(0, sh.y + 0.13, sh.z - 0.10)
+    for s, sg in SIDES:
+        p.arm(s, V(sg * 0.12, bar.y, bar.z), pole=V(sg * 0.4, 0.2, -1) if f == 0 else V(sg, -0.2, 0.6))
+
+    def equipment():
+        eq.barbell(bar)
+    return p, equipment
